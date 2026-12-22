@@ -595,6 +595,23 @@ public final class ArenaGameTests {
         done(helper, player);
     }
 
+    /** Mundos antigos guardam a arena com o piso anterior; ele é trocado no próximo duelo. */
+    @GameTest(template = EMPTY)
+    public static void oldArenaReceivesNewFloor(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        DuelSession session = start(helper, player);
+        ServerLevel level = arena(player);
+        BlockPos start = BlockPos.containing(session.arena().playerStart()).below();
+        BlockPos plain = start.offset(4, 0, 0);
+        BlockPos.betweenClosed(start.offset(-6, 0, -6), start.offset(6, 0, 6))
+                .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState()));
+        session.arena().ensureBuilt(level);
+        helper.assertTrue(level.getBlockState(plain).is(Blocks.SMOOTH_QUARTZ), "piso antigo continuou");
+        helper.assertTrue(level.getBlockState(start).is(Blocks.SMOOTH_SANDSTONE), "sem marca na posição inicial");
+        DuelManager.leave(player);
+        done(helper, player);
+    }
+
     @GameTest(template = EMPTY)
     public static void visitorsCannotHurtOrBuild(GameTestHelper helper) {
         ServerPlayer player = player(helper);

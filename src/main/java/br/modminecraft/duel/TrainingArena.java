@@ -108,22 +108,30 @@ public record TrainingArena(int slot) {
         });
     }
 
-    /** Piso claro e pouco contrastado no centro; a linha branca avisa onde fica o limite. */
     private void paintFloor(ServerLevel level) {
         for (int x = -HALF; x < HALF; x++) {
             for (int z = -HALF; z < HALF; z++) {
-                int edge = Math.max(Math.max(x, -x - 1), Math.max(z, -z - 1));
-                if (edge == HALF - 1) {
-                    set(level, x, FLOOR_Y - 1, z, Blocks.WHITE_CONCRETE.defaultBlockState());
-                } else if (edge == RING_HALF - 1) {
-                    set(level, x, FLOOR_Y - 1, z, Blocks.QUARTZ_BRICKS.defaultBlockState());
-                } else if (edge < RING_HALF - 1) {
-                    set(level, x, FLOOR_Y - 1, z, Blocks.SMOOTH_STONE.defaultBlockState());
-                } else {
-                    set(level, x, FLOOR_Y - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
-                }
+                set(level, x, FLOOR_Y - 1, z, floorAt(x, z).defaultBlockState());
             }
         }
+    }
+
+    /**
+     * Piso claro e sem bordas desenhadas, para não competir com os lutadores. Em tom de areia ficam a moldura, o centro
+     * e as posições iniciais; a linha branca avisa onde fica o limite.
+     */
+    private static Block floorAt(int x, int z) {
+        // Distância em blocos até o centro da arena, que fica na quina entre quatro blocos
+        int dx = Math.max(x, -x - 1);
+        int dz = Math.max(z, -z - 1);
+        int edge = Math.max(dx, dz);
+        if (edge >= RING_HALF) {
+            return edge == HALF - 1 ? Blocks.WHITE_CONCRETE : Blocks.GRASS_BLOCK;
+        }
+        boolean frame = edge == RING_HALF - 1;
+        boolean center = edge == 2 && dx != dz;
+        boolean start = dx == 0 && Math.abs(dz + 0.5 - CombatBalance.START_DISTANCE / 2) < 1;
+        return frame || center || start ? Blocks.SMOOTH_SANDSTONE : Blocks.SMOOTH_QUARTZ;
     }
 
     private void raisePillars(ServerLevel level) {
