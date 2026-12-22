@@ -11,6 +11,10 @@ import net.minecraftforge.network.NetworkEvent;
 public record DuelRequestPacket(Request request) {
     public enum Request { START, LEAVE, REMATCH }
 
+    private static final int START_INTERVAL_TICKS = 20;
+    /** Usado só na thread do servidor. */
+    private static final RequestLimiter<ServerPlayer> STARTS = new RequestLimiter<>(START_INTERVAL_TICKS);
+
     void write(FriendlyByteBuf buf) {
         buf.writeEnum(request);
     }
@@ -21,11 +25,16 @@ public record DuelRequestPacket(Request request) {
 
     void handle(NetworkEvent.Context context) {
         ServerPlayer player = context.getSender();
-        if (player == null) {
+        // Com o servidor atrasado, o pedido pode ser lido depois de o jogador ter saído
+        if (player == null || player.hasDisconnected()) {
             return;
         }
         switch (request) {
-            case START -> DuelCommand.begin(player);
+            case START -> {
+                if (STARTS.allow(player, player.server.getTickCount())) {
+                    DuelCommand.begin(player);
+                }
+            }
             case LEAVE -> DuelManager.leave(player);
             case REMATCH -> {
                 DuelSession session = DuelManager.get(player);
