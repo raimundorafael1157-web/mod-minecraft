@@ -1,0 +1,20 @@
+package br.modminecraft;
+
+import br.modminecraft.registry.ModBlocks;
+import br.modminecraft.registry.ModItems;
+import br.modminecraft.registry.ModTabs;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(ModMinecraft.MOD_ID)
+public class ModMinecraft {
+    /** Precisa ser igual a mod_id em gradle.properties. */
+    public static final String MOD_ID = "modminecraft";
+
+    public ModMinecraft(FMLJavaModLoadingContext context) {
+        var modBus = context.getModEventBus();
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModTabs.TABS.register(modBus);
+    }
+}
