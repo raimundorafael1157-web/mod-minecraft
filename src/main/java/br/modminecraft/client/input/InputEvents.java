@@ -2,6 +2,9 @@ package br.modminecraft.client.input;
 
 import br.modminecraft.ModMinecraft;
 import br.modminecraft.client.ClientConfig;
+import br.modminecraft.client.duel.ClientDuel;
+import br.modminecraft.client.duel.DuelCamera;
+import br.modminecraft.client.duel.DuelClientEvents;
 import br.modminecraft.client.screen.TrainingMenuScreen;
 import br.modminecraft.input.ActionHub;
 import br.modminecraft.input.CombatAction;
@@ -40,12 +43,13 @@ public final class InputEvents {
         ClientInput input = ClientInput.get();
         input.pollFrame();
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.screen == null && !mc.isPaused()) {
+        if (mc.player != null && mc.screen == null && !mc.isPaused() && ClientDuel.lockedTarget() == null) {
             StickMath.Axis2 look = StickMath.lookDelta(input.lookStick(), ClientConfig.sensitivityPercent() / 100F, seconds);
             if (!look.isZero()) {
                 mc.player.turn(look.x() / TURN_SCALE, look.y() / TURN_SCALE);
             }
         }
+        DuelCamera.updateFrame(seconds, event.renderTickTime);
     }
 
     @SubscribeEvent
@@ -57,6 +61,7 @@ public final class InputEvents {
         input.tick();
         Minecraft mc = Minecraft.getInstance();
         for (ActionHub.Edge edge : input.drainEdges()) {
+            DuelClientEvents.sendEdge(edge);
             if (mc.player != null && mc.screen == null && edge.pressed() && edge.action() == CombatAction.MENU) {
                 mc.setScreen(new TrainingMenuScreen());
             }

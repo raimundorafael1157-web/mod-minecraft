@@ -29,7 +29,7 @@ minecraft {
     // Setting the below flag will cause ForgeGradle to look for META-INF/accesstransformer.cfg
     // Alternatively, provide it a file(<path>) or files(<paths>) for explicitly declared files. If you use any
     // explicitly declared access transformers, all transformers must be also declared in the mods.toml
-    // accessTransformer = true
+    accessTransformer = true
 
     runs {
         configureEach {
@@ -118,6 +118,8 @@ tasks.named('processResources', ProcessResources) {
 
 // Example for how to get properties into the manifest for reading at runtime.
 tasks.named('jar', Jar) {
+    // Os testes dentro do jogo não vão no arquivo distribuído
+    exclude 'br/modminecraft/gametest/**', 'data/modminecraft/structures/empty.nbt'
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,

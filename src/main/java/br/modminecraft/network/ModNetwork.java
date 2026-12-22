@@ -1,0 +1,46 @@
+package br.modminecraft.network;
+
+import br.modminecraft.ModMinecraft;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
+/** Canal de rede do mod. O cliente só envia intenções; dano e resultados vêm do servidor. */
+public final class ModNetwork {
+    private static final String VERSION = "1";
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(ModMinecraft.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+    private static int nextId;
+
+    private ModNetwork() {}
+
+    public static void register() {
+        register(ActionPacket.class, NetworkDirection.PLAY_TO_SERVER, ActionPacket::write, ActionPacket::read, ActionPacket::handle);
+        register(DuelRequestPacket.class, NetworkDirection.PLAY_TO_SERVER, DuelRequestPacket::write, DuelRequestPacket::read, DuelRequestPacket::handle);
+        register(DuelStatePacket.class, NetworkDirection.PLAY_TO_CLIENT, DuelStatePacket::write, DuelStatePacket::read, DuelStatePacket::handle);
+        register(MotionPacket.class, NetworkDirection.PLAY_TO_CLIENT, MotionPacket::write, MotionPacket::read, MotionPacket::handle);
+        register(DuelEndPacket.class, NetworkDirection.PLAY_TO_CLIENT, DuelEndPacket::write, DuelEndPacket::read, DuelEndPacket::handle);
+    }
+
+    private static <T> void register(Class<T> type, NetworkDirection direction, BiConsumer<T, FriendlyByteBuf> writer,
+                                     Function<FriendlyByteBuf, T> reader, BiConsumer<T, NetworkEvent.Context> handler) {
+        CHANNEL.messageBuilder(type, nextId++, direction).encoder(writer).decoder(reader)
+                .consumerMainThread((packet, context) -> handler.accept(packet, context.get())).add();
+    }
+
+    public static void send(ServerPlayer player, Object packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void sendToServer(Object packet) {
+        CHANNEL.sendToServer(packet);
+    }
+}

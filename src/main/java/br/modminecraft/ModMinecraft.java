@@ -1,7 +1,9 @@
 package br.modminecraft;
 
 import br.modminecraft.client.ClientConfig;
+import br.modminecraft.network.ModNetwork;
 import br.modminecraft.registry.ModBlocks;
+import br.modminecraft.registry.ModEntities;
 import br.modminecraft.registry.ModItems;
 import br.modminecraft.registry.ModTabs;
 import net.minecraftforge.fml.common.Mod;
@@ -18,6 +20,9 @@ public class ModMinecraft {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModTabs.TABS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
+        modBus.addListener(ModEntities::registerAttributes);
+        ModNetwork.register();
         context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 }
