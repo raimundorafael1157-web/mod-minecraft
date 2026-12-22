@@ -2,6 +2,7 @@ package br.modminecraft.client.duel;
 
 import br.modminecraft.client.screen.PadScreen;
 import br.modminecraft.client.screen.ResultScreen;
+import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.combat.FighterState;
@@ -115,6 +116,12 @@ public final class ClientDuel {
     public static Entity rival() {
         Minecraft mc = Minecraft.getInstance();
         return state == null || mc.level == null ? null : mc.level.getEntity(state.rivalId());
+    }
+
+    /** O rival, se o corpo dele barra o jogador agora. */
+    @Nullable
+    static Entity solidRival() {
+        return state != null && BodySpacing.isSolid(state.player().state(), state.rival().state()) ? rival() : null;
     }
 
     /** Alvo travado. Além do alcance o travamento se desfaz e volta sozinho quando o rival se aproxima. */

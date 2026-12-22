@@ -1,6 +1,7 @@
 package br.modminecraft.gametest;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.combat.Fighter;
 import br.modminecraft.combat.FighterState;
@@ -147,6 +148,10 @@ final class SimulatedDuelist {
         if (motionsReceived == 0) {
             throw new GameTestAssertException("o jogador simulado não recebeu deslocamentos");
         }
+        close();
+    }
+
+    void close() {
         DuelManager.leave(player);
         player.server.getPlayerList().remove(player);
         channel.releaseOutbound();
@@ -258,7 +263,8 @@ final class SimulatedDuelist {
     }
 
     private void choose(View view) {
-        strikeRange = 2.6 + random.nextGaussian() * skill.rangeError;
+        // Os corpos são sólidos: um alcance menor que este nunca seria atingido e ele só empurraria o rival.
+        strikeRange = Math.max(BodySpacing.MIN_DISTANCE + 0.3, 2.6 + random.nextGaussian() * skill.rangeError);
         double roll = random.nextDouble();
         if (roll < skill.hesitate) {
             change(Plan.WAIT, between(10, 30));
@@ -335,6 +341,7 @@ final class SimulatedDuelist {
     /** Faz o papel do cliente: anda com as colisões do jogo ou segue o deslocamento imposto. */
     private void walk(Vec3 gap, float[] stick, float factor) {
         Vec3 velocity;
+        boolean scripted = motion != null;
         if (motion != null) {
             velocity = motion.velocityAt(motionTick);
             fallSpeed = velocity.y;
@@ -347,6 +354,10 @@ final class SimulatedDuelist {
             double speed = (stick[1] > 0.8 && factor >= 1 ? SPRINT_SPEED : WALK_SPEED) * factor;
             Vec3 step = forward.scale(stick[1]).add(forward.yRot((float) Math.PI / 2).scale(stick[0])).scale(speed);
             velocity = new Vec3(step.x, fallSpeed, step.z);
+        }
+        DuelMatch match = session.match();
+        if (BodySpacing.isSolid(match.player().state(), match.rival().state())) {
+            velocity = BodySpacing.adjust(player.position(), session.rival().position(), velocity, scripted);
         }
         player.move(MoverType.SELF, velocity);
     }

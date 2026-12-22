@@ -2,14 +2,18 @@ package br.modminecraft.gametest;
 
 import br.modminecraft.ModMinecraft;
 import br.modminecraft.combat.AttackType;
+import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.combat.Fighter;
 import br.modminecraft.combat.FighterState;
 import br.modminecraft.duel.DuelSession;
+import br.modminecraft.combat.ScriptedMotion;
+import br.modminecraft.entity.RivalEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -62,6 +66,48 @@ public final class RivalGameTests {
     @GameTest(template = EMPTY, batch = BATCH + "_canto", timeoutTicks = TIMEOUT)
     public static void rivalIsNotStuckInCorner(GameTestHelper helper) {
         fight(helper, SimulatedDuelist.Skill.MEDIUM, true, 0.35, 0.95);
+    }
+
+    /** Uma investida do rival contra um jogador parado: por fora, por dentro e encurralado na barreira. */
+    @GameTest(template = EMPTY, batch = BATCH + "_corpos", timeoutTicks = 1200)
+    public static void bodiesDoNotOverlap(GameTestHelper helper) {
+        SimulatedDuelist duelist = new SimulatedDuelist(helper, SimulatedDuelist.Skill.WEAK, new Random(1));
+        DuelSession session = duelist.start(helper);
+        RivalEntity rival = session.rival();
+        ServerPlayer player = duelist.player();
+        Vec3 middle = player.position();
+        double[] closest = {Double.MAX_VALUE};
+        boolean[] watching = {false};
+        helper.onEachTick(() -> {
+            if (watching[0]) {
+                closest[0] = Math.min(closest[0], rival.position().subtract(player.position()).horizontalDistance());
+            }
+        });
+        helper.startSequence().thenWaitUntil(() ->
+                // O rival só anda depois que o chunk dele começa a ser simulado.
+                helper.assertTrue(rival.tickCount > 5, "rival ainda parado")
+        ).thenExecute(() -> {
+            // Esquiva reta contra o jogador: contorna e sai do outro lado.
+            rival.teleportTo(middle.x, middle.y, middle.z + 1.5);
+            rival.play(ScriptedMotion.slide(new Vec3(0, 0, -1), CombatBalance.DODGE_DISTANCE, CombatBalance.DODGE_TICKS));
+            watching[0] = true;
+        }).thenIdle(8).thenExecute(() -> {
+            helper.assertTrue(closest[0] > 0.9, "atravessou na esquiva: " + closest[0]);
+            helper.assertTrue(rival.getZ() < middle.z, "não contornou: " + rival.position());
+            // No mesmo lugar: separam-se aos poucos.
+            watching[0] = false;
+            rival.teleportTo(middle.x, middle.y, middle.z);
+        }).thenIdle(20).thenExecute(() -> {
+            double gap = rival.position().subtract(middle).horizontalDistance();
+            helper.assertTrue(gap > 0.9 && gap < 1.3, "separação: " + gap);
+            // Encostado na barreira: não pode ser empurrado para fora.
+            AABB bounds = session.arena().bounds();
+            rival.teleportTo(bounds.maxX - 0.31, middle.y, middle.z);
+            player.setPos(bounds.maxX - 0.8, middle.y, middle.z);
+        }).thenIdle(20).thenExecute(() -> {
+            helper.assertTrue(rival.getX() < session.arena().bounds().maxX - 0.29, "saiu da arena: " + rival.position());
+            duelist.close();
+        }).thenSucceed();
     }
 
     private static void fight(GameTestHelper helper, SimulatedDuelist.Skill skill, double minWins, double maxWins) {
@@ -166,6 +212,7 @@ public final class RivalGameTests {
         int retreatTicks;
         int wallDodges;
         int strangeHits;
+        double closest = Double.MAX_VALUE;
 
         private FighterState last = FighterState.IDLE;
         private int threat;
@@ -228,6 +275,9 @@ public final class RivalGameTests {
             }
 
             FighterState state = rival.state();
+            if (BodySpacing.isSolid(state, player.state()) && Math.abs(position.y - duelist.player().getY()) < 1) {
+                closest = Math.min(closest, position.subtract(duelist.player().position()).horizontalDistance());
+            }
             if (state != last) {
                 entries.merge(state, 1, Integer::sum);
                 if (state == FighterState.GUARDING || state == FighterState.DODGING) {
@@ -330,6 +380,8 @@ public final class RivalGameTests {
             helper.assertTrue(sum(w -> w.strangeHits) == 0, "dano fora da tabela de golpes");
             helper.assertTrue(max(w -> w.longestStill) <= MAX_STILL_TICKS, "parado por " + max(w -> w.longestStill) + " ticks");
             helper.assertTrue(max(w -> w.longestGuard) <= 60, "defesa presa por " + max(w -> w.longestGuard) + " ticks");
+            double closest = watches.stream().mapToDouble(w -> w.closest).min().orElse(0);
+            helper.assertTrue(closest > 0.5, "corpos sobrepostos: " + closest);
             helper.assertTrue(sum(w -> w.wallDodges) == 0, "esquivas contra a barreira: " + sum(w -> w.wallDodges));
             helper.assertTrue(sum(w -> w.hopeless) * 50 <= sum(w -> w.attacks), "golpes no vazio: " + sum(w -> w.hopeless));
             helper.assertTrue(maxCombo >= 3 && sum(w -> w.charged) > 0 && sum(w -> w.retreatTicks) > 0
@@ -340,11 +392,11 @@ public final class RivalGameTests {
         public String toString() {
             return String.format(Locale.ROOT, "%d lutas, jogador vence %.0f%% (%d x %d), duração média %.1f s, vida do vencedor %.0f, "
                             + "dano jogador %.0f x rival %.0f por luta, maior combo do rival %d%n"
-                            + "   cargas iniciadas %d, golpes %d (carregados %d, sem chance de acertar %d), defesas %d, esquivas %d (presas %d), quedas %d, "
+                            + "   menor distância %.2f, cargas iniciadas %d, golpes %d (carregados %d, sem chance de acertar %d), defesas %d, esquivas %d (presas %d), quedas %d, "
                             + "guarda quebrada %d%n   ameaças %d (com chance de reagir %d: defendeu %d, esquivou %d), reações sem causa %d, parado no máximo %d, defesa no máximo %d ticks, recuo %d ticks, inacabadas %d",
                     fights, 100 * winRate(), wins, losses, ticks / 20.0 / fights, winnerHealth / fights,
                     playerDamage / fights, rivalDamage / fights, maxCombo,
-                    entries(FighterState.CHARGING), sum(w -> w.attacks), sum(w -> w.charged), sum(w -> w.hopeless), entries(FighterState.GUARDING), entries(FighterState.DODGING),
+                    watches.stream().mapToDouble(w -> w.closest).min().orElse(0), entries(FighterState.CHARGING), sum(w -> w.attacks), sum(w -> w.charged), sum(w -> w.hopeless), entries(FighterState.GUARDING), entries(FighterState.DODGING),
                     sum(w -> w.wallDodges), entries(FighterState.LAUNCHED), entries(FighterState.GUARD_BROKEN),
                     sum(w -> w.onsets.size()), open(o -> true), open(o -> o.guarded), open(o -> o.dodged), sum(w -> w.earlyReactions), max(w -> w.longestStill), max(w -> w.longestGuard),
                     sum(w -> w.retreatTicks), unfinished);

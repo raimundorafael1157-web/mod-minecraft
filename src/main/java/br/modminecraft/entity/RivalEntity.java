@@ -1,5 +1,6 @@
 package br.modminecraft.entity;
 
+import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.ScriptedMotion;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -26,6 +27,9 @@ public class RivalEntity extends PathfinderMob {
     @Nullable
     private ScriptedMotion motion;
     private int motionTick;
+    /** Onde está o corpo que não pode ser atravessado. */
+    @Nullable
+    private Vec3 obstacle;
     private int ticksWithoutOrders;
 
     public RivalEntity(EntityType<? extends RivalEntity> type, Level level) {
@@ -45,6 +49,10 @@ public class RivalEntity extends PathfinderMob {
         setYBodyRot(yaw);
     }
 
+    public void avoid(@Nullable Vec3 body) {
+        obstacle = body;
+    }
+
     public void play(ScriptedMotion next) {
         motion = next;
         motionTick = 0;
@@ -62,6 +70,7 @@ public class RivalEntity extends PathfinderMob {
     public void travel(Vec3 ignored) {
         if (!level().isClientSide) {
             Vec3 velocity;
+            boolean scripted = motion != null;
             if (motion != null) {
                 velocity = motion.velocityAt(motionTick);
                 if (++motionTick >= motion.ticks()) {
@@ -70,6 +79,9 @@ public class RivalEntity extends PathfinderMob {
             } else {
                 double fall = onGround() ? 0 : getDeltaMovement().y;
                 velocity = new Vec3(walk.x, (fall - GRAVITY) * AIR_DRAG, walk.z);
+            }
+            if (obstacle != null) {
+                velocity = BodySpacing.adjust(position(), obstacle, velocity, scripted);
             }
             setDeltaMovement(velocity);
             move(MoverType.SELF, velocity);

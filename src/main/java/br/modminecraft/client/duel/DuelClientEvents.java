@@ -1,6 +1,7 @@
 package br.modminecraft.client.duel;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.input.ActionHub;
 import br.modminecraft.input.CombatAction;
 import br.modminecraft.network.ActionPacket;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -78,10 +80,13 @@ public final class DuelClientEvents {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.START && event.player == Minecraft.getInstance().player && ClientDuel.isActive()) {
-            Vec3 velocity = ClientDuel.nextMotion();
-            if (velocity != null) {
-                event.player.setDeltaMovement(velocity);
+            Vec3 scripted = ClientDuel.nextMotion();
+            Vec3 velocity = scripted != null ? scripted : event.player.getDeltaMovement();
+            Entity rival = ClientDuel.solidRival();
+            if (rival != null) {
+                velocity = BodySpacing.adjust(event.player.position(), rival.position(), velocity, scripted != null);
             }
+            event.player.setDeltaMovement(velocity);
         }
     }
 

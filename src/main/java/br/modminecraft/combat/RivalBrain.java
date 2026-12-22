@@ -54,7 +54,7 @@ public final class RivalBrain {
     /** Às vezes já vem carregando de longe, onde ainda dá tempo de completar a carga. */
     private static final double MIN_CHARGE_RANGE = 5.4;
     private static final double MAX_CHARGE_RANGE = 8.0;
-    private static final float CHARGED_OPENING_CHANCE = 0.25F;
+    private static final float CHARGED_OPENING_CHANCE = 0.35F;
     private static final double WALL_MARGIN = 1.0;
     private static final int MAX_PASSIVE_TICKS = 40;
     private static final int MAX_GUARD_TICKS = 30;
@@ -139,7 +139,9 @@ public final class RivalBrain {
     private boolean decide(Fighter self, double distance, Room room) {
         if (canReact(self) && plan != Plan.COMBO && noticedThreat() && distance < THREAT_RANGE) {
             float roll = random.nextFloat();
-            if (roll < AI_GUARD_CHANCE) {
+            boolean cramped = Math.max(room.left(), room.right()) < DODGE_DISTANCE / 2;
+            // Espremido no canto não há para onde esquivar: defende.
+            if (roll < AI_GUARD_CHANCE || cramped && roll < AI_GUARD_CHANCE + AI_DODGE_CHANCE) {
                 raiseGuard(self);
                 return false;
             }

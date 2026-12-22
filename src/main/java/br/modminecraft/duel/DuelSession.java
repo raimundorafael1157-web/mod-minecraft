@@ -1,6 +1,7 @@
 package br.modminecraft.duel;
 
 import br.modminecraft.combat.AttackType;
+import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.combat.Fighter;
@@ -29,7 +30,6 @@ import java.util.Random;
 /** Um duelo em andamento: liga as regras de {@link DuelMatch} às entidades do mundo. Só existe no servidor. */
 public final class DuelSession {
     private static final double RIVAL_SPEED = 0.24;
-    private static final double MIN_SEPARATION = 0.9;
     private static final double LUNGE_STOP_DISTANCE = 1.5;
     private static final double LIGHT_LUNGE = 1.0;
     private static final double CHARGED_LUNGE = 2.0;
@@ -220,10 +220,7 @@ public final class DuelSession {
     private void steerRival(Vec3 walk) {
         FighterState state = match.rival().state();
         Vec3 velocity = walk.scale(state.moveFactor);
-        Vec3 away = rival.position().subtract(player.position());
-        if (away.horizontalDistance() < MIN_SEPARATION && Math.abs(away.y) < 1.8 && state != FighterState.KNOCKED_OUT) {
-            velocity = velocity.add(flatDirection(player.position(), rival.position(), player.getYRot()).scale(0.1));
-        }
+        rival.avoid(BodySpacing.isSolid(state, match.player().state()) ? player.position() : null);
         boolean turns = !state.isReeling() && state != FighterState.KNOCKED_OUT && !match.rival().isStriking();
         rival.command(velocity, turns ? yawTo(rival, player) : rival.getYRot());
     }
