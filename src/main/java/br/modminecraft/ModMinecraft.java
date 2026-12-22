@@ -1,9 +1,11 @@
 package br.modminecraft;
 
+import br.modminecraft.client.ClientConfig;
 import br.modminecraft.registry.ModBlocks;
 import br.modminecraft.registry.ModItems;
 import br.modminecraft.registry.ModTabs;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(ModMinecraft.MOD_ID)
@@ -16,5 +18,6 @@ public class ModMinecraft {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModTabs.TABS.register(modBus);
+        context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 }

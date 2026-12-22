@@ -1,0 +1,97 @@
+package br.modminecraft.client.input;
+
+import br.modminecraft.ModMinecraft;
+import br.modminecraft.client.ClientConfig;
+import br.modminecraft.client.screen.TrainingMenuScreen;
+import br.modminecraft.input.ActionHub;
+import br.modminecraft.input.CombatAction;
+import br.modminecraft.input.StickMath;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.Input;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Liga o {@link ClientInput} ao ciclo do jogo: câmera por quadro, movimento e ações por tick. */
+@Mod.EventBusSubscriber(modid = ModMinecraft.MOD_ID, value = Dist.CLIENT)
+public final class InputEvents {
+    private static final float MAX_FRAME_SECONDS = 0.1F;
+    private static final float SNEAK_FACTOR = 0.3F;
+    /** LivingEntity#turn multiplica o valor recebido por 0,15. */
+    private static final double TURN_SCALE = 0.15;
+    private static long lastFrame;
+
+    private InputEvents() {}
+
+    @SubscribeEvent
+    public static void onFrame(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) {
+            return;
+        }
+        long now = Util.getNanos();
+        float seconds = Math.min(MAX_FRAME_SECONDS, (now - lastFrame) / 1.0e9F);
+        lastFrame = now;
+        ClientInput input = ClientInput.get();
+        input.pollFrame();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.screen == null && !mc.isPaused()) {
+            StickMath.Axis2 look = StickMath.lookDelta(input.lookStick(), ClientConfig.sensitivityPercent() / 100F, seconds);
+            if (!look.isZero()) {
+                mc.player.turn(look.x() / TURN_SCALE, look.y() / TURN_SCALE);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) {
+            return;
+        }
+        ClientInput input = ClientInput.get();
+        input.tick();
+        Minecraft mc = Minecraft.getInstance();
+        for (ActionHub.Edge edge : input.drainEdges()) {
+            if (mc.player != null && mc.screen == null && edge.pressed() && edge.action() == CombatAction.MENU) {
+                mc.setScreen(new TrainingMenuScreen());
+            }
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onMovement(MovementInputUpdateEvent event) {
+        ClientInput clientInput = ClientInput.get();
+        if (Minecraft.getInstance().screen != null) {
+            return;
+        }
+        Input input = event.getInput();
+        input.jumping |= clientInput.isDown(CombatAction.ASCEND);
+        input.shiftKeyDown |= clientInput.isDown(CombatAction.DESCEND);
+        StickMath.Axis2 stick = clientInput.moveStick();
+        if (!stick.isZero()) {
+            boolean slow = event.getEntity() instanceof LocalPlayer player && player.isMovingSlowly();
+            float factor = slow ? SNEAK_FACTOR : 1.0F;
+            input.leftImpulse = -stick.x() * factor;
+            input.forwardImpulse = -stick.y() * factor;
+            input.up = stick.y() < 0;
+            input.down = stick.y() > 0;
+            input.left = stick.x() < 0;
+            input.right = stick.x() > 0;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        ClientInput.get().markKeyboardUsed();
+    }
+
+    @SubscribeEvent
+    public static void onMouse(InputEvent.MouseButton.Pre event) {
+        ClientInput.get().markKeyboardUsed();
+    }
+}

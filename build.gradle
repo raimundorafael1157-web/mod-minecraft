@@ -42,6 +42,13 @@ minecraft {
 
         register('client') {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            // Testes sem hardware: -PsimulatedGamepad=/caminho/arquivo e -PquickPlay=nomeDoMundo
+            if (providers.gradleProperty('simulatedGamepad').present) {
+                systemProperty 'modminecraft.simulatedGamepad', providers.gradleProperty('simulatedGamepad').get()
+            }
+            if (providers.gradleProperty('quickPlay').present) {
+                args '--quickPlaySingleplayer', providers.gradleProperty('quickPlay').get()
+            }
         }
 
         register('server') {
@@ -65,11 +72,24 @@ repositories {
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
+    // Só para as bibliotecas de teste
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter {
+            includeGroupByRegex 'org\\.junit.*'
+            includeGroup 'org.opentest4j'
+            includeGroup 'org.apiguardian'
+        }
+    }
     // Needed for JEI
     // maven { url = 'https://maven.blamejared.com/' }
 }
 
 dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
     // Minecraft/Forge itself
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
     // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
@@ -166,3 +186,8 @@ tasks.withType(JavaCompile).configureEach {
 
 // IntelliJ no longer downloads javadocs and sources by default, this tells Gradle to force IntelliJ to do it.
 idea.module { downloadJavadoc = downloadSources = true }
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging { events 'failed'; exceptionFormat = 'full' }
+}
