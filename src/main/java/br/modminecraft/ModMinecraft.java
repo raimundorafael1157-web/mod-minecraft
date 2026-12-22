@@ -5,10 +5,12 @@ import br.modminecraft.network.ModNetwork;
 import br.modminecraft.registry.ModBlocks;
 import br.modminecraft.registry.ModEntities;
 import br.modminecraft.registry.ModItems;
+import br.modminecraft.registry.ModParticles;
 import br.modminecraft.registry.ModTabs;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(ModMinecraft.MOD_ID)
 public class ModMinecraft {
@@ -21,8 +23,12 @@ public class ModMinecraft {
         ModItems.ITEMS.register(modBus);
         ModTabs.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
         ModNetwork.register();
-        context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        // O servidor dedicado não precisa carregar as opções do cliente
+        if (FMLEnvironment.dist.isClient()) {
+            context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        }
     }
 }
