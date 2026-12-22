@@ -41,6 +41,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -102,7 +103,8 @@ public final class ArenaGameTests {
 
     private static void assertAt(GameTestHelper helper, ServerPlayer player, Level level, Vec3 at) {
         helper.assertTrue(player.level() == level, "dimensão errada: " + player.level().dimension().location());
-        helper.assertTrue(player.position().distanceTo(at) < 0.01, "está em " + player.position() + ", deveria estar em " + at);
+        helper.assertTrue(player.position().distanceTo(at) < 0.01, "está em " + player.position() + ", deveria estar em " + at + "; no lugar há "
+                + level.getBlockState(BlockPos.containing(at)).getBlock() + " e " + level.getEntities((Entity) null, new AABB(at, at).inflate(1), e -> true));
         helper.assertTrue(!ReturnPoint.exists(player), "registro de retorno não foi apagado");
         helper.assertTrue(DuelManager.get(player) == null, "duelo continuou aberto");
     }
