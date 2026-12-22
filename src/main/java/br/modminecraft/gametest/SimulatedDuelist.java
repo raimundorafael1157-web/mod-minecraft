@@ -1,6 +1,7 @@
 package br.modminecraft.gametest;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.campaign.QuestEvent;
 import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.combat.Fighter;
@@ -98,6 +99,8 @@ final class SimulatedDuelist {
     private int presses;
     private int pressTimer;
     private int answeredThreat;
+    private QuestEvent goal = QuestEvent.KO;
+    private int counterTicks;
     private int reaction;
     private double strikeRange = 2.5;
     private float strafe = 1;
@@ -126,9 +129,19 @@ final class SimulatedDuelist {
 
     DuelSession start(GameTestHelper helper) {
         helper.assertTrue(DuelManager.start(player) == DuelManager.StartResult.STARTED, "o duelo não começou");
+        return follow();
+    }
+
+    /** Assume um duelo que outra parte do jogo começou. */
+    DuelSession follow() {
         session = DuelManager.get(player);
         arrive();
         return session;
+    }
+
+    /** O gesto que ele tenta fazer: quem treina defesa espera o golpe, em vez de lutar para vencer. */
+    void aimFor(QuestEvent event) {
+        goal = event;
     }
 
     /** Confirma a chegada à arena, como o cliente faria, e zera a cabeça para uma luta nova. */
@@ -140,6 +153,7 @@ final class SimulatedDuelist {
         guardDown = false;
         attackDown = false;
         answeredThreat = 0;
+        counterTicks = 0;
         change(Plan.ADVANCE, 0);
     }
 
@@ -204,7 +218,14 @@ final class SimulatedDuelist {
     /** @return alavanca: lado e frente */
     private float[] play(Fighter self, double distance) {
         planTicks--;
+        if (goal == QuestEvent.GUARD) {
+            guard(true);
+            return new float[]{0, distance > 2.5 ? 1 : 0};
+        }
         View view = delayedView();
+        if (goal == QuestEvent.DODGE || goal == QuestEvent.COUNTER) {
+            return waitAndDodge(view, distance);
+        }
         if (view.threat != 0 && view.threat != answeredThreat && distance < 5) {
             answeredThreat = view.threat;
             reaction = between(skill.minReaction, skill.maxReaction);
@@ -260,6 +281,19 @@ final class SimulatedDuelist {
             }
         }
         return new float[]{0, 0};
+    }
+
+    /** Fica por perto, desvia ao ver o golpe sair e, se treina o contra-ataque, responde. */
+    private float[] waitAndDodge(View view, double distance) {
+        if (view.threat != 0 && view.threat != answeredThreat && distance < 4) {
+            answeredThreat = view.threat;
+            reaction = skill.minReaction;
+            session.onAction(CombatAction.DODGE, true, random.nextBoolean() ? 1 : -1, 0);
+            counterTicks = goal == QuestEvent.COUNTER ? 20 : 0;
+        }
+        counterTicks--;
+        press(counterTicks > 0 && counterTicks % 4 == 0);
+        return new float[]{0, distance > (counterTicks > 0 ? 1.6 : 2.5) ? 1 : 0};
     }
 
     private void choose(View view) {

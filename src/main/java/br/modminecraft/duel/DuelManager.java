@@ -1,5 +1,6 @@
 package br.modminecraft.duel;
 
+import br.modminecraft.campaign.Trial;
 import br.modminecraft.network.DuelEndPacket;
 import br.modminecraft.network.ModNetwork;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,10 @@ public final class DuelManager {
     private DuelManager() {}
 
     public static StartResult start(ServerPlayer player) {
+        return start(player, null);
+    }
+
+    static StartResult start(ServerPlayer player, @Nullable Trial trial) {
         if (SESSIONS.containsKey(player.getUUID())) {
             return StartResult.ALREADY_DUELING;
         }
@@ -36,7 +41,7 @@ public final class DuelManager {
         if (level == null) {
             return StartResult.ARENA_MISSING;
         }
-        DuelSession session = new DuelSession(player, new TrainingArena(freeSlot()), level);
+        DuelSession session = new DuelSession(player, new TrainingArena(freeSlot()), level, trial);
         // Registrado antes de começar: o teletransporte de ida já precisa das proteções do duelo.
         SESSIONS.put(player.getUUID(), session);
         session.start();

@@ -14,7 +14,7 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 
 import java.util.Locale;
 
-/** Barra de Ki do jogador. Só aparece fora da forma base: nela o Ki está sempre cheio. */
+/** Barra de Ki do jogador. Some na forma base com a reserva cheia. */
 public final class KiHud {
     public static final int WIDTH = 100;
     public static final int HEIGHT = 6;
@@ -34,9 +34,13 @@ public final class KiHud {
         ki = value;
     }
 
+    public static int ki() {
+        return ki;
+    }
+
     public static boolean isVisible() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && ClientAppearance.formOf(mc.player) != SaiyanForm.BASE;
+        return mc.player != null && (ki < Transformation.MAX_KI || ClientAppearance.formOf(mc.player) != SaiyanForm.BASE);
     }
 
     /** Fora do duelo, no canto de cima; no duelo quem desenha é o painel da luta. */

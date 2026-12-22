@@ -19,6 +19,11 @@ public enum SaiyanForm {
         return ordinal() == values().length - 1;
     }
 
+    /** @return se dá para chegar a esta forma direto da outra */
+    public boolean follows(SaiyanForm other) {
+        return ordinal() == other.ordinal() + 1;
+    }
+
     SaiyanForm next() {
         return isLast() ? this : values()[ordinal() + 1];
     }

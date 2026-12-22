@@ -20,7 +20,10 @@ public final class ModKeys {
     public static final KeyMapping DODGE = key("dodge", GLFW.GLFW_KEY_LEFT_ALT);
     public static final KeyMapping LOCK_ON = key("lock_on", GLFW.GLFW_KEY_R);
     public static final KeyMapping TRANSFORM = key("transform", GLFW.GLFW_KEY_G);
+    public static final KeyMapping CHARGE_KI = key("charge_ki", GLFW.GLFW_KEY_C);
     public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
+    public static final KeyMapping SCROLL = key("scroll", GLFW.GLFW_KEY_J);
+    public static final KeyMapping SHORTCUTS = key("shortcuts", GLFW.GLFW_KEY_V);
 
     private ModKeys() {}
 
@@ -32,7 +35,10 @@ public final class ModKeys {
         event.register(DODGE);
         event.register(LOCK_ON);
         event.register(TRANSFORM);
+        event.register(CHARGE_KI);
         event.register(MENU);
+        event.register(SCROLL);
+        event.register(SHORTCUTS);
     }
 
     static EnumSet<CombatAction> currentlyDown() {
@@ -78,7 +84,10 @@ public final class ModKeys {
             case DODGE -> DODGE;
             case LOCK_ON -> LOCK_ON;
             case TRANSFORM -> TRANSFORM;
+            case CHARGE_KI -> CHARGE_KI;
             case MENU -> MENU;
+            case SCROLL -> SCROLL;
+            case SHORTCUTS -> SHORTCUTS;
             default -> null;
         };
     }

@@ -1,0 +1,42 @@
+{
+  "ki.subida": {
+    "sounds": [
+      {
+        "name": "modminecraft:ki/subida",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ki.fluxo": {
+    "sounds": [
+      {
+        "name": "modminecraft:ki/fluxo",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ki.impacto": {
+    "sounds": [
+      {
+        "name": "modminecraft:ki/impacto",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ki.arco": {
+    "sounds": [
+      {
+        "name": "modminecraft:ki/arco",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ki.fim": {
+    "sounds": [
+      {
+        "name": "modminecraft:ki/fim",
+        "attenuation_distance": 24
+      }
+    ]
+  }
+}

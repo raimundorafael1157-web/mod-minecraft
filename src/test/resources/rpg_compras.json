@@ -1,0 +1,573 @@
+{
+  "nota": "Vetores externos. ID repetido significa entrega duplicada do mesmo toque. Decimais em string preservam precisão.",
+  "casos": [
+    {
+      "comprados": "0",
+      "pratica": "0",
+      "tp": "4",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "0",
+        "pratica": "0",
+        "total": "0",
+        "tp": "4",
+        "proximo_custo": "5"
+      }
+    },
+    {
+      "comprados": "0",
+      "pratica": "0",
+      "tp": "5",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "1",
+        "pratica": "0",
+        "total": "1",
+        "tp": "0",
+        "proximo_custo": "6"
+      }
+    },
+    {
+      "comprados": "0",
+      "pratica": "0",
+      "tp": "11",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "1",
+        "pratica": "0",
+        "total": "1",
+        "tp": "6",
+        "proximo_custo": "6"
+      }
+    },
+    {
+      "comprados": "0",
+      "pratica": "0",
+      "tp": "11",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "2",
+        "pratica": "0",
+        "total": "2",
+        "tp": "0",
+        "proximo_custo": "7"
+      }
+    },
+    {
+      "comprados": "10",
+      "pratica": "0",
+      "tp": "14",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "10",
+        "pratica": "0",
+        "total": "10",
+        "tp": "14",
+        "proximo_custo": "15"
+      }
+    },
+    {
+      "comprados": "10",
+      "pratica": "0",
+      "tp": "15",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "11",
+        "pratica": "0",
+        "total": "11",
+        "tp": "0",
+        "proximo_custo": "16"
+      }
+    },
+    {
+      "comprados": "10",
+      "pratica": "0",
+      "tp": "31",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "11",
+        "pratica": "0",
+        "total": "11",
+        "tp": "16",
+        "proximo_custo": "16"
+      }
+    },
+    {
+      "comprados": "10",
+      "pratica": "0",
+      "tp": "31",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "12",
+        "pratica": "0",
+        "total": "12",
+        "tp": "0",
+        "proximo_custo": "17"
+      }
+    },
+    {
+      "comprados": "99",
+      "pratica": "0",
+      "tp": "103",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "99",
+        "pratica": "0",
+        "total": "99",
+        "tp": "103",
+        "proximo_custo": "104"
+      }
+    },
+    {
+      "comprados": "99",
+      "pratica": "0",
+      "tp": "104",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "100",
+        "pratica": "0",
+        "total": "100",
+        "tp": "0",
+        "proximo_custo": "105"
+      }
+    },
+    {
+      "comprados": "99",
+      "pratica": "0",
+      "tp": "209",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "100",
+        "pratica": "0",
+        "total": "100",
+        "tp": "105",
+        "proximo_custo": "105"
+      }
+    },
+    {
+      "comprados": "99",
+      "pratica": "0",
+      "tp": "209",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "101",
+        "pratica": "0",
+        "total": "101",
+        "tp": "0",
+        "proximo_custo": "106"
+      }
+    },
+    {
+      "comprados": "100",
+      "pratica": "0",
+      "tp": "104",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "100",
+        "pratica": "0",
+        "total": "100",
+        "tp": "104",
+        "proximo_custo": "105"
+      }
+    },
+    {
+      "comprados": "100",
+      "pratica": "0",
+      "tp": "105",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "101",
+        "pratica": "0",
+        "total": "101",
+        "tp": "0",
+        "proximo_custo": "106"
+      }
+    },
+    {
+      "comprados": "100",
+      "pratica": "0",
+      "tp": "211",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "101",
+        "pratica": "0",
+        "total": "101",
+        "tp": "106",
+        "proximo_custo": "106"
+      }
+    },
+    {
+      "comprados": "100",
+      "pratica": "0",
+      "tp": "211",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "102",
+        "pratica": "0",
+        "total": "102",
+        "tp": "0",
+        "proximo_custo": "107"
+      }
+    },
+    {
+      "comprados": "999999",
+      "pratica": "0",
+      "tp": "1000003",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "999999",
+        "pratica": "0",
+        "total": "999999",
+        "tp": "1000003",
+        "proximo_custo": "1000004"
+      }
+    },
+    {
+      "comprados": "999999",
+      "pratica": "0",
+      "tp": "1000004",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "1000000",
+        "pratica": "0",
+        "total": "1000000",
+        "tp": "0",
+        "proximo_custo": "1000005"
+      }
+    },
+    {
+      "comprados": "999999",
+      "pratica": "0",
+      "tp": "2000009",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "1000000",
+        "pratica": "0",
+        "total": "1000000",
+        "tp": "1000005",
+        "proximo_custo": "1000005"
+      }
+    },
+    {
+      "comprados": "999999",
+      "pratica": "0",
+      "tp": "2000009",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "1000001",
+        "pratica": "0",
+        "total": "1000001",
+        "tp": "0",
+        "proximo_custo": "1000006"
+      }
+    },
+    {
+      "comprados": "1000000",
+      "pratica": "0",
+      "tp": "1000004",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "1000000",
+        "pratica": "0",
+        "total": "1000000",
+        "tp": "1000004",
+        "proximo_custo": "1000005"
+      }
+    },
+    {
+      "comprados": "1000000",
+      "pratica": "0",
+      "tp": "1000005",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "1000001",
+        "pratica": "0",
+        "total": "1000001",
+        "tp": "0",
+        "proximo_custo": "1000006"
+      }
+    },
+    {
+      "comprados": "1000000",
+      "pratica": "0",
+      "tp": "2000011",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "1000001",
+        "pratica": "0",
+        "total": "1000001",
+        "tp": "1000006",
+        "proximo_custo": "1000006"
+      }
+    },
+    {
+      "comprados": "1000000",
+      "pratica": "0",
+      "tp": "2000011",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "1000002",
+        "pratica": "0",
+        "total": "1000002",
+        "tp": "0",
+        "proximo_custo": "1000007"
+      }
+    },
+    {
+      "comprados": "2147483647",
+      "pratica": "0",
+      "tp": "2147483651",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "2147483647",
+        "pratica": "0",
+        "total": "2147483647",
+        "tp": "2147483651",
+        "proximo_custo": "2147483652"
+      }
+    },
+    {
+      "comprados": "2147483647",
+      "pratica": "0",
+      "tp": "2147483652",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "2147483648",
+        "pratica": "0",
+        "total": "2147483648",
+        "tp": "0",
+        "proximo_custo": "2147483653"
+      }
+    },
+    {
+      "comprados": "2147483647",
+      "pratica": "0",
+      "tp": "4294967305",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "2147483648",
+        "pratica": "0",
+        "total": "2147483648",
+        "tp": "2147483653",
+        "proximo_custo": "2147483653"
+      }
+    },
+    {
+      "comprados": "2147483647",
+      "pratica": "0",
+      "tp": "4294967305",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "2147483649",
+        "pratica": "0",
+        "total": "2147483649",
+        "tp": "0",
+        "proximo_custo": "2147483654"
+      }
+    },
+    {
+      "comprados": "9223372036854775807",
+      "pratica": "0",
+      "tp": "9223372036854775811",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "9223372036854775807",
+        "pratica": "0",
+        "total": "9223372036854775807",
+        "tp": "9223372036854775811",
+        "proximo_custo": "9223372036854775812"
+      }
+    },
+    {
+      "comprados": "9223372036854775807",
+      "pratica": "0",
+      "tp": "9223372036854775812",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "9223372036854775808",
+        "pratica": "0",
+        "total": "9223372036854775808",
+        "tp": "0",
+        "proximo_custo": "9223372036854775813"
+      }
+    },
+    {
+      "comprados": "9223372036854775807",
+      "pratica": "0",
+      "tp": "18446744073709551625",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "9223372036854775808",
+        "pratica": "0",
+        "total": "9223372036854775808",
+        "tp": "9223372036854775813",
+        "proximo_custo": "9223372036854775813"
+      }
+    },
+    {
+      "comprados": "9223372036854775807",
+      "pratica": "0",
+      "tp": "18446744073709551625",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "9223372036854775809",
+        "pratica": "0",
+        "total": "9223372036854775809",
+        "tp": "0",
+        "proximo_custo": "9223372036854775814"
+      }
+    },
+    {
+      "comprados": "1000000000000000000000000000000000000000000000000000000000000",
+      "pratica": "0",
+      "tp": "1000000000000000000000000000000000000000000000000000000000004",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "1000000000000000000000000000000000000000000000000000000000000",
+        "pratica": "0",
+        "total": "1000000000000000000000000000000000000000000000000000000000000",
+        "tp": "1000000000000000000000000000000000000000000000000000000000004",
+        "proximo_custo": "1000000000000000000000000000000000000000000000000000000000005"
+      }
+    },
+    {
+      "comprados": "1000000000000000000000000000000000000000000000000000000000000",
+      "pratica": "0",
+      "tp": "1000000000000000000000000000000000000000000000000000000000005",
+      "pressoes": [
+        1
+      ],
+      "esperado": {
+        "comprados": "1000000000000000000000000000000000000000000000000000000000001",
+        "pratica": "0",
+        "total": "1000000000000000000000000000000000000000000000000000000000001",
+        "tp": "0",
+        "proximo_custo": "1000000000000000000000000000000000000000000000000000000000006"
+      }
+    },
+    {
+      "comprados": "1000000000000000000000000000000000000000000000000000000000000",
+      "pratica": "0",
+      "tp": "2000000000000000000000000000000000000000000000000000000000011",
+      "pressoes": [
+        1,
+        1
+      ],
+      "esperado": {
+        "comprados": "1000000000000000000000000000000000000000000000000000000000001",
+        "pratica": "0",
+        "total": "1000000000000000000000000000000000000000000000000000000000001",
+        "tp": "1000000000000000000000000000000000000000000000000000000000006",
+        "proximo_custo": "1000000000000000000000000000000000000000000000000000000000006"
+      }
+    },
+    {
+      "comprados": "1000000000000000000000000000000000000000000000000000000000000",
+      "pratica": "0",
+      "tp": "2000000000000000000000000000000000000000000000000000000000011",
+      "pressoes": [
+        1,
+        2
+      ],
+      "esperado": {
+        "comprados": "1000000000000000000000000000000000000000000000000000000000002",
+        "pratica": "0",
+        "total": "1000000000000000000000000000000000000000000000000000000000002",
+        "tp": "0",
+        "proximo_custo": "1000000000000000000000000000000000000000000000000000000000007"
+      }
+    },
+    {
+      "comprados": "0",
+      "pratica": "20",
+      "xp": "99",
+      "xp_recebido": "1",
+      "esperado": {
+        "pratica": "21",
+        "xp": "0"
+      }
+    }
+  ]
+}

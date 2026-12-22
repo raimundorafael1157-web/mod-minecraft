@@ -16,8 +16,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class TimeRoom {
     private static final String RETURN = "modminecraft_sala_do_tempo";
-    /** Em frente à porta, dentro da sala; o centro da construção é o bloco (8, 39, 8). */
-    private static final Vec3 ARRIVAL = new Vec3(8.5, 40, -8.5);
+    /** De frente para o anfitrião, com a porta logo atrás dele; o centro da construção é o bloco (8, 39, 8). */
+    private static final Vec3 ARRIVAL = new Vec3(8.5, 40, -2.5);
+    private static final float NORTH = 180;
 
     private TimeRoom() {}
 
@@ -32,7 +33,7 @@ public final class TimeRoom {
         tag.putDouble("y", player.getY());
         tag.putDouble("z", player.getZ());
         player.getPersistentData().put(RETURN, tag);
-        travel(player, room, ARRIVAL);
+        travel(player, room, ARRIVAL, NORTH);
     }
 
     static void leave(ServerPlayer player) {
@@ -40,20 +41,20 @@ public final class TimeRoom {
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("dimension"));
         ServerLevel level = tag.isEmpty() || id == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
         if (level != null) {
-            travel(player, level, new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z")));
+            travel(player, level, new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z")), 0);
         } else {
             // Quem chegou por comando não tem caminho de volta gravado.
             ServerLevel overworld = player.server.overworld();
             BlockPos spawn = overworld.getSharedSpawnPos();
             overworld.getChunkAt(spawn);
-            travel(player, overworld, Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, spawn)));
+            travel(player, overworld, Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, spawn)), 0);
         }
         player.getPersistentData().remove(RETURN);
     }
 
-    private static void travel(ServerPlayer player, ServerLevel level, Vec3 to) {
+    private static void travel(ServerPlayer player, ServerLevel level, Vec3 to, float yaw) {
         player.stopRiding();
         player.fallDistance = 0;
-        player.teleportTo(level, to.x, to.y, to.z, 0, 0);
+        player.teleportTo(level, to.x, to.y, to.z, yaw, 0);
     }
 }

@@ -26,6 +26,8 @@ public final class PlayerAppearanceRendering {
     private static ModSkinRenderer slim;
 
     private static float nameLift;
+    /** Desenhar de novo dispara o mesmo aviso do jogo. */
+    private static boolean redrawing;
 
     private PlayerAppearanceRendering() {}
 
@@ -44,17 +46,25 @@ public final class PlayerAppearanceRendering {
         return ClientAppearance.isSlim(player) ? slim : wide;
     }
 
-    /** No duelo quem desenha é o lutador; aqui só o jogo comum com a skin do mod. */
+    /** No duelo quem desenha é o lutador; aqui, o jogo comum com a skin do mod ou a luz da aura. */
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-        if (event.getRenderer() instanceof ModSkinRenderer || wide == null
-                || !(event.getEntity() instanceof AbstractClientPlayer player)
-                || !ClientAppearance.of(player).usesModSkin() || ClientDuel.viewOf(player) != null) {
+        if (redrawing || wide == null || !(event.getEntity() instanceof AbstractClientPlayer player) || ClientDuel.viewOf(player) != null) {
+            return;
+        }
+        int light = ClientAura.light(player, event.getPackedLight());
+        boolean modSkin = ClientAppearance.of(player).usesModSkin();
+        if (!modSkin && light == event.getPackedLight()) {
             return;
         }
         event.setCanceled(true);
-        rendererOf(player).render(player, player.getViewYRot(event.getPartialTick()), event.getPartialTick(),
-                event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        redrawing = true;
+        try {
+            (modSkin ? rendererOf(player) : event.getRenderer()).render(player, player.getViewYRot(event.getPartialTick()), event.getPartialTick(),
+                    event.getPoseStack(), event.getMultiBufferSource(), light);
+        } finally {
+            redrawing = false;
+        }
     }
 
     /** O nome é a última coisa desenhada: a subida é desfeita logo depois, para não levar junto a sombra e o fogo. */

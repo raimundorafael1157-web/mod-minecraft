@@ -1,0 +1,1328 @@
+Navegação
+Abas Atributos, Formas, Técnicas, Missões e Mapa. L1/R1 no PlayStation e LB/RB no Xbox percorrem abas com retorno circular. Em sublistas, voltar retorna à origem. Confirmar com X / A / Enter ou clique. Voltar com círculo / B / Esc. Setas e direcional movem foco. Mouse pode focar sem consumir recurso. Troca de dispositivo mantém posição.
+
+Estados e sons
+Normal em creme. Foco em vermelho com cantos dourados e seta. Pressionado em vinho com conteúdo deslocado 1 px para baixo. Bloqueado em bege opaco com cadeado e razão acessível. Foco bloqueado mantém o cadeado. Ações perigosas usam aviso e verbo explícito. Nunca depender só de cor. Usar os glifos do dispositivo ativo, ou os dois como na prévia.
+
+Movimento em todas as telas
+Abrir em 120 ms, deslocando 4 px e variando opacidade. Foco desliza 2 px em 70 ms. Pressão de 60 ms sem atrasar a compra. Aba entra em 90 ms. Pulso único de 140 ms ao negar. Barra interpola 160 ms após sincronizar. Atalhos e diálogo entram em 80 ms a partir da borda inferior. Com movimento reduzido, 0 ms.
+
+Layout e textos longos
+Usar pixels de GUI após escala. Escolher o modo compacto se largura abaixo de 480 ou altura abaixo de 270. Centralizar a composição na área disponível. Manter o foco visível ao rolar. Em 320 × 240, remover barras de atributo, usar siglas no caso de números longos e conservar o valor exato no detalhe. Medir pelo Font.width real. Truncar com reticências e mostrar nome completo ao focar, com rolagem por página.
+
+Aplicação da arte
+Escala inteira, filtro nearest, sem suavização. Painéis em nove fatias, manter as bordas listadas em tabelas.txt. Redimensionar apenas miolo e eixos permitidos. Tingir o branco dos ícones na renderização. Não usar as prévias como texturas. A animação não altera a caixa de clique.
+Arquivos PNG | largura | altura | borda fixa em cada lado
+png/pergaminho.png | 32 | 32 | 10
+png/painel.png | 32 | 20 | 8
+png/linha.png | 32 | 20 | 4
+png/botao_normal.png | 32 | 20 | 8
+png/botao_foco.png | 32 | 20 | 8
+png/botao_pressionado.png | 32 | 20 | 8
+png/botao_bloqueado.png | 32 | 20 | 8
+png/icones/forca.png | 16 | 16 | 0
+png/icones/agilidade.png | 16 | 16 | 0
+png/icones/vitalidade.png | 16 | 16 | 0
+png/icones/resistencia.png | 16 | 16 | 0
+png/icones/poder_ki.png | 16 | 16 | 0
+png/icones/energia.png | 16 | 16 | 0
+png/icones/controle_ki.png | 16 | 16 | 0
+png/icones/espirito.png | 16 | 16 | 0
+png/icones/cadeado.png | 16 | 16 | 0
+png/icones/missao.png | 16 | 16 | 0
+png/icones/mestre.png | 16 | 16 | 0
+png/icones/mapa.png | 16 | 16 | 0
+png/icones/pulso.png | 16 | 16 | 0
+png/icones/arco.png | 16 | 16 | 0
+png/icones/onda.png | 16 | 16 | 0
+png/icones/lanca.png | 16 | 16 | 0
+png/icones/base.png | 16 | 16 | 0
+png/icones/ssj.png | 16 | 16 | 0
+png/icones/ssj2.png | 16 | 16 | 0
+png/icones/ssj3.png | 16 | 16 | 0
+png/icones/mundo.png | 16 | 16 | 0
+png/icones/portal.png | 16 | 16 | 0
+png/icones/aviso.png | 16 | 16 | 0
+png/icones/dialogo.png | 16 | 16 | 0
+png/icones/foco.png | 16 | 16 | 0
+png/icones/treino.png | 16 | 16 | 0
+png/icones/aceito.png | 16 | 16 | 0
+png/icones/destino.png | 16 | 16 | 0
+Origem no canto superior esquerdo da composição. NO = superior esquerdo, NE = superior direito, SO = inferior esquerdo, SE = inferior direito. A âncora indica referência, x e y são absolutos no tamanho indicado. Texto reserva até 3 px para acento acima da primeira linha. O tamanho informado é o da amostra. Cores indicam preenchimento principal. A moldura está no PNG.
+
+DISTRIBUIR ATRIBUTOS
+Cima e baixo percorrem os oito atributos. Direita vai à ação +1. Esquerda retorna. X ou A na linha ou ação compra um ponto imediatamente. Não abrir confirmação.
+Ao gastar 15 dos 45 TP, FOR passa de 10 para 11. Saldo 30. O próximo ponto custa 16 se os dez pontos anteriores foram comprados. O jab de referência enfrenta RES 10.
+Sem ficha, mostre “Aguardando personagem” e bloqueie compras. Sem saldo, aceite a consulta e mostre o custo.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | atributos
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #fff5da | texto
+aba ativa | 21 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+botao_foco | 16 | 58 | 241 | 21 | NO | #aa3125 | png
+forca | 24 | 60 | 16 | 16 | NO | #fff5da | icone
+Força | 43 | 62 | 30 | 13 | NO | #fff5da | texto
+10 | 226 | 62 | 12 | 13 | NO | #fff5da | texto
+> | 243 | 62 | 6 | 13 | NO | #fff5da | texto
+trilho | 139 | 67 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 67 | 45 | 3 | NO | #1b655b | dinamico
+linha | 16 | 80 | 241 | 21 | NO | #f5dca9 | png
+agilidade | 24 | 82 | 16 | 16 | NO | #aa3125 | icone
+Agilidade | 43 | 84 | 54 | 13 | NO | #342533 | texto
+9 | 232 | 84 | 6 | 13 | NO | #342533 | texto
+trilho | 139 | 89 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 89 | 41 | 3 | NO | #1b655b | dinamico
+linha | 16 | 102 | 241 | 21 | NO | #f5dca9 | png
+vitalidade | 24 | 104 | 16 | 16 | NO | #aa3125 | icone
+Vitalidade | 43 | 106 | 60 | 13 | NO | #342533 | texto
+10 | 226 | 106 | 12 | 13 | NO | #342533 | texto
+trilho | 139 | 111 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 111 | 45 | 3 | NO | #1b655b | dinamico
+linha | 16 | 124 | 241 | 21 | NO | #f5dca9 | png
+resistencia | 24 | 126 | 16 | 16 | NO | #aa3125 | icone
+Resistência | 43 | 128 | 66 | 13 | NO | #342533 | texto
+12 | 226 | 128 | 12 | 13 | NO | #342533 | texto
+trilho | 139 | 133 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 133 | 54 | 3 | NO | #1b655b | dinamico
+linha | 16 | 146 | 241 | 21 | NO | #f5dca9 | png
+poder_ki | 24 | 148 | 16 | 16 | NO | #aa3125 | icone
+Poder de Ki | 43 | 150 | 66 | 13 | NO | #342533 | texto
+8 | 232 | 150 | 6 | 13 | NO | #342533 | texto
+trilho | 139 | 155 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 155 | 36 | 3 | NO | #1b655b | dinamico
+linha | 16 | 168 | 241 | 21 | NO | #f5dca9 | png
+energia | 24 | 170 | 16 | 16 | NO | #aa3125 | icone
+Energia | 43 | 172 | 42 | 13 | NO | #342533 | texto
+10 | 226 | 172 | 12 | 13 | NO | #342533 | texto
+trilho | 139 | 177 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 177 | 45 | 3 | NO | #1b655b | dinamico
+linha | 16 | 190 | 241 | 21 | NO | #f5dca9 | png
+controle_ki | 24 | 192 | 16 | 16 | NO | #aa3125 | icone
+Controle de Ki | 43 | 194 | 84 | 13 | NO | #342533 | texto
+10 | 226 | 194 | 12 | 13 | NO | #342533 | texto
+trilho | 139 | 199 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 199 | 45 | 3 | NO | #1b655b | dinamico
+linha | 16 | 212 | 241 | 21 | NO | #f5dca9 | png
+espirito | 24 | 214 | 16 | 16 | NO | #aa3125 | icone
+Espírito | 43 | 216 | 48 | 13 | NO | #342533 | texto
+11 | 226 | 216 | 12 | 13 | NO | #342533 | texto
+trilho | 139 | 221 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 221 | 50 | 3 | NO | #1b655b | dinamico
+radar relativo | 323 | 61 | 81 | 81 | NO | #1b655b | dinamico
+FOR 10 > 11 | 330 | 161 | 66 | 13 | NO | #aa3125 | texto
+Jab 3,20 > 3,60 | 318 | 177 | 90 | 13 | NO | #704839 | texto
+Saldo após 30 TP | 315 | 193 | 96 | 13 | NO | #704839 | texto
+botao_normal | 263 | 211 | 201 | 22 | NO | #f2cf91 | png
++1 por 15 TP | 327 | 216 | 72 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
++1 ponto | 42 | 251 | 48 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | atributos
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #fff5da | texto
+aba ativa | 21 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+botao_foco | 16 | 58 | 166 | 18 | NO | #aa3125 | png
+forca | 24 | 59 | 16 | 16 | NO | #fff5da | icone
+Força | 43 | 61 | 30 | 13 | NO | #fff5da | texto
+10 | 151 | 61 | 12 | 13 | NO | #fff5da | texto
+> | 168 | 61 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 77 | 166 | 18 | NO | #f5dca9 | png
+agilidade | 24 | 78 | 16 | 16 | NO | #aa3125 | icone
+Agilidade | 43 | 80 | 54 | 13 | NO | #342533 | texto
+9 | 157 | 80 | 6 | 13 | NO | #342533 | texto
+linha | 16 | 96 | 166 | 18 | NO | #f5dca9 | png
+vitalidade | 24 | 97 | 16 | 16 | NO | #aa3125 | icone
+Vitalidade | 43 | 99 | 60 | 13 | NO | #342533 | texto
+10 | 151 | 99 | 12 | 13 | NO | #342533 | texto
+linha | 16 | 115 | 166 | 18 | NO | #f5dca9 | png
+resistencia | 24 | 116 | 16 | 16 | NO | #aa3125 | icone
+Resistência | 43 | 118 | 66 | 13 | NO | #342533 | texto
+12 | 151 | 118 | 12 | 13 | NO | #342533 | texto
+linha | 16 | 134 | 166 | 18 | NO | #f5dca9 | png
+poder_ki | 24 | 135 | 16 | 16 | NO | #aa3125 | icone
+Poder de Ki | 43 | 137 | 66 | 13 | NO | #342533 | texto
+8 | 157 | 137 | 6 | 13 | NO | #342533 | texto
+linha | 16 | 153 | 166 | 18 | NO | #f5dca9 | png
+energia | 24 | 154 | 16 | 16 | NO | #aa3125 | icone
+Energia | 43 | 156 | 42 | 13 | NO | #342533 | texto
+10 | 151 | 156 | 12 | 13 | NO | #342533 | texto
+linha | 16 | 172 | 166 | 18 | NO | #f5dca9 | png
+controle_ki | 24 | 173 | 16 | 16 | NO | #aa3125 | icone
+Controle de Ki | 43 | 175 | 84 | 13 | NO | #342533 | texto
+10 | 151 | 175 | 12 | 13 | NO | #342533 | texto
+linha | 16 | 191 | 166 | 18 | NO | #f5dca9 | png
+espirito | 24 | 192 | 16 | 16 | NO | #aa3125 | icone
+Espírito | 43 | 194 | 48 | 13 | NO | #342533 | texto
+11 | 151 | 194 | 12 | 13 | NO | #342533 | texto
+radar relativo | 214 | 60 | 65 | 65 | NO | #1b655b | dinamico
+FOR 10 > 11 | 213 | 131 | 66 | 13 | NO | #aa3125 | texto
+Jab 3,20 > 3,60 | 201 | 147 | 90 | 13 | NO | #704839 | texto
+Saldo após 30 TP | 198 | 163 | 96 | 13 | NO | #704839 | texto
+botao_normal | 188 | 181 | 116 | 22 | NO | #f2cf91 | png
++1 por 15 TP | 210 | 186 | 72 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
++1 ponto | 42 | 221 | 48 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+VALORES SEM TETO
+Mesma navegação de Atributos. O foco seleciona o valor cujo número completo aparece à direita. O botão de detalhes abre os dígitos com rolagem.
+Na amostra, FOR tem um milhão de pontos comprados. O custo é 1.000.005 TP. Com 45 TP, a compra está indisponível. Uma abreviação igual não implica valores exatos iguais.
+Sem TP suficiente, exibir cadeado e explicar quanto falta. Nunca exibir MAX.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | atributos_altos
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 1,91M | 316 | 12 | 48 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #fff5da | texto
+aba ativa | 21 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+botao_foco | 16 | 58 | 241 | 21 | NO | #aa3125 | png
+forca | 24 | 60 | 16 | 16 | NO | #fff5da | icone
+Força | 43 | 62 | 30 | 13 | NO | #fff5da | texto
+1,00M | 208 | 62 | 30 | 13 | NO | #fff5da | texto
+> | 243 | 62 | 6 | 13 | NO | #fff5da | texto
+trilho | 139 | 67 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 67 | 44 | 3 | NO | #1b655b | dinamico
+linha | 16 | 80 | 241 | 21 | NO | #f5dca9 | png
+agilidade | 24 | 82 | 16 | 16 | NO | #aa3125 | icone
+Agilidade | 43 | 84 | 54 | 13 | NO | #342533 | texto
+710K | 214 | 84 | 24 | 13 | NO | #342533 | texto
+trilho | 139 | 89 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 89 | 31 | 3 | NO | #1b655b | dinamico
+linha | 16 | 102 | 241 | 21 | NO | #f5dca9 | png
+vitalidade | 24 | 104 | 16 | 16 | NO | #aa3125 | icone
+Vitalidade | 43 | 106 | 60 | 13 | NO | #342533 | texto
+880K | 214 | 106 | 24 | 13 | NO | #342533 | texto
+trilho | 139 | 111 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 111 | 39 | 3 | NO | #1b655b | dinamico
+linha | 16 | 124 | 241 | 21 | NO | #f5dca9 | png
+resistencia | 24 | 126 | 16 | 16 | NO | #aa3125 | icone
+Resistência | 43 | 128 | 66 | 13 | NO | #342533 | texto
+1,23M | 208 | 128 | 30 | 13 | NO | #342533 | texto
+trilho | 139 | 133 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 133 | 54 | 3 | NO | #1b655b | dinamico
+linha | 16 | 146 | 241 | 21 | NO | #f5dca9 | png
+poder_ki | 24 | 148 | 16 | 16 | NO | #aa3125 | icone
+Poder de Ki | 43 | 150 | 66 | 13 | NO | #342533 | texto
+639K | 214 | 150 | 24 | 13 | NO | #342533 | texto
+trilho | 139 | 155 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 155 | 28 | 3 | NO | #1b655b | dinamico
+linha | 16 | 168 | 241 | 21 | NO | #f5dca9 | png
+energia | 24 | 170 | 16 | 16 | NO | #aa3125 | icone
+Energia | 43 | 172 | 42 | 13 | NO | #342533 | texto
+478K | 214 | 172 | 24 | 13 | NO | #342533 | texto
+trilho | 139 | 177 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 177 | 21 | 3 | NO | #1b655b | dinamico
+linha | 16 | 190 | 241 | 21 | NO | #f5dca9 | png
+controle_ki | 24 | 192 | 16 | 16 | NO | #aa3125 | icone
+Controle de Ki | 43 | 194 | 84 | 13 | NO | #342533 | texto
+913K | 214 | 194 | 24 | 13 | NO | #342533 | texto
+trilho | 139 | 199 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 199 | 40 | 3 | NO | #1b655b | dinamico
+linha | 16 | 212 | 241 | 21 | NO | #f5dca9 | png
+espirito | 24 | 214 | 16 | 16 | NO | #aa3125 | icone
+Espírito | 43 | 216 | 48 | 13 | NO | #342533 | texto
+920K | 214 | 216 | 24 | 13 | NO | #342533 | texto
+trilho | 139 | 221 | 54 | 3 | NO | #dfbb86 | dinamico
+proporcao | 139 | 221 | 40 | 3 | NO | #1b655b | dinamico
+radar relativo | 323 | 61 | 81 | 81 | NO | #1b655b | dinamico
+FOR 1.000.000 | 324 | 161 | 78 | 13 | NO | #aa3125 | texto
+Custo 1.000.005 TP | 309 | 177 | 108 | 13 | NO | #704839 | texto
+Saldo insuficiente | 309 | 193 | 108 | 13 | NO | #704839 | texto
+botao_bloqueado | 263 | 211 | 201 | 22 | NO | #dfcaa6 | png
+cadeado | 268 | 214 | 16 | 16 | NO | #704839 | icone
+Sem TP | 345 | 216 | 36 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Detalhes | 42 | 251 | 48 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | atributos_altos
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 1,91M | 156 | 12 | 48 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #fff5da | texto
+aba ativa | 21 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+botao_foco | 16 | 58 | 166 | 18 | NO | #aa3125 | png
+forca | 24 | 59 | 16 | 16 | NO | #fff5da | icone
+FOR | 43 | 61 | 18 | 13 | NO | #fff5da | texto
+1,00M | 133 | 61 | 30 | 13 | NO | #fff5da | texto
+> | 168 | 61 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 77 | 166 | 18 | NO | #f5dca9 | png
+agilidade | 24 | 78 | 16 | 16 | NO | #aa3125 | icone
+AGI | 43 | 80 | 18 | 13 | NO | #342533 | texto
+710K | 139 | 80 | 24 | 13 | NO | #342533 | texto
+linha | 16 | 96 | 166 | 18 | NO | #f5dca9 | png
+vitalidade | 24 | 97 | 16 | 16 | NO | #aa3125 | icone
+VIT | 43 | 99 | 18 | 13 | NO | #342533 | texto
+880K | 139 | 99 | 24 | 13 | NO | #342533 | texto
+linha | 16 | 115 | 166 | 18 | NO | #f5dca9 | png
+resistencia | 24 | 116 | 16 | 16 | NO | #aa3125 | icone
+RES | 43 | 118 | 18 | 13 | NO | #342533 | texto
+1,23M | 133 | 118 | 30 | 13 | NO | #342533 | texto
+linha | 16 | 134 | 166 | 18 | NO | #f5dca9 | png
+poder_ki | 24 | 135 | 16 | 16 | NO | #aa3125 | icone
+POD | 43 | 137 | 18 | 13 | NO | #342533 | texto
+639K | 139 | 137 | 24 | 13 | NO | #342533 | texto
+linha | 16 | 153 | 166 | 18 | NO | #f5dca9 | png
+energia | 24 | 154 | 16 | 16 | NO | #aa3125 | icone
+ENE | 43 | 156 | 18 | 13 | NO | #342533 | texto
+478K | 139 | 156 | 24 | 13 | NO | #342533 | texto
+linha | 16 | 172 | 166 | 18 | NO | #f5dca9 | png
+controle_ki | 24 | 173 | 16 | 16 | NO | #aa3125 | icone
+CTL | 43 | 175 | 18 | 13 | NO | #342533 | texto
+913K | 139 | 175 | 24 | 13 | NO | #342533 | texto
+linha | 16 | 191 | 166 | 18 | NO | #f5dca9 | png
+espirito | 24 | 192 | 16 | 16 | NO | #aa3125 | icone
+ESP | 43 | 194 | 18 | 13 | NO | #342533 | texto
+920K | 139 | 194 | 24 | 13 | NO | #342533 | texto
+radar relativo | 214 | 60 | 65 | 65 | NO | #1b655b | dinamico
+FOR 1.000.000 | 207 | 131 | 78 | 13 | NO | #aa3125 | texto
+Custo 1.000.005 TP | 192 | 147 | 108 | 13 | NO | #704839 | texto
+Saldo insuficiente | 192 | 163 | 108 | 13 | NO | #704839 | texto
+botao_bloqueado | 188 | 181 | 116 | 22 | NO | #dfcaa6 | png
+cadeado | 193 | 184 | 16 | 16 | NO | #704839 | icone
+Sem TP | 228 | 186 | 36 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Detalhes | 42 | 221 | 48 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+FICHA DO PERSONAGEM
+Da aba Atributos, usar a ação Detalhes, quadrado / Y ou Tab. Pelo mouse, clicar em Ficha. Dentro da ficha, o único botão retorna à lista. As quatro direções mantêm o foco se não houver rolagem.
+Mostre raça, forma, nível, BP, vida, Ki, estamina, postura e liberação atuais. Os números desta prévia decorrem da ficha de exemplo do lote 07.
+Sem sincronização, exiba traços. Não derive recursos de um valor padrão de 100 HP.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | ficha
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #fff5da | texto
+aba ativa | 21 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+painel | 16 | 59 | 213 | 174 | NO | #f6dba6 | png
+Ravel | 28 | 70 | 60 | 23 | NO | #342533 | texto
+Saiyajin | 28 | 96 | 48 | 13 | NO | #704839 | texto
+Base | 28 | 113 | 24 | 13 | NO | #1b655b | texto
+Nível 11 | 28 | 131 | 48 | 13 | NO | #342533 | texto
+BP 40 | 28 | 149 | 30 | 13 | NO | #342533 | texto
+botao_foco | 19 | 206 | 207 | 22 | NO | #aa3125 | png
+forca | 27 | 209 | 16 | 16 | NO | #fff5da | icone
+Atributos | 46 | 211 | 54 | 13 | NO | #fff5da | texto
+> | 212 | 211 | 6 | 13 | NO | #fff5da | texto
+Vida | 238 | 62 | 24 | 13 | NO | #342533 | texto
+80/80 | 429 | 62 | 30 | 13 | NO | #1b655b | texto
+trilho | 238 | 78 | 221 | 3 | NO | #dfbb86 | dinamico
+proporcao | 238 | 78 | 221 | 3 | NO | #1b655b | dinamico
+Ki | 238 | 96 | 12 | 13 | NO | #342533 | texto
+140/140 | 417 | 96 | 42 | 13 | NO | #1b655b | texto
+trilho | 238 | 112 | 221 | 3 | NO | #dfbb86 | dinamico
+proporcao | 238 | 112 | 221 | 3 | NO | #1b655b | dinamico
+Estamina | 238 | 130 | 48 | 13 | NO | #342533 | texto
+84/84 | 429 | 130 | 30 | 13 | NO | #1b655b | texto
+trilho | 238 | 146 | 221 | 3 | NO | #dfbb86 | dinamico
+proporcao | 238 | 146 | 221 | 3 | NO | #1b655b | dinamico
+Postura | 238 | 164 | 42 | 13 | NO | #342533 | texto
+52/52 | 429 | 164 | 30 | 13 | NO | #1b655b | texto
+trilho | 238 | 180 | 221 | 3 | NO | #dfbb86 | dinamico
+proporcao | 238 | 180 | 221 | 3 | NO | #1b655b | dinamico
+Liberação 100% | 307 | 213 | 84 | 13 | NO | #aa3125 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Abrir | 42 | 251 | 30 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | ficha
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #fff5da | texto
+aba ativa | 21 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+painel | 16 | 59 | 133 | 144 | NO | #f6dba6 | png
+Ravel | 28 | 70 | 60 | 23 | NO | #342533 | texto
+Saiyajin | 28 | 96 | 48 | 13 | NO | #704839 | texto
+Base | 28 | 113 | 24 | 13 | NO | #1b655b | texto
+Nível 11 | 28 | 131 | 48 | 13 | NO | #342533 | texto
+BP 40 | 28 | 149 | 30 | 13 | NO | #342533 | texto
+botao_foco | 19 | 176 | 127 | 22 | NO | #aa3125 | png
+forca | 27 | 179 | 16 | 16 | NO | #fff5da | icone
+Atributos | 46 | 181 | 54 | 13 | NO | #fff5da | texto
+> | 132 | 181 | 6 | 13 | NO | #fff5da | texto
+Vida | 158 | 62 | 24 | 13 | NO | #342533 | texto
+80/80 | 269 | 62 | 30 | 13 | NO | #1b655b | texto
+trilho | 158 | 78 | 141 | 3 | NO | #dfbb86 | dinamico
+proporcao | 158 | 78 | 141 | 3 | NO | #1b655b | dinamico
+Ki | 158 | 90 | 12 | 13 | NO | #342533 | texto
+140/140 | 257 | 90 | 42 | 13 | NO | #1b655b | texto
+trilho | 158 | 106 | 141 | 3 | NO | #dfbb86 | dinamico
+proporcao | 158 | 106 | 141 | 3 | NO | #1b655b | dinamico
+Estamina | 158 | 118 | 48 | 13 | NO | #342533 | texto
+84/84 | 269 | 118 | 30 | 13 | NO | #1b655b | texto
+trilho | 158 | 134 | 141 | 3 | NO | #dfbb86 | dinamico
+proporcao | 158 | 134 | 141 | 3 | NO | #1b655b | dinamico
+Postura | 158 | 146 | 42 | 13 | NO | #342533 | texto
+52/52 | 269 | 146 | 30 | 13 | NO | #1b655b | texto
+trilho | 158 | 162 | 141 | 3 | NO | #dfbb86 | dinamico
+proporcao | 158 | 162 | 141 | 3 | NO | #1b655b | dinamico
+Liberação 100% | 187 | 183 | 84 | 13 | NO | #aa3125 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Abrir | 42 | 221 | 30 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+TRANSFORMAÇÕES
+Cima e baixo percorrem a lista. Direita foca a ação do painel. Esquerda retorna à linha. Nas pontas, manter foco. Confirmar executa a ação indicada uma vez.
+Base desfaz a forma. SSJ, SSJ2 e SSJ3 exibem multiplicador, entrada, consumo e domínio próprios. Em forma bloqueada mostrar requisito ausente. Os valores da imagem usam 140 Ki, CTL 10 e domínio zero.
+Sem dados, mantenha a consulta da Base. Não envie solicitação de ativação até receber o estado.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | formas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 105 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #fff5da | texto
+aba ativa | 111 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+Transformações | 19 | 61 | 84 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 208 | 31 | NO | #f5dca9 | png
+base | 24 | 86 | 16 | 16 | NO | #aa3125 | icone
+Base | 43 | 88 | 24 | 13 | NO | #342533 | texto
+botao_foco | 16 | 113 | 208 | 31 | NO | #aa3125 | png
+ssj | 24 | 120 | 16 | 16 | NO | #fff5da | icone
+Super Saiyajin 1 | 43 | 122 | 96 | 13 | NO | #fff5da | texto
+> | 210 | 122 | 6 | 13 | NO | #fff5da | texto
+botao_bloqueado | 16 | 147 | 208 | 31 | NO | #dfcaa6 | png
+ssj2 | 24 | 154 | 16 | 16 | NO | #704839 | icone
+Super Saiyajin 2 | 43 | 156 | 96 | 13 | NO | #704839 | texto
+cadeado | 202 | 154 | 16 | 16 | NO | #704839 | icone
+botao_bloqueado | 16 | 181 | 208 | 31 | NO | #dfcaa6 | png
+ssj3 | 24 | 188 | 16 | 16 | NO | #704839 | icone
+Super Saiyajin 3 | 43 | 190 | 96 | 13 | NO | #704839 | texto
+cadeado | 202 | 188 | 16 | 16 | NO | #704839 | icone
+painel | 230 | 59 | 234 | 175 | NO | #f6dba6 | png
+ssj | 236 | 66 | 16 | 16 | NO | #aa3125 | icone
+SSJ 1 | 257 | 68 | 30 | 13 | NO | #342533 | texto
+divisoria | 238 | 87 | 218 | 1 | NO | #cc965c | dinamico
+Ataque 118% | 240 | 95 | 66 | 13 | NO | #1b655b | texto
+Entrada 21 Ki | 240 | 114 | 78 | 13 | NO | #704839 | texto
+Dreno 2,55 Ki/s | 240 | 133 | 90 | 13 | NO | #704839 | texto
+Domínio 0% | 240 | 152 | 60 | 13 | NO | #704839 | texto
+botao_normal | 236 | 204 | 222 | 23 | NO | #f2cf91 | png
+Usar forma | 317 | 209 | 60 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 251 | 60 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | formas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 73 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #fff5da | texto
+aba ativa | 79 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+Transformações | 19 | 61 | 84 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 147 | 26 | NO | #f5dca9 | png
+base | 24 | 84 | 16 | 16 | NO | #aa3125 | icone
+Base | 43 | 86 | 24 | 13 | NO | #342533 | texto
+botao_foco | 16 | 108 | 147 | 26 | NO | #aa3125 | png
+ssj | 24 | 113 | 16 | 16 | NO | #fff5da | icone
+Super Saiyajin 1 | 43 | 115 | 96 | 13 | NO | #fff5da | texto
+> | 149 | 115 | 6 | 13 | NO | #fff5da | texto
+botao_bloqueado | 16 | 137 | 147 | 26 | NO | #dfcaa6 | png
+ssj2 | 24 | 142 | 16 | 16 | NO | #704839 | icone
+Super Saiyajin 2 | 43 | 144 | 96 | 13 | NO | #704839 | texto
+cadeado | 141 | 142 | 16 | 16 | NO | #704839 | icone
+botao_bloqueado | 16 | 166 | 147 | 26 | NO | #dfcaa6 | png
+ssj3 | 24 | 171 | 16 | 16 | NO | #704839 | icone
+Super Saiyajin 3 | 43 | 173 | 96 | 13 | NO | #704839 | texto
+cadeado | 141 | 171 | 16 | 16 | NO | #704839 | icone
+painel | 169 | 59 | 135 | 145 | NO | #f6dba6 | png
+ssj | 175 | 66 | 16 | 16 | NO | #aa3125 | icone
+SSJ 1 | 196 | 68 | 30 | 13 | NO | #342533 | texto
+divisoria | 177 | 87 | 119 | 1 | NO | #cc965c | dinamico
+Ataque 118% | 179 | 95 | 66 | 13 | NO | #1b655b | texto
+Entrada 21 Ki | 179 | 110 | 78 | 13 | NO | #704839 | texto
+Dreno 2,55 Ki/s | 179 | 125 | 90 | 13 | NO | #704839 | texto
+Domínio 0% | 179 | 140 | 60 | 13 | NO | #704839 | texto
+botao_normal | 175 | 174 | 123 | 23 | NO | #f2cf91 | png
+Usar forma | 206 | 179 | 60 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 221 | 60 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+TÉCNICAS
+Cima e baixo percorrem a lista. Direita foca a ação do painel. Esquerda retorna à linha. Nas pontas, manter foco. Confirmar executa a ação indicada uma vez.
+Pulso, Arco, Onda e Lança ocupam quatro posições. Equipar propõe a posição do atalho. Mostrar potência, custo e recarga somente quando existirem no servidor. O exemplo Onda está sem valores.
+Técnicas desconhecidas mostram cadeado e origem quando conhecida. Sem dados, desative Equipar e Usar.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | tecnicas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #fff5da | texto
+aba ativa | 201 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+Técnicas | 19 | 61 | 48 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 208 | 31 | NO | #f5dca9 | png
+pulso | 24 | 86 | 16 | 16 | NO | #aa3125 | icone
+Pulso | 43 | 88 | 30 | 13 | NO | #342533 | texto
+linha | 16 | 113 | 208 | 31 | NO | #f5dca9 | png
+arco | 24 | 120 | 16 | 16 | NO | #aa3125 | icone
+Arco | 43 | 122 | 24 | 13 | NO | #342533 | texto
+botao_foco | 16 | 147 | 208 | 31 | NO | #aa3125 | png
+onda | 24 | 154 | 16 | 16 | NO | #fff5da | icone
+Onda | 43 | 156 | 24 | 13 | NO | #fff5da | texto
+> | 210 | 156 | 6 | 13 | NO | #fff5da | texto
+botao_bloqueado | 16 | 181 | 208 | 31 | NO | #dfcaa6 | png
+lanca | 24 | 188 | 16 | 16 | NO | #704839 | icone
+Lança | 43 | 190 | 30 | 13 | NO | #704839 | texto
+cadeado | 202 | 188 | 16 | 16 | NO | #704839 | icone
+painel | 230 | 59 | 234 | 175 | NO | #f6dba6 | png
+onda | 236 | 66 | 16 | 16 | NO | #aa3125 | icone
+Onda | 257 | 68 | 24 | 13 | NO | #342533 | texto
+divisoria | 238 | 87 | 218 | 1 | NO | #cc965c | dinamico
+Posição 3 | 240 | 95 | 54 | 13 | NO | #1b655b | texto
+Custo de Ki | 240 | 114 | 66 | 13 | NO | #704839 | texto
+Não definido | 240 | 133 | 72 | 13 | NO | #704839 | texto
+Efeito pendente | 240 | 152 | 90 | 13 | NO | #704839 | texto
+botao_normal | 236 | 204 | 222 | 23 | NO | #f2cf91 | png
+Equipar | 326 | 209 | 42 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 251 | 60 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | tecnicas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #fff5da | texto
+aba ativa | 137 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+Técnicas | 19 | 61 | 48 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 147 | 26 | NO | #f5dca9 | png
+pulso | 24 | 84 | 16 | 16 | NO | #aa3125 | icone
+Pulso | 43 | 86 | 30 | 13 | NO | #342533 | texto
+linha | 16 | 108 | 147 | 26 | NO | #f5dca9 | png
+arco | 24 | 113 | 16 | 16 | NO | #aa3125 | icone
+Arco | 43 | 115 | 24 | 13 | NO | #342533 | texto
+botao_foco | 16 | 137 | 147 | 26 | NO | #aa3125 | png
+onda | 24 | 142 | 16 | 16 | NO | #fff5da | icone
+Onda | 43 | 144 | 24 | 13 | NO | #fff5da | texto
+> | 149 | 144 | 6 | 13 | NO | #fff5da | texto
+botao_bloqueado | 16 | 166 | 147 | 26 | NO | #dfcaa6 | png
+lanca | 24 | 171 | 16 | 16 | NO | #704839 | icone
+Lança | 43 | 173 | 30 | 13 | NO | #704839 | texto
+cadeado | 141 | 171 | 16 | 16 | NO | #704839 | icone
+painel | 169 | 59 | 135 | 145 | NO | #f6dba6 | png
+onda | 175 | 66 | 16 | 16 | NO | #aa3125 | icone
+Onda | 196 | 68 | 24 | 13 | NO | #342533 | texto
+divisoria | 177 | 87 | 119 | 1 | NO | #cc965c | dinamico
+Posição 3 | 179 | 95 | 54 | 13 | NO | #1b655b | texto
+Custo de Ki | 179 | 110 | 66 | 13 | NO | #704839 | texto
+Não definido | 179 | 125 | 72 | 13 | NO | #704839 | texto
+Efeito pendente | 179 | 140 | 90 | 13 | NO | #704839 | texto
+botao_normal | 175 | 174 | 123 | 23 | NO | #f2cf91 | png
+Equipar | 215 | 179 | 42 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 221 | 60 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+MISSÕES
+Cima e baixo percorrem a lista. Direita foca a ação do painel. Esquerda retorna à linha. Nas pontas, manter foco. Confirmar executa a ação indicada uma vez.
+Acompanhar destaca um objetivo. Em uma missão disponível, mostrar Aceitar conforme regra do servidor. A última linha abre Mestres. O texto da prova é ilustrativo. Permitir rolagem para mais de quatro entradas.
+Sem missões, manter Mestres acessível e mostrar “Nenhuma missão disponível”. Não oferecer resgate sem conclusão.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | missoes
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #fff5da | texto
+aba ativa | 291 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+Diário | 19 | 61 | 36 | 13 | NO | #aa3125 | texto
+botao_foco | 16 | 79 | 208 | 31 | NO | #aa3125 | png
+missao | 24 | 86 | 16 | 16 | NO | #fff5da | icone
+Prova do templo | 43 | 88 | 90 | 13 | NO | #fff5da | texto
+> | 210 | 88 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 113 | 208 | 31 | NO | #f5dca9 | png
+treino | 24 | 120 | 16 | 16 | NO | #aa3125 | icone
+Treino de esquiva | 43 | 122 | 102 | 13 | NO | #342533 | texto
+botao_bloqueado | 16 | 147 | 208 | 31 | NO | #dfcaa6 | png
+missao | 24 | 154 | 16 | 16 | NO | #704839 | icone
+Sala do Tempo | 43 | 156 | 78 | 13 | NO | #704839 | texto
+cadeado | 202 | 154 | 16 | 16 | NO | #704839 | icone
+linha | 16 | 181 | 208 | 31 | NO | #f5dca9 | png
+mestre | 24 | 188 | 16 | 16 | NO | #aa3125 | icone
+Mestres | 43 | 190 | 42 | 13 | NO | #342533 | texto
+painel | 230 | 59 | 234 | 175 | NO | #f6dba6 | png
+missao | 236 | 66 | 16 | 16 | NO | #aa3125 | icone
+Prova do templo | 257 | 68 | 90 | 13 | NO | #342533 | texto
+divisoria | 238 | 87 | 218 | 1 | NO | #cc965c | dinamico
+Templo do Kami | 240 | 95 | 84 | 13 | NO | #1b655b | texto
+Vença o rival | 240 | 114 | 78 | 13 | NO | #704839 | texto
+na forma base | 240 | 133 | 78 | 13 | NO | #704839 | texto
+Progresso 0/1 | 240 | 152 | 78 | 13 | NO | #704839 | texto
+botao_normal | 236 | 204 | 222 | 23 | NO | #f2cf91 | png
+Acompanhar | 317 | 209 | 60 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 251 | 60 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | missoes
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #fff5da | texto
+aba ativa | 195 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+Diário | 19 | 61 | 36 | 13 | NO | #aa3125 | texto
+botao_foco | 16 | 79 | 147 | 26 | NO | #aa3125 | png
+missao | 24 | 84 | 16 | 16 | NO | #fff5da | icone
+Prova do templo | 43 | 86 | 90 | 13 | NO | #fff5da | texto
+> | 149 | 86 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 108 | 147 | 26 | NO | #f5dca9 | png
+treino | 24 | 113 | 16 | 16 | NO | #aa3125 | icone
+Treino de esqu.. | 43 | 115 | 96 | 13 | NO | #342533 | texto
+botao_bloqueado | 16 | 137 | 147 | 26 | NO | #dfcaa6 | png
+missao | 24 | 142 | 16 | 16 | NO | #704839 | icone
+Sala do Tempo | 43 | 144 | 78 | 13 | NO | #704839 | texto
+cadeado | 141 | 142 | 16 | 16 | NO | #704839 | icone
+linha | 16 | 166 | 147 | 26 | NO | #f5dca9 | png
+mestre | 24 | 171 | 16 | 16 | NO | #aa3125 | icone
+Mestres | 43 | 173 | 42 | 13 | NO | #342533 | texto
+painel | 169 | 59 | 135 | 145 | NO | #f6dba6 | png
+missao | 175 | 66 | 16 | 16 | NO | #aa3125 | icone
+Prova do templo | 196 | 68 | 90 | 13 | NO | #342533 | texto
+divisoria | 177 | 87 | 119 | 1 | NO | #cc965c | dinamico
+Templo do Kami | 179 | 95 | 84 | 13 | NO | #1b655b | texto
+Vença o rival | 179 | 110 | 78 | 13 | NO | #704839 | texto
+na forma base | 179 | 125 | 78 | 13 | NO | #704839 | texto
+Progresso 0/1 | 179 | 140 | 78 | 13 | NO | #704839 | texto
+botao_normal | 175 | 174 | 123 | 23 | NO | #f2cf91 | png
+Acompanhar | 206 | 179 | 60 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 221 | 60 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+MESTRES
+Cima e baixo percorrem a lista. Direita foca a ação do painel. Esquerda retorna à linha. Nas pontas, manter foco. Confirmar executa a ação indicada uma vez.
+Marcar aponta para um local já conhecido. Ao voltar, restaure a posição em Missões. Esta tela não inicia diálogos remotos. Fale com o mestre presencialmente.
+Sem descoberta, mostrar pista quando autorizada. Ocultar coordenadas e ação de marcar.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | mestres
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #fff5da | texto
+aba ativa | 291 | 50 | 77 | 2 | NO | #efb951 | dinamico
+aba 4 | 375 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #704839 | texto
+Mestres | 19 | 61 | 42 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 208 | 31 | NO | #f5dca9 | png
+mestre | 24 | 86 | 16 | 16 | NO | #aa3125 | icone
+Mestre Kame | 43 | 88 | 66 | 13 | NO | #342533 | texto
+botao_foco | 16 | 113 | 208 | 31 | NO | #aa3125 | png
+mestre | 24 | 120 | 16 | 16 | NO | #fff5da | icone
+Karin | 43 | 122 | 30 | 13 | NO | #fff5da | texto
+> | 210 | 122 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 147 | 208 | 31 | NO | #f5dca9 | png
+mestre | 24 | 154 | 16 | 16 | NO | #aa3125 | icone
+Kami | 43 | 156 | 24 | 13 | NO | #342533 | texto
+botao_bloqueado | 16 | 181 | 208 | 31 | NO | #dfcaa6 | png
+mestre | 24 | 188 | 16 | 16 | NO | #704839 | icone
+Senhor Kaio | 43 | 190 | 66 | 13 | NO | #704839 | texto
+cadeado | 202 | 188 | 16 | 16 | NO | #704839 | icone
+painel | 230 | 59 | 234 | 175 | NO | #f6dba6 | png
+mestre | 236 | 66 | 16 | 16 | NO | #aa3125 | icone
+Karin | 257 | 68 | 30 | 13 | NO | #342533 | texto
+divisoria | 238 | 87 | 218 | 1 | NO | #cc965c | dinamico
+Torre Karin | 240 | 95 | 66 | 13 | NO | #1b655b | texto
+Treino de esquiva | 240 | 114 | 102 | 13 | NO | #704839 | texto
+Prova disponível | 240 | 133 | 96 | 13 | NO | #704839 | texto
+Ver no mapa | 240 | 152 | 66 | 13 | NO | #704839 | texto
+botao_normal | 236 | 204 | 222 | 23 | NO | #f2cf91 | png
+Marcar torre | 311 | 209 | 72 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 251 | 60 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | mestres
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #fff5da | texto
+aba ativa | 195 | 50 | 45 | 2 | NO | #efb951 | dinamico
+aba 4 | 247 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #704839 | texto
+Mestres | 19 | 61 | 42 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 147 | 26 | NO | #f5dca9 | png
+mestre | 24 | 84 | 16 | 16 | NO | #aa3125 | icone
+Mestre Kame | 43 | 86 | 66 | 13 | NO | #342533 | texto
+botao_foco | 16 | 108 | 147 | 26 | NO | #aa3125 | png
+mestre | 24 | 113 | 16 | 16 | NO | #fff5da | icone
+Karin | 43 | 115 | 30 | 13 | NO | #fff5da | texto
+> | 149 | 115 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 137 | 147 | 26 | NO | #f5dca9 | png
+mestre | 24 | 142 | 16 | 16 | NO | #aa3125 | icone
+Kami | 43 | 144 | 24 | 13 | NO | #342533 | texto
+botao_bloqueado | 16 | 166 | 147 | 26 | NO | #dfcaa6 | png
+mestre | 24 | 171 | 16 | 16 | NO | #704839 | icone
+Senhor Kaio | 43 | 173 | 66 | 13 | NO | #704839 | texto
+cadeado | 141 | 171 | 16 | 16 | NO | #704839 | icone
+painel | 169 | 59 | 135 | 145 | NO | #f6dba6 | png
+mestre | 175 | 66 | 16 | 16 | NO | #aa3125 | icone
+Karin | 196 | 68 | 30 | 13 | NO | #342533 | texto
+divisoria | 177 | 87 | 119 | 1 | NO | #cc965c | dinamico
+Torre Karin | 179 | 95 | 66 | 13 | NO | #1b655b | texto
+Treino de esquiva | 179 | 110 | 102 | 13 | NO | #704839 | texto
+Prova disponível | 179 | 125 | 96 | 13 | NO | #704839 | texto
+Ver no mapa | 179 | 140 | 66 | 13 | NO | #704839 | texto
+botao_normal | 175 | 174 | 123 | 23 | NO | #f2cf91 | png
+Marcar torre | 200 | 179 | 72 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 221 | 60 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+MAPA LOCAL
+Cima e baixo percorrem a lista. Direita foca a ação do painel. Esquerda retorna à linha. Nas pontas, manter foco. Confirmar executa a ação indicada uma vez.
+A lista filtra pontos conhecidos da dimensão. Marcar adiciona o destino ao acompanhamento. Outros mundos abre a lista de viagem. A figura da serra é apenas um esquema, não um mapa da semente.
+Sem posições, mostrar “Explore para descobrir locais”. Não criar marcadores fictícios.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | mapa
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #fff5da | texto
+aba ativa | 381 | 50 | 77 | 2 | NO | #efb951 | dinamico
+Terra | 19 | 61 | 30 | 13 | NO | #aa3125 | texto
+botao_foco | 16 | 79 | 208 | 31 | NO | #aa3125 | png
+destino | 24 | 86 | 16 | 16 | NO | #fff5da | icone
+Torre Karin | 43 | 88 | 66 | 13 | NO | #fff5da | texto
+> | 210 | 88 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 113 | 208 | 31 | NO | #f5dca9 | png
+destino | 24 | 120 | 16 | 16 | NO | #aa3125 | icone
+Templo do Kami | 43 | 122 | 84 | 13 | NO | #342533 | texto
+linha | 16 | 147 | 208 | 31 | NO | #f5dca9 | png
+destino | 24 | 154 | 16 | 16 | NO | #aa3125 | icone
+Casa do Kame | 43 | 156 | 72 | 13 | NO | #342533 | texto
+linha | 16 | 181 | 208 | 31 | NO | #f5dca9 | png
+mundo | 24 | 188 | 16 | 16 | NO | #aa3125 | icone
+Outros mundos | 43 | 190 | 78 | 13 | NO | #342533 | texto
+painel | 230 | 59 | 234 | 175 | NO | #f6dba6 | png
+destino | 236 | 66 | 16 | 16 | NO | #aa3125 | icone
+Torre Karin | 257 | 68 | 66 | 13 | NO | #342533 | texto
+divisoria | 238 | 87 | 218 | 1 | NO | #cc965c | dinamico
+relevo ilustrativo | 286 | 101 | 122 | 39 | NO | #1b655b | dinamico
+destino | 338 | 101 | 16 | 16 | NO | #aa3125 | icone
+Vale das Agulhas | 299 | 141 | 96 | 13 | NO | #342533 | texto
+Destino conhecido | 296 | 154 | 102 | 13 | NO | #aa3125 | texto
+botao_normal | 236 | 204 | 222 | 23 | NO | #f2cf91 | png
+Marcar | 329 | 209 | 36 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 251 | 60 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | mapa
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #fff5da | texto
+aba ativa | 253 | 50 | 45 | 2 | NO | #efb951 | dinamico
+Terra | 19 | 61 | 30 | 13 | NO | #aa3125 | texto
+botao_foco | 16 | 79 | 147 | 26 | NO | #aa3125 | png
+destino | 24 | 84 | 16 | 16 | NO | #fff5da | icone
+Torre Karin | 43 | 86 | 66 | 13 | NO | #fff5da | texto
+> | 149 | 86 | 6 | 13 | NO | #fff5da | texto
+linha | 16 | 108 | 147 | 26 | NO | #f5dca9 | png
+destino | 24 | 113 | 16 | 16 | NO | #aa3125 | icone
+Templo do Kami | 43 | 115 | 84 | 13 | NO | #342533 | texto
+linha | 16 | 137 | 147 | 26 | NO | #f5dca9 | png
+destino | 24 | 142 | 16 | 16 | NO | #aa3125 | icone
+Casa do Kame | 43 | 144 | 72 | 13 | NO | #342533 | texto
+linha | 16 | 166 | 147 | 26 | NO | #f5dca9 | png
+mundo | 24 | 171 | 16 | 16 | NO | #aa3125 | icone
+Outros mundos | 43 | 173 | 78 | 13 | NO | #342533 | texto
+painel | 169 | 59 | 135 | 145 | NO | #f6dba6 | png
+destino | 175 | 66 | 16 | 16 | NO | #aa3125 | icone
+Torre Karin | 196 | 68 | 66 | 13 | NO | #342533 | texto
+divisoria | 177 | 87 | 119 | 1 | NO | #cc965c | dinamico
+relevo ilustrativo | 175 | 94 | 122 | 39 | NO | #1b655b | dinamico
+destino | 227 | 94 | 16 | 16 | NO | #aa3125 | icone
+Vale das Agulhas | 188 | 134 | 96 | 13 | NO | #342533 | texto
+Destino conhecido | 185 | 147 | 102 | 13 | NO | #aa3125 | texto
+botao_normal | 175 | 174 | 123 | 23 | NO | #f2cf91 | png
+Marcar | 218 | 179 | 36 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 221 | 60 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+VIAGEM ENTRE MUNDOS
+Cima e baixo percorrem a lista. Direita foca a ação do painel. Esquerda retorna à linha. Nas pontas, manter foco. Confirmar executa a ação indicada uma vez.
+Proposta de fluxo. Mostrar condições de acesso, custo e destino. Um destino bloqueado abre somente a explicação. Uma rota válida pede confirmação de viagem explícita. A compra de atributo nunca usa esse diálogo.
+Sem rota, desativar viagem. O servidor valida chegada segura, dimensão e custo. Gravidade 10× só no planeta do Senhor Kaio.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | mundos
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 472 | 240 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha > | 251 | 12 | 42 | 13 | NO | #aa3125 | texto
+Saiyajin / Base | 91 | 13 | 90 | 13 | NO | #704839 | texto
+Ki 140/140 | 316 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 428 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Atributos | 33 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 105 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Formas | 132 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 195 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Técnicas | 216 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 285 | 33 | 89 | 18 | NO | #edca90 | dinamico
+Missões | 309 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 375 | 33 | 89 | 18 | NO | #aa3125 | dinamico
+Mapa | 408 | 36 | 24 | 13 | NO | #fff5da | texto
+aba ativa | 381 | 50 | 77 | 2 | NO | #efb951 | dinamico
+Mundos | 19 | 61 | 36 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 208 | 31 | NO | #f5dca9 | png
+mundo | 24 | 86 | 16 | 16 | NO | #aa3125 | icone
+Terra | 43 | 88 | 30 | 13 | NO | #342533 | texto
+botao_bloqueado | 16 | 113 | 208 | 31 | NO | #dfcaa6 | png
+mundo | 24 | 120 | 16 | 16 | NO | #704839 | icone
+Namekusei | 43 | 122 | 54 | 13 | NO | #704839 | texto
+cadeado | 202 | 120 | 16 | 16 | NO | #704839 | icone
+botao_foco | 16 | 147 | 208 | 31 | NO | #aa3125 | png
+mundo | 24 | 154 | 16 | 16 | NO | #fff5da | icone
+Planeta do Kaio | 43 | 156 | 90 | 13 | NO | #fff5da | texto
+cadeado | 202 | 154 | 16 | 16 | NO | #fff5da | icone
+botao_bloqueado | 16 | 181 | 208 | 31 | NO | #dfcaa6 | png
+mundo | 24 | 188 | 16 | 16 | NO | #704839 | icone
+Outro Mundo | 43 | 190 | 66 | 13 | NO | #704839 | texto
+cadeado | 202 | 188 | 16 | 16 | NO | #704839 | icone
+painel | 230 | 59 | 234 | 175 | NO | #f6dba6 | png
+mundo | 236 | 66 | 16 | 16 | NO | #aa3125 | icone
+Planeta do Kaio | 257 | 68 | 90 | 13 | NO | #342533 | texto
+divisoria | 238 | 87 | 218 | 1 | NO | #cc965c | dinamico
+mundo | 291 | 112 | 16 | 16 | NO | #1b655b | icone
+mundo | 323 | 112 | 16 | 16 | NO | #1b655b | icone
+mundo | 355 | 112 | 16 | 16 | NO | #aa3125 | icone
+mundo | 387 | 112 | 16 | 16 | NO | #1b655b | icone
+rota ilustrativa | 290 | 120 | 115 | 1 | NO | #915334 | dinamico
+Gravidade 10x | 308 | 141 | 78 | 13 | NO | #342533 | texto
+Acesso bloqueado | 299 | 154 | 96 | 13 | NO | #aa3125 | texto
+botao_bloqueado | 236 | 204 | 222 | 23 | NO | #dfcaa6 | png
+Ver condição | 311 | 209 | 72 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 251 | 60 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 355 | 251 | 114 | 13 | SE | #efb951 | texto
+
+320x240 | mundos
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 4 | 3 | 312 | 210 | NO | #fae7bd | png
+Ravel | 18 | 8 | 60 | 23 | NO | #342533 | texto
+Ficha | 96 | 12 | 30 | 13 | NO | #aa3125 | texto
+Ki 140/140 | 156 | 12 | 60 | 13 | NO | #1b655b | texto
+45 TP | 268 | 12 | 30 | 13 | NE | #aa3125 | texto
+aba 0 | 15 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Atributos | 17 | 36 | 54 | 13 | NO | #704839 | texto
+aba 1 | 73 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Formas | 84 | 36 | 36 | 13 | NO | #704839 | texto
+aba 2 | 131 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Técnicas | 136 | 36 | 48 | 13 | NO | #704839 | texto
+aba 3 | 189 | 33 | 57 | 18 | NO | #edca90 | dinamico
+Missões | 197 | 36 | 42 | 13 | NO | #704839 | texto
+aba 4 | 247 | 33 | 57 | 18 | NO | #aa3125 | dinamico
+Mapa | 264 | 36 | 24 | 13 | NO | #fff5da | texto
+aba ativa | 253 | 50 | 45 | 2 | NO | #efb951 | dinamico
+Mundos | 19 | 61 | 36 | 13 | NO | #aa3125 | texto
+linha | 16 | 79 | 147 | 26 | NO | #f5dca9 | png
+mundo | 24 | 84 | 16 | 16 | NO | #aa3125 | icone
+Terra | 43 | 86 | 30 | 13 | NO | #342533 | texto
+botao_bloqueado | 16 | 108 | 147 | 26 | NO | #dfcaa6 | png
+mundo | 24 | 113 | 16 | 16 | NO | #704839 | icone
+Namekusei | 43 | 115 | 54 | 13 | NO | #704839 | texto
+cadeado | 141 | 113 | 16 | 16 | NO | #704839 | icone
+botao_foco | 16 | 137 | 147 | 26 | NO | #aa3125 | png
+mundo | 24 | 142 | 16 | 16 | NO | #fff5da | icone
+Planeta do Kaio | 43 | 144 | 90 | 13 | NO | #fff5da | texto
+cadeado | 141 | 142 | 16 | 16 | NO | #fff5da | icone
+botao_bloqueado | 16 | 166 | 147 | 26 | NO | #dfcaa6 | png
+mundo | 24 | 171 | 16 | 16 | NO | #704839 | icone
+Outro Mundo | 43 | 173 | 66 | 13 | NO | #704839 | texto
+cadeado | 141 | 171 | 16 | 16 | NO | #704839 | icone
+painel | 169 | 59 | 135 | 145 | NO | #f6dba6 | png
+mundo | 175 | 66 | 16 | 16 | NO | #aa3125 | icone
+Planeta do Kaio | 196 | 68 | 90 | 13 | NO | #342533 | texto
+divisoria | 177 | 87 | 119 | 1 | NO | #cc965c | dinamico
+mundo | 180 | 105 | 16 | 16 | NO | #1b655b | icone
+mundo | 212 | 105 | 16 | 16 | NO | #1b655b | icone
+mundo | 244 | 105 | 16 | 16 | NO | #aa3125 | icone
+mundo | 276 | 105 | 16 | 16 | NO | #1b655b | icone
+rota ilustrativa | 179 | 113 | 115 | 1 | NO | #915334 | dinamico
+Gravidade 10x | 197 | 134 | 78 | 13 | NO | #342533 | texto
+Acesso bloqueado | 188 | 147 | 96 | 13 | NO | #aa3125 | texto
+botao_bloqueado | 175 | 174 | 123 | 23 | NO | #dfcaa6 | png
+Ver condição | 200 | 179 | 72 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Selecionar | 42 | 221 | 60 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Abas | 195 | 221 | 114 | 13 | SE | #efb951 | texto
+
+DIÁLOGO PRESENCIAL
+Cima e baixo selecionam a resposta. Esquerda e direita mantêm o foco. Confirmar avança o texto ou escolhe a resposta visível. Voltar encerra. Não há troca de abas.
+Exemplo de conversa com Karin. Iniciar treino solicita a prova. Ver missão abre o diário no objetivo. Sair fecha. Para textos longos paginar primeiro e mostrar as respostas só na última página.
+Se o mestre desaparecer ou sair do alcance, encerrar com aviso e devolver o controle ao jogo.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | dialogo
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 5 | 103 | 470 | 140 | NO | #fae7bd | png
+mestre | 20 | 115 | 16 | 16 | NO | #aa3125 | icone
+Karin | 42 | 115 | 30 | 13 | NO | #aa3125 | texto
+Espere o golpe começar. | 20 | 136 | 138 | 13 | NO | #342533 | texto
+Depois, desvie para o lado. | 20 | 149 | 162 | 13 | NO | #342533 | texto
+botao_foco | 18 | 169 | 444 | 20 | NO | #aa3125 | png
+treino | 26 | 171 | 16 | 16 | NO | #fff5da | icone
+Iniciar treino | 45 | 173 | 84 | 13 | NO | #fff5da | texto
+> | 448 | 173 | 6 | 13 | NO | #fff5da | texto
+linha | 18 | 191 | 444 | 20 | NO | #f5dca9 | png
+missao | 26 | 193 | 16 | 16 | NO | #aa3125 | icone
+Ver missão | 45 | 195 | 60 | 13 | NO | #342533 | texto
+linha | 18 | 213 | 444 | 20 | NO | #f5dca9 | png
+dialogo | 26 | 215 | 16 | 16 | NO | #aa3125 | icone
+Sair | 45 | 217 | 24 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Escolher | 42 | 251 | 48 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+
+320x240 | dialogo
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 5 | 73 | 310 | 140 | NO | #fae7bd | png
+mestre | 20 | 85 | 16 | 16 | NO | #aa3125 | icone
+Karin | 42 | 85 | 30 | 13 | NO | #aa3125 | texto
+Espere o golpe começar. | 20 | 106 | 138 | 13 | NO | #342533 | texto
+Depois, desvie para o lado. | 20 | 119 | 162 | 13 | NO | #342533 | texto
+botao_foco | 18 | 139 | 284 | 20 | NO | #aa3125 | png
+treino | 26 | 141 | 16 | 16 | NO | #fff5da | icone
+Iniciar treino | 45 | 143 | 84 | 13 | NO | #fff5da | texto
+> | 288 | 143 | 6 | 13 | NO | #fff5da | texto
+linha | 18 | 161 | 284 | 20 | NO | #f5dca9 | png
+missao | 26 | 163 | 16 | 16 | NO | #aa3125 | icone
+Ver missão | 45 | 165 | 60 | 13 | NO | #342533 | texto
+linha | 18 | 183 | 284 | 20 | NO | #f5dca9 | png
+dialogo | 26 | 185 | 16 | 16 | NO | #aa3125 | icone
+Sair | 45 | 187 | 24 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Escolher | 42 | 221 | 48 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+
+ATALHOS DE TÉCNICAS
+Esquerda e direita movem o foco nas quatro posições. Cima e baixo mantêm a posição. L1/R1 ou LB/RB alternam para Formas. Confirmar usa a seleção. Voltar cancela.
+Abrir pela ação remapeável de seleção rápida. Não iniciar técnica ao trocar de grupo. Guardar o último foco de cada grupo. O fundo escuro da prévia representa a partida e não deve ser desenhado.
+Sem técnica equipada, exiba “Posição vazia”. Manter a alternância de grupo acessível.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | atalhos_tecnicas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 92 | 174 | 296 | 70 | NO | #fae7bd | png
+Técnicas | 216 | 181 | 48 | 13 | NO | #aa3125 | texto
+< | 106 | 181 | 6 | 13 | NO | #342533 | texto
+> | 368 | 181 | 6 | 13 | NO | #342533 | texto
+botao_normal | 105 | 197 | 66 | 40 | NO | #f2cf91 | png
+pulso | 130 | 201 | 16 | 16 | NO | #aa3125 | icone
+Pulso | 123 | 220 | 30 | 13 | NO | #342533 | texto
+botao_foco | 173 | 197 | 66 | 40 | NO | #aa3125 | png
+arco | 198 | 201 | 16 | 16 | NO | #fff5da | icone
+Arco | 194 | 220 | 24 | 13 | NO | #fff5da | texto
+botao_normal | 241 | 197 | 66 | 40 | NO | #f2cf91 | png
+onda | 266 | 201 | 16 | 16 | NO | #aa3125 | icone
+Onda | 262 | 220 | 24 | 13 | NO | #342533 | texto
+botao_bloqueado | 309 | 197 | 66 | 40 | NO | #dfcaa6 | png
+cadeado | 334 | 201 | 16 | 16 | NO | #aa3125 | icone
+Lança | 327 | 220 | 30 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Usar | 42 | 251 | 24 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Grupo | 349 | 251 | 120 | 13 | SE | #efb951 | texto
+
+320x240 | atalhos_tecnicas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 12 | 144 | 296 | 70 | NO | #fae7bd | png
+Técnicas | 136 | 151 | 48 | 13 | NO | #aa3125 | texto
+< | 26 | 151 | 6 | 13 | NO | #342533 | texto
+> | 288 | 151 | 6 | 13 | NO | #342533 | texto
+botao_normal | 25 | 167 | 66 | 40 | NO | #f2cf91 | png
+pulso | 50 | 171 | 16 | 16 | NO | #aa3125 | icone
+Pulso | 43 | 190 | 30 | 13 | NO | #342533 | texto
+botao_foco | 93 | 167 | 66 | 40 | NO | #aa3125 | png
+arco | 118 | 171 | 16 | 16 | NO | #fff5da | icone
+Arco | 114 | 190 | 24 | 13 | NO | #fff5da | texto
+botao_normal | 161 | 167 | 66 | 40 | NO | #f2cf91 | png
+onda | 186 | 171 | 16 | 16 | NO | #aa3125 | icone
+Onda | 182 | 190 | 24 | 13 | NO | #342533 | texto
+botao_bloqueado | 229 | 167 | 66 | 40 | NO | #dfcaa6 | png
+cadeado | 254 | 171 | 16 | 16 | NO | #aa3125 | icone
+Lança | 247 | 190 | 30 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Usar | 42 | 221 | 24 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Grupo | 189 | 221 | 120 | 13 | SE | #efb951 | texto
+
+ATALHOS DE TRANSFORMAÇÃO
+Esquerda e direita percorrem Base, SSJ, SSJ2 e SSJ3. Cima e baixo mantêm a posição. L1/R1 ou LB/RB alternam para Técnicas. Voltar cancela.
+Confirmar envia uma única solicitação ao servidor. Na base, Base não consome recurso. Trocar de grupo ou fechar não ativa nada. O centro do jogo permanece livre acima da faixa inferior.
+Se a forma estiver bloqueada ou sem Ki, exiba o motivo e não envie a ação. Não autorizar duas transições concorrentes.
+Aplicar os quatro estados e tempos globais descritos acima.
+
+480x270 | atalhos_formas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 480 | 270 | NO | #2b2130 | dinamico
+pergaminho | 92 | 174 | 296 | 70 | NO | #fae7bd | png
+Transformações | 198 | 181 | 84 | 13 | NO | #aa3125 | texto
+< | 106 | 181 | 6 | 13 | NO | #342533 | texto
+> | 368 | 181 | 6 | 13 | NO | #342533 | texto
+botao_normal | 105 | 197 | 66 | 40 | NO | #f2cf91 | png
+base | 130 | 201 | 16 | 16 | NO | #aa3125 | icone
+Base | 126 | 220 | 24 | 13 | NO | #342533 | texto
+botao_foco | 173 | 197 | 66 | 40 | NO | #aa3125 | png
+ssj | 198 | 201 | 16 | 16 | NO | #fff5da | icone
+SSJ 1 | 191 | 220 | 30 | 13 | NO | #fff5da | texto
+botao_bloqueado | 241 | 197 | 66 | 40 | NO | #dfcaa6 | png
+cadeado | 266 | 201 | 16 | 16 | NO | #aa3125 | icone
+SSJ 2 | 259 | 220 | 30 | 13 | NO | #342533 | texto
+botao_bloqueado | 309 | 197 | 66 | 40 | NO | #dfcaa6 | png
+cadeado | 334 | 201 | 16 | 16 | NO | #aa3125 | icone
+SSJ 3 | 327 | 220 | 30 | 13 | NO | #342533 | texto
+tecla X | 10 | 250 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 250 | 13 | 13 | SO | #95e8aa | glifo
+Usar | 42 | 251 | 24 | 13 | SO | #fff5da | texto
+tecla O | 138 | 250 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 153 | 250 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 170 | 251 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Grupo | 349 | 251 | 120 | 13 | SE | #efb951 | texto
+
+320x240 | atalhos_formas
+Nome | x | y | L | A | Âncora | Cor | Tipo
+fundo | 0 | 0 | 320 | 240 | NO | #2b2130 | dinamico
+pergaminho | 12 | 144 | 296 | 70 | NO | #fae7bd | png
+Transformações | 118 | 151 | 84 | 13 | NO | #aa3125 | texto
+< | 26 | 151 | 6 | 13 | NO | #342533 | texto
+> | 288 | 151 | 6 | 13 | NO | #342533 | texto
+botao_normal | 25 | 167 | 66 | 40 | NO | #f2cf91 | png
+base | 50 | 171 | 16 | 16 | NO | #aa3125 | icone
+Base | 46 | 190 | 24 | 13 | NO | #342533 | texto
+botao_foco | 93 | 167 | 66 | 40 | NO | #aa3125 | png
+ssj | 118 | 171 | 16 | 16 | NO | #fff5da | icone
+SSJ 1 | 111 | 190 | 30 | 13 | NO | #fff5da | texto
+botao_bloqueado | 161 | 167 | 66 | 40 | NO | #dfcaa6 | png
+cadeado | 186 | 171 | 16 | 16 | NO | #aa3125 | icone
+SSJ 2 | 179 | 190 | 30 | 13 | NO | #342533 | texto
+botao_bloqueado | 229 | 167 | 66 | 40 | NO | #dfcaa6 | png
+cadeado | 254 | 171 | 16 | 16 | NO | #aa3125 | icone
+SSJ 3 | 247 | 190 | 30 | 13 | NO | #342533 | texto
+tecla X | 10 | 220 | 13 | 13 | SO | #a2caff | glifo
+tecla A | 25 | 220 | 13 | 13 | SO | #95e8aa | glifo
+Usar | 42 | 221 | 24 | 13 | SO | #fff5da | texto
+tecla O | 108 | 220 | 13 | 13 | SO | #ffab96 | glifo
+tecla B | 123 | 220 | 13 | 13 | SO | #ffab96 | glifo
+Voltar | 140 | 221 | 36 | 13 | SO | #fff5da | texto
+L1 R1 / LB RB  Grupo | 189 | 221 | 120 | 13 | SE | #efb951 | texto

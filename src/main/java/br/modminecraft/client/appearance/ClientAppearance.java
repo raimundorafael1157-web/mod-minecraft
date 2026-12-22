@@ -17,9 +17,11 @@ import net.minecraftforge.fml.common.Mod;
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** Aparências conhecidas pelo cliente, como o servidor informou. */
@@ -32,10 +34,12 @@ public final class ClientAppearance {
     private static final Map<UUID, Appearance> KNOWN = new HashMap<>();
     /** Só quem está fora da base. */
     private static final Map<UUID, SaiyanForm> FORMS = new HashMap<>();
-    /** Ticks de preparação já mostrados de quem está reunindo energia. */
-    private static final Map<UUID, Integer> CHARGING = new HashMap<>();
+    /** Quem está reunindo energia para a próxima forma. */
+    private static final Set<UUID> PREPARING = new HashSet<>();
     @Nullable
     private static Appearance preview;
+    @Nullable
+    private static SaiyanForm previewForm;
     private static boolean askFirstTime;
 
     private ClientAppearance() {}
@@ -68,27 +72,28 @@ public final class ClientAppearance {
     }
 
     public static void onForm(UUID id, SaiyanForm form, boolean preparing) {
-        SaiyanForm before = form == SaiyanForm.BASE ? FORMS.remove(id) : FORMS.put(id, form);
-        if (preparing) {
-            CHARGING.putIfAbsent(id, 0);
+        if (form == SaiyanForm.BASE) {
+            FORMS.remove(id);
         } else {
-            CHARGING.remove(id);
+            FORMS.put(id, form);
         }
-        // Só a troca feita agora solta o clarão; quem já chega transformado não.
-        if (preparing && form != SaiyanForm.BASE && form != before && Minecraft.getInstance().level != null
-                && Minecraft.getInstance().level.getPlayerByUUID(id) instanceof AbstractClientPlayer player) {
-            FormEffects.change(player);
+        if (preparing) {
+            PREPARING.add(id);
+        } else {
+            PREPARING.remove(id);
         }
-    }
-
-    /** @return tick da preparação em curso, a partir de 0, ou -1 se não está preparando */
-    static int nextChargeTick(AbstractClientPlayer player) {
-        Integer tick = CHARGING.computeIfPresent(player.getUUID(), (id, value) -> value + 1);
-        return tick == null ? -1 : tick - 1;
     }
 
     public static SaiyanForm formOf(AbstractClientPlayer player) {
+        if (previewForm != null && player == Minecraft.getInstance().player) {
+            return previewForm;
+        }
         return FORMS.getOrDefault(player.getUUID(), SaiyanForm.BASE);
+    }
+
+    /** Entre pedir a forma e terminar a preparação. */
+    public static boolean isPreparing(AbstractClientPlayer player) {
+        return PREPARING.contains(player.getUUID());
     }
 
     public static Appearance of(AbstractClientPlayer player) {
@@ -121,6 +126,16 @@ public final class ClientAppearance {
         }
     }
 
+    /** O mesmo, com uma forma que o jogador talvez nem tenha: é só desenho. */
+    public static void withPreviewForm(SaiyanForm form, Runnable drawing) {
+        previewForm = form;
+        try {
+            drawing.run();
+        } finally {
+            previewForm = null;
+        }
+    }
+
     /** Na primeira entrada, a escolha abre assim que nenhuma outra tela estiver na frente. */
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -136,7 +151,7 @@ public final class ClientAppearance {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         KNOWN.clear();
         FORMS.clear();
-        CHARGING.clear();
+        PREPARING.clear();
         askFirstTime = false;
     }
 }

@@ -1,5 +1,6 @@
 package br.modminecraft.duel;
 
+import br.modminecraft.campaign.Trial;
 import br.modminecraft.combat.AttackType;
 import br.modminecraft.combat.BodySpacing;
 import br.modminecraft.combat.CombatBalance;
@@ -28,6 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
 import java.util.Random;
 
 /** Um duelo em andamento: liga as regras de {@link DuelMatch} às entidades do mundo. Só existe no servidor. */
@@ -44,6 +46,9 @@ public final class DuelSession {
     private final ServerPlayer player;
     private final TrainingArena arena;
     private final ServerLevel level;
+    /** Prova da campanha; nulo no treino livre. */
+    @Nullable
+    private final Trial trial;
     private DuelMatch match;
     private RivalEntity rival;
     private RivalBrain brain;
@@ -56,10 +61,11 @@ public final class DuelSession {
     private Vec3 lastPlayerPos = Vec3.ZERO;
     private Vec3 lastRivalPos = Vec3.ZERO;
 
-    DuelSession(ServerPlayer player, TrainingArena arena, ServerLevel level) {
+    DuelSession(ServerPlayer player, TrainingArena arena, ServerLevel level, @Nullable Trial trial) {
         this.player = player;
         this.arena = arena;
         this.level = level;
+        this.trial = trial;
     }
 
     void start() {
@@ -92,6 +98,9 @@ public final class DuelSession {
 
     private void beginRound() {
         match = new DuelMatch();
+        if (trial != null) {
+            trial.onRound();
+        }
         brain = new RivalBrain(new Random(level.random.nextLong()));
         guardHeld = false;
         loadingTicks = 0;
@@ -138,10 +147,10 @@ public final class DuelSession {
         }
         switch (action) {
             case ATTACK -> {
-                if (pressed) {
-                    fighter.pressAttack();
-                } else {
+                if (!pressed) {
                     fighter.releaseAttack();
+                } else if (!TransformationManager.isCharging(player)) {
+                    fighter.pressAttack();
                 }
             }
             case GUARD -> fighter.setGuard(pressed);
@@ -162,6 +171,11 @@ public final class DuelSession {
         } else {
             onAction(action, false, 0, 0);
         }
+    }
+
+    /** Só de pé, sem golpe, defesa, esquiva ou atordoamento em curso. */
+    public boolean canCharge() {
+        return match.acceptsInput() && match.player().state() == FighterState.IDLE;
     }
 
     public boolean requestRematch() {
@@ -197,10 +211,32 @@ public final class DuelSession {
         }
         steerRival(walk);
         beginAttacks();
+        if (trial != null && match.acceptsInput()) {
+            trial.tick();
+        }
         resolveStrikes();
-        match.checkKnockout();
+        boolean finished = match.checkKnockout();
+        if (trial != null && followTrial(finished)) {
+            return;
+        }
         rememberPositions();
         sync();
+    }
+
+    /** @return verdadeiro se a prova trocou a rodada ou encerrou o duelo */
+    private boolean followTrial(boolean finished) {
+        if (finished) {
+            trial.onFinish(match.outcome());
+        }
+        if (trial.isOver()) {
+            DuelManager.leave(player);
+            return true;
+        }
+        if (match.phase() == DuelMatch.Phase.RESULTS && trial.restartsRound()) {
+            beginRound();
+            return true;
+        }
+        return false;
     }
 
     private Vec3 driveRival() {
@@ -297,10 +333,21 @@ public final class DuelSession {
 
     private void land(boolean byPlayer, AttackType attack, LivingEntity attacker, LivingEntity victim) {
         boolean frontal = HitDetection.isFrontal(victim.position(), victim.getYRot(), attacker.position());
+        boolean dodging = match.player().isDodgeProtected();
         HitResult result = match.land(byPlayer, attack, frontal, damageFactor(byPlayer));
+        if (trial != null) {
+            if (byPlayer) {
+                trial.onPlayerStrike(attack, match.player().attackSerial(), result);
+            } else {
+                trial.onRivalStrike(result, dodging);
+            }
+        }
         DuelEffects.impact(level, victim, attack, result);
         if (result == HitResult.EVADED) {
             return;
+        }
+        if (!byPlayer) {
+            TransformationManager.onHit(player);
         }
         Vec3 push = flatDirection(attacker.position(), victim.position(), attacker.getYRot());
         if (attack.launches && result.isClean() || result == HitResult.KNOCKOUT) {

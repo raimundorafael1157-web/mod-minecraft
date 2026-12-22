@@ -6,8 +6,8 @@ import br.modminecraft.client.appearance.SaiyanLayer;
 import br.modminecraft.client.duel.DuelHud;
 import br.modminecraft.client.geo.MasterRenderer;
 import br.modminecraft.client.input.ModKeys;
+import br.modminecraft.client.render.AuraShader;
 import br.modminecraft.client.render.DuelPlayerRendering;
-import br.modminecraft.client.render.EnergyParticle;
 import br.modminecraft.client.render.FighterRenderer;
 import br.modminecraft.client.render.ImpactParticle;
 import br.modminecraft.registry.ModEntities;
@@ -18,8 +18,11 @@ import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.io.IOException;
 
 /** Registros que só existem no cliente. */
 @Mod.EventBusSubscriber(modid = ModMinecraft.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -41,8 +44,11 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.IMPACT.get(), ImpactParticle::provider);
-        event.registerSpriteSet(ModParticles.AURA.get(), sprites -> EnergyParticle.provider(sprites, 2, 0.9F));
-        event.registerSpriteSet(ModParticles.SPARK.get(), sprites -> EnergyParticle.provider(sprites, 1, 0.25F));
+    }
+
+    @SubscribeEvent
+    public static void registerShaders(RegisterShadersEvent event) throws IOException {
+        AuraShader.register(event);
     }
 
     @SubscribeEvent

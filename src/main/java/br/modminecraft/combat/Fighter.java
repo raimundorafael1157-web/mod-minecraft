@@ -297,6 +297,11 @@ public final class Fighter {
         return invulnerable > 0;
     }
 
+    /** Invulnerável por causa de uma esquiva, e não por ter acabado de levantar. */
+    public boolean isDodgeProtected() {
+        return invulnerable > 0 && dodgeCooldown >= CombatBalance.DODGE_COOLDOWN - CombatBalance.DODGE_INVULNERABILITY;
+    }
+
     public int dodgeCooldown() {
         return dodgeCooldown;
     }

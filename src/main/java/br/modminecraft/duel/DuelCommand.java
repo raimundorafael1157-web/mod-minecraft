@@ -1,11 +1,14 @@
 package br.modminecraft.duel;
 
+import br.modminecraft.campaign.Trial;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+
+import javax.annotation.Nullable;
 
 /** /duelo inicia; /duelo sair abandona. */
 public final class DuelCommand {
@@ -31,7 +34,12 @@ public final class DuelCommand {
 
     /** Usado pelo comando e pelo menu; avisa o jogador se não for possível começar. */
     public static boolean begin(ServerPlayer player) {
-        DuelManager.StartResult result = DuelManager.start(player);
+        return begin(player, null);
+    }
+
+    /** @param trial prova da campanha, ou nulo no treino livre */
+    public static boolean begin(ServerPlayer player, @Nullable Trial trial) {
+        DuelManager.StartResult result = DuelManager.start(player, trial);
         if (result != DuelManager.StartResult.STARTED) {
             player.sendSystemMessage(Component.translatable("message.modminecraft.duel_" + result.name().toLowerCase(java.util.Locale.ROOT)));
         }

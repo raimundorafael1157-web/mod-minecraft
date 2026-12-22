@@ -1,0 +1,456 @@
+{
+ "version": 1,
+ "proposal": true,
+ "quests": [
+  {
+   "id": "s01",
+   "category": "story",
+   "saga": 1,
+   "requires": [],
+   "location": "iram",
+   "event": "guard",
+   "target": 3,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s01.title",
+   "objective": "impactz09.s01.goal",
+   "intro": "impactz09.s01.intro"
+  },
+  {
+   "id": "s02",
+   "category": "story",
+   "saga": 1,
+   "requires": [
+    "s01"
+   ],
+   "location": "iram",
+   "event": "combo4",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s02.title",
+   "objective": "impactz09.s02.goal",
+   "intro": "impactz09.s02.intro"
+  },
+  {
+   "id": "s03",
+   "category": "story",
+   "saga": 1,
+   "requires": [
+    "s02"
+   ],
+   "location": "kame",
+   "event": "charge",
+   "target": 2,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s03.title",
+   "objective": "impactz09.s03.goal",
+   "intro": "impactz09.s03.intro"
+  },
+  {
+   "id": "s04",
+   "category": "story",
+   "saga": 1,
+   "requires": [
+    "s03"
+   ],
+   "location": "paozu",
+   "event": "inspect",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s04.title",
+   "objective": "impactz09.s04.goal",
+   "intro": "impactz09.s04.intro"
+  },
+  {
+   "id": "s05",
+   "category": "story",
+   "saga": 1,
+   "requires": [
+    "s04"
+   ],
+   "location": "karin",
+   "event": "dodge",
+   "target": 3,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s05.title",
+   "objective": "impactz09.s05.goal",
+   "intro": "impactz09.s05.intro"
+  },
+  {
+   "id": "s06",
+   "category": "story",
+   "saga": 2,
+   "requires": [
+    "s05"
+   ],
+   "location": "torneio",
+   "event": "ko",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s06.title",
+   "objective": "impactz09.s06.goal",
+   "intro": "impactz09.s06.intro"
+  },
+  {
+   "id": "s07",
+   "category": "story",
+   "saga": 2,
+   "requires": [
+    "s06"
+   ],
+   "location": "capsula",
+   "event": "inspect",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s07.title",
+   "objective": "impactz09.s07.goal",
+   "intro": "impactz09.s07.intro"
+  },
+  {
+   "id": "s08",
+   "category": "story",
+   "saga": 2,
+   "requires": [
+    "s07"
+   ],
+   "location": "gero",
+   "event": "inspect",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s08.title",
+   "objective": "impactz09.s08.goal",
+   "intro": "impactz09.s08.intro"
+  },
+  {
+   "id": "s09",
+   "category": "story",
+   "saga": 2,
+   "requires": [
+    "s08"
+   ],
+   "location": "yamcha",
+   "event": "counter",
+   "target": 2,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s09.title",
+   "objective": "impactz09.s09.goal",
+   "intro": "impactz09.s09.intro"
+  },
+  {
+   "id": "s10",
+   "category": "story",
+   "saga": 2,
+   "requires": [
+    "s09"
+   ],
+   "location": "pilaf",
+   "event": "ko",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s10.title",
+   "objective": "impactz09.s10.goal",
+   "intro": "impactz09.s10.intro"
+  },
+  {
+   "id": "s11",
+   "category": "story",
+   "saga": 3,
+   "requires": [
+    "s10"
+   ],
+   "location": "uranai",
+   "event": "inspect",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s11.title",
+   "objective": "impactz09.s11.goal",
+   "intro": "impactz09.s11.intro"
+  },
+  {
+   "id": "s12",
+   "category": "story",
+   "saga": 3,
+   "requires": [
+    "s11"
+   ],
+   "location": "fogo",
+   "event": "guard",
+   "target": 4,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s12.title",
+   "objective": "impactz09.s12.goal",
+   "intro": "impactz09.s12.intro"
+  },
+  {
+   "id": "s13",
+   "category": "story",
+   "saga": 3,
+   "requires": [
+    "s12"
+   ],
+   "location": "kami",
+   "event": "base_ko",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s13.title",
+   "objective": "impactz09.s13.goal",
+   "intro": "impactz09.s13.intro"
+  },
+  {
+   "id": "s14",
+   "category": "story",
+   "saga": 3,
+   "requires": [
+    "s13"
+   ],
+   "location": "tempo",
+   "event": "combo4",
+   "target": 2,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s14.title",
+   "objective": "impactz09.s14.goal",
+   "intro": "impactz09.s14.intro"
+  },
+  {
+   "id": "s15",
+   "category": "story",
+   "saga": 3,
+   "requires": [
+    "s14"
+   ],
+   "location": "torneio",
+   "event": "ko",
+   "target": 1,
+   "once_tp": 60,
+   "form_required": null,
+   "title": "impactz09.s15.title",
+   "objective": "impactz09.s15.goal",
+   "intro": "impactz09.s15.intro"
+  },
+  {
+   "id": "t01",
+   "category": "training",
+   "saga": null,
+   "requires": [
+    "s01"
+   ],
+   "location": "iram",
+   "event": "combo4",
+   "target": 2,
+   "once_tp": 30,
+   "form_required": null,
+   "title": "impactz09.t01.title",
+   "objective": "impactz09.t01.goal",
+   "intro": "impactz09.t01.intro"
+  },
+  {
+   "id": "t02",
+   "category": "training",
+   "saga": null,
+   "requires": [
+    "s03"
+   ],
+   "location": "kame",
+   "event": "guard",
+   "target": 5,
+   "once_tp": 30,
+   "form_required": null,
+   "title": "impactz09.t02.title",
+   "objective": "impactz09.t02.goal",
+   "intro": "impactz09.t02.intro"
+  },
+  {
+   "id": "t03",
+   "category": "training",
+   "saga": null,
+   "requires": [
+    "s04"
+   ],
+   "location": "paozu",
+   "event": "charge",
+   "target": 3,
+   "once_tp": 30,
+   "form_required": null,
+   "title": "impactz09.t03.title",
+   "objective": "impactz09.t03.goal",
+   "intro": "impactz09.t03.intro"
+  },
+  {
+   "id": "t04",
+   "category": "training",
+   "saga": null,
+   "requires": [
+    "s05"
+   ],
+   "location": "karin",
+   "event": "dodge",
+   "target": 5,
+   "once_tp": 30,
+   "form_required": null,
+   "title": "impactz09.t04.title",
+   "objective": "impactz09.t04.goal",
+   "intro": "impactz09.t04.intro"
+  },
+  {
+   "id": "t05",
+   "category": "training",
+   "saga": null,
+   "requires": [
+    "s09"
+   ],
+   "location": "yamcha",
+   "event": "counter",
+   "target": 3,
+   "once_tp": 30,
+   "form_required": null,
+   "title": "impactz09.t05.title",
+   "objective": "impactz09.t05.goal",
+   "intro": "impactz09.t05.intro"
+  },
+  {
+   "id": "t06",
+   "category": "training",
+   "saga": null,
+   "requires": [
+    "s13"
+   ],
+   "location": "kami",
+   "event": "base_ko",
+   "target": 1,
+   "once_tp": 30,
+   "form_required": null,
+   "title": "impactz09.t06.title",
+   "objective": "impactz09.t06.goal",
+   "intro": "impactz09.t06.intro"
+  },
+  {
+   "id": "o01",
+   "category": "side",
+   "saga": null,
+   "requires": [
+    "s04"
+   ],
+   "location": "paozu",
+   "event": "inspect",
+   "target": 1,
+   "once_tp": 20,
+   "form_required": null,
+   "title": "impactz09.o01.title",
+   "objective": "impactz09.o01.goal",
+   "intro": "impactz09.o01.intro"
+  },
+  {
+   "id": "o02",
+   "category": "side",
+   "saga": null,
+   "requires": [
+    "s07"
+   ],
+   "location": "capsula",
+   "event": "guard",
+   "target": 3,
+   "once_tp": 20,
+   "form_required": null,
+   "title": "impactz09.o02.title",
+   "objective": "impactz09.o02.goal",
+   "intro": "impactz09.o02.intro"
+  },
+  {
+   "id": "o03",
+   "category": "side",
+   "saga": null,
+   "requires": [
+    "s08"
+   ],
+   "location": "gero",
+   "event": "dodge",
+   "target": 4,
+   "once_tp": 20,
+   "form_required": null,
+   "title": "impactz09.o03.title",
+   "objective": "impactz09.o03.goal",
+   "intro": "impactz09.o03.intro"
+  },
+  {
+   "id": "o04",
+   "category": "side",
+   "saga": null,
+   "requires": [
+    "s11"
+   ],
+   "location": "uranai",
+   "event": "inspect",
+   "target": 1,
+   "once_tp": 20,
+   "form_required": null,
+   "title": "impactz09.o04.title",
+   "objective": "impactz09.o04.goal",
+   "intro": "impactz09.o04.intro"
+  },
+  {
+   "id": "o05",
+   "category": "side",
+   "saga": null,
+   "requires": [
+    "s12"
+   ],
+   "location": "fogo",
+   "event": "charge",
+   "target": 3,
+   "once_tp": 20,
+   "form_required": null,
+   "title": "impactz09.o05.title",
+   "objective": "impactz09.o05.goal",
+   "intro": "impactz09.o05.intro"
+  },
+  {
+   "id": "o06",
+   "category": "side",
+   "saga": null,
+   "requires": [
+    "s14"
+   ],
+   "location": "tempo",
+   "event": "ssj_ko",
+   "target": 1,
+   "once_tp": 20,
+   "form_required": "ssj",
+   "title": "impactz09.o06.title",
+   "objective": "impactz09.o06.goal",
+   "intro": "impactz09.o06.intro"
+  }
+ ],
+ "unlock": [
+  {
+   "form": "ssj",
+   "quest": "s13",
+   "level": 11
+  },
+  {
+   "form": "ssj2",
+   "quest": "o06",
+   "level": 31,
+   "ssj_mastery": 40
+  },
+  {
+   "form": "ssj3",
+   "level": 61,
+   "ssj2_mastery": 70,
+   "external_trial": "kaio_10x",
+   "available_in_this_pack": false
+  }
+ ]
+}

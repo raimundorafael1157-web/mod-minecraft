@@ -9,6 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -21,6 +22,8 @@ public final class GroundPiece extends StructurePiece {
     private static final int LIGHT_STEP = 7;
     /** Só perto do centro a luz sobe junto com a construção. */
     private static final int LIGHT_COLUMN = 11;
+    /** Alcance da copa das árvores para fora do chunk em que nascem. */
+    private static final int BRANCHES = 8;
     private static final int FLAGS = 2;
     private final Ground ground;
     private final BlockPos center;
@@ -60,6 +63,32 @@ public final class GroundPiece extends StructurePiece {
                 shape(level, x, z);
             }
         }
+        if (ground.kind() == Ground.Kind.LAND) {
+            sweep(level, chunk);
+        }
+    }
+
+    /** As árvores deste chunk podem ter caído dentro da parte da construção que o chunk vizinho já fez. */
+    private void sweep(WorldGenLevel level, BoundingBox chunk) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = chunk.minX() - BRANCHES; x <= chunk.maxX() + BRANCHES; x++) {
+            for (int z = chunk.minZ() - BRANCHES; z <= chunk.maxZ() + BRANCHES; z++) {
+                boolean own = x >= chunk.minX() && x <= chunk.maxX() && z >= chunk.minZ() && z <= chunk.maxZ();
+                if (own || ground.outside(x - center.getX(), z - center.getZ()) > 0) {
+                    continue;
+                }
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > center.getY(); y--) {
+                    if (isWild(level.getBlockState(pos.set(x, y, z)))) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+                    }
+                }
+            }
+        }
+    }
+
+    /** As folhas das construções são todas permanentes. */
+    private static boolean isWild(BlockState state) {
+        return state.is(Blocks.VINE) || state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT);
     }
 
     private void shape(WorldGenLevel level, int x, int z) {

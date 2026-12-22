@@ -3,10 +3,15 @@ package br.modminecraft;
 import br.modminecraft.appearance.HairFit;
 import br.modminecraft.appearance.Race;
 import br.modminecraft.appearance.SkinSource;
+import br.modminecraft.campaign.Places;
+import br.modminecraft.campaign.Quest;
+import br.modminecraft.campaign.QuestBook;
+import br.modminecraft.client.render.AuraMath;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.duel.DuelManager;
 import br.modminecraft.input.CombatAction;
 import br.modminecraft.input.PadProfile;
+import br.modminecraft.rpg.Attribute;
 import br.modminecraft.transformation.SaiyanForm;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -31,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LangTest {
     private static final Path SOURCES = Path.of("src/main/java");
     private static final Path LANG = Path.of("src/main/resources/assets", ModMinecraft.MOD_ID, "lang");
+    private static final String SCROLL = "gui.modminecraft.rpg.";
     private static final Pattern ENTRY = Pattern.compile("(?m)^\\s*\"([^\"]+)\"\\s*:");
     private static final Pattern FORMAT = Pattern.compile("%(?:\\d+\\$)?[a-zA-Z%]?");
     private static final Pattern KEY_IN_CODE = Pattern.compile("\"((?:key\\.categories|itemGroup|action|gui|hud|key|message|screen|tooltip|subtitles)\\."
@@ -44,6 +50,7 @@ class LangTest {
                 "gui.modminecraft.appearance.tail.", List.of("on", "off"),
                 "gui.modminecraft.appearance.", Stream.of(prefixed("race", Race.values()), prefixed("skin", SkinSource.values()),
                         prefixed("fit", HairFit.values())).flatMap(List::stream).toList(),
+                "gui.modminecraft.aura.quality.", names(AuraMath.Quality.values()),
                 "message.modminecraft.form.", names(SaiyanForm.values()),
                 "gui.modminecraft.result.", names(DuelMatch.Outcome.values()),
                 "message.modminecraft.duel_", names(Stream.of(DuelManager.StartResult.values())
@@ -81,6 +88,9 @@ class LangTest {
                 Matcher matcher = KEY_IN_CODE.matcher(Files.readString(file));
                 while (matcher.find()) {
                     String key = matcher.group(1);
+                    if (key.equals(SCROLL)) {
+                        continue;
+                    }
                     if (key.endsWith(".") || key.endsWith("_")) {
                         assertTrue(dynamic.containsKey(key), "chave montada sem lista em dynamicKeys(): " + key + " em " + file);
                         dynamic.get(key).forEach(suffix -> used.add(key + suffix));
@@ -96,6 +106,54 @@ class LangTest {
         find(source("registry/ModBlocks.java"), "\\.register\\(\"([a-z_]+)\"").forEach(id -> used.add("block.modminecraft." + id));
         find(source("registry/ModEntities.java"), "\\.register\\(\"([a-z_]+)\"").forEach(id -> used.add("entity.modminecraft." + id));
         find(source("registry/ModItems.java"), "\\.register\\(\"([a-z_]+_egg)\"").forEach(id -> used.add("item.modminecraft." + id));
+        used.addAll(scrollKeys());
+        return used;
+    }
+
+    /** As telas do pergaminho pedem os textos só pelo final da chave. */
+    private static TreeSet<String> scrollKeys() throws IOException {
+        TreeSet<String> used = new TreeSet<>();
+        Map<String, List<String>> groups = Map.of(
+                "attribute.", Stream.of(Attribute.values()).map(Attribute::id).toList(),
+                "attribute_short.", Stream.of(Attribute.values()).map(Attribute::id).toList(),
+                "tab.", List.of("attributes", "forms", "techniques", "missions", "map"),
+                "race.", names(Race.values()),
+                "world.", List.of("terra", "namekusei", "kaio", "outro_mundo"));
+        String code = source("client/screen/rpg/ScrollScreen.java") + source("client/screen/rpg/ScrollBase.java")
+                + source("client/screen/rpg/ShortcutScreen.java") + source("client/screen/rpg/FormChoice.java")
+                + source("client/screen/rpg/DialogueScreen.java");
+        TreeSet<String> quoted = new TreeSet<>(find(code, "\"([a-z0-9_.]+)\""));
+        TreeSet<String> translated = new TreeSet<>();
+        for (String key : load("pt_br").keySet()) {
+            if (key.startsWith(SCROLL)) {
+                translated.add(key.substring(SCROLL.length()));
+            }
+        }
+        for (String suffix : translated) {
+            String group = suffix.contains(".") ? suffix.substring(0, suffix.indexOf('.') + 1) : "";
+            String last = suffix.substring(group.length());
+            boolean listed = groups.containsKey(group) && groups.get(group).contains(last);
+            // Linhas de técnicas e mestres: locked("grupo", "nome").
+            boolean built = group.length() > 1 && quoted.contains(group.substring(0, group.length() - 1))
+                    && (quoted.contains(last) || quoted.contains("." + last));
+            boolean view = List.of("missions", "map").contains(suffix);
+            if (quoted.contains(suffix) || listed || built || view) {
+                used.add(SCROLL + suffix);
+            }
+        }
+        Matcher direct = Pattern.compile("(?<!\\.)\\btext\\(\"([a-z0-9_.]+)\"[,)]").matcher(code);
+        while (direct.find()) {
+            used.add(SCROLL + direct.group(1));
+        }
+        for (Quest quest : QuestBook.all()) {
+            Stream.of("title", "goal", "intro").forEach(part -> used.add(SCROLL + "quest." + quest.id() + "." + part));
+        }
+        for (String place : Places.ids()) {
+            used.add(SCROLL + "place." + place);
+            used.add(SCROLL + "host." + place);
+        }
+        List.of(1, 2, 3).forEach(saga -> used.add(SCROLL + "saga." + saga));
+        groups.forEach((group, names) -> names.forEach(name -> used.add(SCROLL + group + name)));
         return used;
     }
 

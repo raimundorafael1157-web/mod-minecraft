@@ -26,7 +26,7 @@ public final class AppearanceScreen extends PadScreen {
     private static final int PREVIEW = 120;
     private static final int GAP = 16;
     private static final int ROW = 24;
-    private static final int PANEL_HEIGHT = 190;
+    private static final int PANEL_HEIGHT = 214;
     private static final int MODEL_SCALE = 58;
     private static final float DEGREES_PER_MS = 0.045F;
     @Nullable
@@ -57,8 +57,10 @@ public final class AppearanceScreen extends PadScreen {
                 step -> choice = choice.withFit(next(HairFit.values(), choice.fit(), step)));
         tail = option(y + 3 * ROW, () -> Component.translatable("gui.modminecraft.appearance.tail." + (choice.tail() ? "on" : "off")),
                 step -> choice = choice.withTail(!choice.tail()));
-        addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.appearance.confirm"), b -> confirm())
+        addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.aura.open"), b -> minecraft.setScreen(new AuraScreen(this)))
                 .bounds(left(), y + 4 * ROW, COLUMN, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.appearance.confirm"), b -> confirm())
+                .bounds(left(), y + 5 * ROW, COLUMN, 20).build());
         updateRows();
         setInitialFocus(race);
     }
@@ -135,7 +137,7 @@ public final class AppearanceScreen extends PadScreen {
     }
 
     /** O personagem é o próprio jogador: a direção dele é trocada só durante o desenho. */
-    private static void renderPlayer(GuiGraphics graphics, LocalPlayer player, int x, int feet) {
+    static void renderPlayer(GuiGraphics graphics, LocalPlayer player, int x, int feet) {
         float body = player.yBodyRot, bodyBefore = player.yBodyRotO, yaw = player.getYRot(), pitch = player.getXRot();
         float head = player.yHeadRot, headBefore = player.yHeadRotO;
         float turn = 180 + (System.currentTimeMillis() % 360000) * DEGREES_PER_MS;

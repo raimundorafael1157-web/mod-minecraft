@@ -25,7 +25,7 @@ public record TransformPacket(boolean toBase) {
             return;
         }
         if (toBase) {
-            TransformationManager.release(player);
+            TransformationManager.relax(player);
         } else {
             TransformationManager.raise(player);
         }

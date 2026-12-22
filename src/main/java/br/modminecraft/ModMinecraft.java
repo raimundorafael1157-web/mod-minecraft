@@ -6,6 +6,7 @@ import br.modminecraft.registry.ModBlocks;
 import br.modminecraft.registry.ModEntities;
 import br.modminecraft.registry.ModItems;
 import br.modminecraft.registry.ModParticles;
+import br.modminecraft.registry.ModSounds;
 import br.modminecraft.registry.ModTabs;
 import br.modminecraft.registry.ModWorldgen;
 import br.modminecraft.transformation.FormConfig;
@@ -26,6 +27,7 @@ public class ModMinecraft {
         ModTabs.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModParticles.PARTICLES.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         ModWorldgen.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
         ModNetwork.register();

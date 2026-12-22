@@ -42,6 +42,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -84,12 +85,22 @@ public final class ArenaGameTests {
         ServerPlayer player = join(helper.getLevel().getServer(), new GameProfile(id, "a" + id.toString().substring(0, 8)));
         player.setGameMode(GameType.SURVIVAL);
         Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(HOME));
+        shoreUp(helper.getLevel(), helper.absolutePos(HOME));
         player.teleportTo(helper.getLevel(), home.x, home.y, home.z, 37, 12);
         player.getInventory().add(new ItemStack(Items.DIAMOND, 7));
         player.setHealth(13);
         player.getFoodData().setFoodLevel(9);
         player.giveExperiencePoints(50);
         return player;
+    }
+
+    /** O vão dos testes é aberto na rocha de um mundo sorteado: areia ou cascalho em cima dele cairia sobre o jogador. */
+    private static void shoreUp(ServerLevel level, BlockPos home) {
+        for (BlockPos pos : BlockPos.betweenClosed(home.offset(-2, 1, -2), home.offset(2, 12, 2))) {
+            if (level.getBlockState(pos).getBlock() instanceof FallingBlock) {
+                level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+        }
     }
 
     /** Bem acima do terreno: os testes ficam dentro de um vão aberto na rocha. */

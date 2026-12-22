@@ -1,6 +1,7 @@
 package br.modminecraft.client.render;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.client.appearance.ClientAura;
 import br.modminecraft.client.duel.ClientDuel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -32,7 +33,7 @@ public final class DuelPlayerRendering {
         var renderer = "slim".equals(player.getModelName()) ? slim : wide;
         applySkinParts(renderer.getModel(), player);
         renderer.render(player, player.getViewYRot(event.getPartialTick()), event.getPartialTick(),
-                event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+                event.getPoseStack(), event.getMultiBufferSource(), ClientAura.light(player, event.getPackedLight()));
     }
 
     /** Respeita as camadas da skin que o jogador desligou nas opções. */

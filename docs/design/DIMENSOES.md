@@ -20,7 +20,7 @@ Decisão do proprietário (22/12/2026): cada lugar abaixo é uma **dimensão pr�
 4. Hoje a porta é a de ferro do Minecraft, no fundo do salão do templo. Qual é o visual dela?
 
 **Terra**
-1. Como o jogador chega: começa nela, viaja ou usa um portal? Hoje só o comando `/terra`.
+1. Como o jogador chega: começa nela, viaja ou usa um portal? Hoje pelo mapa do Pergaminho ou pelo comando `/terra`.
 2. Como se sobe a torre Karin e se chega ao templo antes de aprender a voar?
 3. Pode quebrar e construir em qualquer lugar, inclusive nos marcos?
 4. Quais criaturas, minérios e cavernas existem? Hoje não há nenhum.

@@ -86,10 +86,14 @@ public final class DuelMatch {
         return result;
     }
 
-    /** Encerra a luta se alguém caiu. Chamar depois de resolver os acertos dos dois lados. */
-    public void checkKnockout() {
+    /**
+     * Encerra a luta se alguém caiu. Chamar depois de resolver os acertos dos dois lados.
+     *
+     * @return verdadeiro só no tick em que a luta acaba
+     */
+    public boolean checkKnockout() {
         if (phase != Phase.FIGHTING || !player.isKnockedOut() && !rival.isKnockedOut()) {
-            return;
+            return false;
         }
         if (player.isKnockedOut() && rival.isKnockedOut()) {
             outcome = Outcome.DRAW;
@@ -99,6 +103,7 @@ public final class DuelMatch {
         player.releaseAll();
         rival.releaseAll();
         enter(Phase.KNOCKOUT);
+        return true;
     }
 
     private void enter(Phase next) {

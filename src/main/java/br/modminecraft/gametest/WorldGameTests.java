@@ -1,6 +1,7 @@
 package br.modminecraft.gametest;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.campaign.Places;
 import br.modminecraft.registry.ModBlocks;
 import br.modminecraft.world.Landmarks;
 import br.modminecraft.world.ModDimensions;
@@ -41,7 +42,7 @@ public final class WorldGameTests {
 
     @GameTest(template = EMPTY)
     public static void everyLandmarkHasItsOwnPlace(GameTestHelper helper) {
-        Set<String> expected = Set.of("capsula", "fogo", "gero", "kame", "karin", "paozu", "pilaf", "torneio", "uranai", "yamcha");
+        Set<String> expected = Set.of("capsula", "fogo", "gero", "iram", "kame", "karin", "paozu", "pilaf", "torneio", "uranai", "yamcha");
         assertPlaces(helper, Landmarks.all(), expected);
         ServerLevel level = terra(helper);
         NoiseGeneratorSettings settings = ((NoiseBasedChunkGenerator) level.getChunkSource().getGenerator()).generatorSettings().value();
@@ -89,6 +90,27 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** Em todo local da campanha há um ponto de conversa com chão, espaço para quem chega e o objeto a examinar. */
+    @GameTest(template = EMPTY, timeoutTicks = TIMEOUT)
+    public static void everyPlaceReceivesVisitors(GameTestHelper helper) {
+        for (String id : Places.ids()) {
+            Places.Place place = Places.find(id);
+            helper.assertTrue(place != null, "sem lugar: " + id);
+            ServerLevel level = helper.getLevel().getServer().getLevel(place.dimension());
+            level.getChunk(place.foot());
+            helper.assertTrue(level.getBlockState(place.foot().below()).is(Blocks.GOLD_BLOCK), id + ": sem o ponto dourado em " + place.foot());
+            for (BlockPos stand : List.of(place.foot(), place.visitor())) {
+                for (int up = 0; up < 2; up++) {
+                    double top = level.getBlockState(stand.above(up)).getCollisionShape(level, stand.above(up)).max(Direction.Axis.Y);
+                    helper.assertTrue(top < 0.1, id + ": no caminho há " + level.getBlockState(stand.above(up)) + " em " + stand.above(up));
+                }
+                helper.assertTrue(!level.getBlockState(stand.below()).getCollisionShape(level, stand.below()).isEmpty(), id + ": sem chão");
+            }
+            helper.assertTrue(place.interact() == null || !level.getBlockState(place.interact()).isAir(), id + ": sem objeto");
+        }
+        helper.succeed();
+    }
+
     /** Entra pela porta do Templo e volta exatamente para onde estava. */
     @GameTest(template = EMPTY, timeoutTicks = TIMEOUT)
     public static void timeDoorTakesThereAndBack(GameTestHelper helper) {
@@ -104,7 +126,7 @@ public final class WorldGameTests {
         helper.assertTrue(player.level() == room, "não entrou na sala");
         helper.assertTrue(room.noCollision(player), "chegou dentro de um bloco em " + player.position());
         helper.assertTrue(!room.getBlockState(player.blockPosition().below()).isAir(), "chegou sem chão em " + player.position());
-        BlockPos exit = player.blockPosition().north(2);
+        BlockPos exit = player.blockPosition().north(5);
         helper.assertTrue(room.getBlockState(exit).is(ModBlocks.TIME_DOOR.get()), "saída fora do lugar: " + room.getBlockState(exit));
         use(player, room, exit);
         helper.assertTrue(player.level() == level && player.position().distanceTo(before) < 0.01, "voltou para " + player.position());

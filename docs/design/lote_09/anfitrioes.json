@@ -1,0 +1,511 @@
+[
+ {
+  "id": "kami",
+  "room": "Câmara do vento",
+  "role": "guardiao",
+  "foot": [
+   0,
+   1,
+   -19
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -17
+  ],
+  "door": [
+   0,
+   1,
+   -8
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   0,
+   -18,
+   10,
+   10
+  ],
+  "origin": [
+   0,
+   235,
+   0
+  ],
+  "name_key": "impactz09.host.kami",
+  "teaches": [
+   "t06"
+  ],
+  "placeholder": "villager"
+ },
+ {
+  "id": "karin",
+  "room": "Jardim de treino",
+  "role": "instrutor",
+  "foot": [
+   0,
+   94,
+   -1
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   94,
+   1
+  ],
+  "door": [
+   0,
+   94,
+   12
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   93,
+   0,
+   10,
+   12
+  ],
+  "origin": [
+   0,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.karin",
+  "teaches": [
+   "t04"
+  ],
+  "placeholder": "villager"
+ },
+ {
+  "id": "kame",
+  "room": "Cozinha e sala de praia",
+  "role": "instrutor",
+  "foot": [
+   0,
+   1,
+   -5
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -3
+  ],
+  "door": [
+   0,
+   1,
+   2
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   0,
+   -4,
+   7,
+   6
+  ],
+  "origin": [
+   256,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.kame",
+  "teaches": [
+   "t02"
+  ],
+  "placeholder": "villager"
+ },
+ {
+  "id": "paozu",
+  "room": "Mesa da família",
+  "role": "instrutor",
+  "foot": [
+   6,
+   1,
+   -7
+  ],
+  "facing": "south",
+  "visitor": [
+   6,
+   1,
+   -5
+  ],
+  "door": [
+   6,
+   1,
+   3
+  ],
+  "interact": [
+   8,
+   1,
+   -5
+  ],
+  "crop": [
+   6,
+   0,
+   -6,
+   9,
+   9
+  ],
+  "origin": [
+   512,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.paozu",
+  "teaches": [
+   "t03"
+  ],
+  "placeholder": "villager"
+ },
+ {
+  "id": "torneio",
+  "room": "Secretaria e vestiários",
+  "role": "arbitro",
+  "foot": [
+   0,
+   1,
+   -24
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -22
+  ],
+  "door": [
+   0,
+   1,
+   -19
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   0,
+   -23,
+   15,
+   4
+  ],
+  "origin": [
+   768,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.torneio",
+  "teaches": [],
+  "placeholder": "villager"
+ },
+ {
+  "id": "capsula",
+  "room": "Oficina de cápsulas",
+  "role": "engenheira",
+  "foot": [
+   -4,
+   1,
+   -10
+  ],
+  "facing": "south",
+  "visitor": [
+   -4,
+   1,
+   -8
+  ],
+  "door": [
+   -4,
+   1,
+   4
+  ],
+  "interact": [
+   -2,
+   1,
+   -8
+  ],
+  "crop": [
+   -4,
+   0,
+   -9,
+   13,
+   13
+  ],
+  "origin": [
+   1024,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.capsula",
+  "teaches": [],
+  "placeholder": "villager"
+ },
+ {
+  "id": "gero",
+  "room": "Controle dos tanques",
+  "role": "terminal",
+  "foot": [
+   0,
+   1,
+   -6
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -4
+  ],
+  "door": [
+   0,
+   1,
+   4
+  ],
+  "interact": [
+   2,
+   1,
+   -4
+  ],
+  "crop": [
+   0,
+   0,
+   -5,
+   10,
+   9
+  ],
+  "origin": [
+   1280,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.gero",
+  "teaches": [],
+  "placeholder": "block"
+ },
+ {
+  "id": "uranai",
+  "room": "Galeria do oráculo",
+  "role": "oraculo",
+  "foot": [
+   0,
+   1,
+   -10
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -8
+  ],
+  "door": [
+   0,
+   1,
+   0
+  ],
+  "interact": [
+   2,
+   1,
+   -8
+  ],
+  "crop": [
+   0,
+   0,
+   -9,
+   9,
+   9
+  ],
+  "origin": [
+   1536,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.uranai",
+  "teaches": [],
+  "placeholder": "villager"
+ },
+ {
+  "id": "fogo",
+  "room": "Salão da forja",
+  "role": "ferreiro",
+  "foot": [
+   0,
+   1,
+   -6
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -4
+  ],
+  "door": [
+   0,
+   1,
+   2
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   0,
+   -5,
+   7,
+   7
+  ],
+  "origin": [
+   1792,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.fogo",
+  "teaches": [],
+  "placeholder": "villager"
+ },
+ {
+  "id": "pilaf",
+  "room": "Sala do mecanismo",
+  "role": "sentinela",
+  "foot": [
+   0,
+   1,
+   -6
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -4
+  ],
+  "door": [
+   0,
+   1,
+   4
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   0,
+   -5,
+   9,
+   9
+  ],
+  "origin": [
+   2048,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.pilaf",
+  "teaches": [],
+  "placeholder": "villager"
+ },
+ {
+  "id": "yamcha",
+  "room": "Abrigo e cartografia",
+  "role": "instrutor",
+  "foot": [
+   1,
+   1,
+   -3
+  ],
+  "facing": "south",
+  "visitor": [
+   1,
+   1,
+   -1
+  ],
+  "door": [
+   1,
+   1,
+   4
+  ],
+  "interact": null,
+  "crop": [
+   1,
+   0,
+   -2,
+   9,
+   6
+  ],
+  "origin": [
+   2304,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.yamcha",
+  "teaches": [
+   "t05"
+  ],
+  "placeholder": "villager"
+ },
+ {
+  "id": "tempo",
+  "room": "Dormitório do tempo",
+  "role": "eco",
+  "foot": [
+   0,
+   1,
+   -13
+  ],
+  "facing": "south",
+  "visitor": [
+   0,
+   1,
+   -11
+  ],
+  "door": [
+   0,
+   1,
+   -4
+  ],
+  "interact": null,
+  "crop": [
+   0,
+   0,
+   -12,
+   8,
+   8
+  ],
+  "origin": [
+   2560,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.tempo",
+  "teaches": [],
+  "placeholder": "villager"
+ },
+ {
+  "id": "iram",
+  "room": "Memorial dos sinos",
+  "role": "iram",
+  "foot": [
+   15,
+   1,
+   8
+  ],
+  "facing": "south",
+  "visitor": [
+   15,
+   1,
+   10
+  ],
+  "door": [
+   15,
+   1,
+   19
+  ],
+  "interact": null,
+  "crop": [
+   15,
+   0,
+   11,
+   8,
+   8
+  ],
+  "origin": [
+   2816,
+   62,
+   0
+  ],
+  "name_key": "impactz09.host.iram",
+  "teaches": [
+   "t01"
+  ],
+  "placeholder": "villager"
+ }
+]

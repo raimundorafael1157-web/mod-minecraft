@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 /** Canal de rede do mod. O cliente só envia intenções; dano e resultados vêm do servidor. */
 public final class ModNetwork {
-    private static final String VERSION = "5";
+    private static final String VERSION = "8";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ModMinecraft.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static int nextId;
@@ -33,6 +33,15 @@ public final class ModNetwork {
         register(TransformPacket.class, NetworkDirection.PLAY_TO_SERVER, TransformPacket::write, TransformPacket::read, TransformPacket::handle);
         register(FormPacket.class, NetworkDirection.PLAY_TO_CLIENT, FormPacket::write, FormPacket::read, FormPacket::handle);
         register(KiPacket.class, NetworkDirection.PLAY_TO_CLIENT, KiPacket::write, KiPacket::read, KiPacket::handle);
+        register(SheetPacket.class, NetworkDirection.PLAY_TO_CLIENT, SheetPacket::write, SheetPacket::read, SheetPacket::handle);
+        register(BuyPointPacket.class, NetworkDirection.PLAY_TO_SERVER, BuyPointPacket::write, BuyPointPacket::read, BuyPointPacket::handle);
+        register(FormChoicePacket.class, NetworkDirection.PLAY_TO_SERVER, FormChoicePacket::write, FormChoicePacket::read, FormChoicePacket::handle);
+        register(QuestLogPacket.class, NetworkDirection.PLAY_TO_CLIENT, QuestLogPacket::write, QuestLogPacket::read, QuestLogPacket::handle);
+        register(HostPacket.class, NetworkDirection.PLAY_TO_CLIENT, HostPacket::write, HostPacket::read, HostPacket::handle);
+        register(CampaignPacket.class, NetworkDirection.PLAY_TO_SERVER, CampaignPacket::write, CampaignPacket::read, CampaignPacket::handle);
+        register(ChargePacket.class, NetworkDirection.PLAY_TO_SERVER, ChargePacket::write, ChargePacket::read, ChargePacket::handle);
+        register(AuraPacket.class, NetworkDirection.PLAY_TO_CLIENT, AuraPacket::write, AuraPacket::read, AuraPacket::handle);
+        register(AuraHuesPacket.class, NetworkDirection.PLAY_TO_SERVER, AuraHuesPacket::write, AuraHuesPacket::read, AuraHuesPacket::handle);
     }
 
     private static <T> void register(Class<T> type, NetworkDirection direction, BiConsumer<T, FriendlyByteBuf> writer,

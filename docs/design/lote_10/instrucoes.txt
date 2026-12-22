@@ -1,0 +1,139 @@
+10 / ENTREGA|Impact Z • Carga de Ki|Sete sistemas para o RPG e o combate|ki_10.jpg|245
+@Claude, comece pelo item 03
+Leia AGENTS.md e confira a branch ativa antes de editar. Se a carga já existe, conecte a nova arte ao estado real. Se ainda está reservada, implemente a ação separada da transformação. Primeiro valide a carga em Base. Depois avance para as três formas e para 01, 02, 04, 05, 06 e 07, uma tarefa por vez.
+@O que está pronto
+O ZIP traz arte, sons, uma oficina HTML, estrutura NBT, parâmetros e testes externos. Os números novos são propostas de balanceamento. Os renders mostram o resultado pretendido fora do jogo. Não há alteração de Java, compilação do mod ou teste no Forge nesta entrega.
+@Como usar o PDF com anexo
+Extraia impact_z_lote_10.zip dos anexos do PDF com PyMuPDF, usando doc.embfile_get(0). Se o aplicativo remover anexos, use o ZIP avulso. Dentro dele, leia guia.pdf e as propostas JSON. Não instale o lote inteiro como resource pack.
+@Ambiente
+Java 17 • Forge 47.4.32 • Minecraft 1.20.1 • modminecraft. Mantenha o estilo C no RPG e o menu original do Minecraft intacto. Não crie teto de nível para atributos.
+%
+03 / PRIMEIRO TESTE|Carga de Ki • Ki charge|Ação de combate e efeito visual em terceira pessoa||0
+@Diagnóstico da versão pública 0.5.0
+CombatAction reserva CHARGE_KI em LT. FormEffects.charge acompanha o jogador a 0,75 bloco dos pés, com uma partícula de aura a cada 16 ticks e duas fagulhas por tick. O quadrado mede cerca de 1,8 bloco. A câmera em primeira pessoa oculta a aura local. O disparo existente acompanha a preparação da transformação. Verifique diferenças com a cópia do jogador.
+@Teste visual sem recompilar
+Com o mod instalado, copie somente 03_aura/impact_z_aura_050.zip para .minecraft/resourcepacks e ative acima de pacotes conflitantes. Em terceira pessoa, prepare uma transformação com R2/RT ou G. O pacote substitui os oito quadros de z_aura e os oito de z_fagulha. Preserva tempo, posição, tamanho, cor dourada e gatilho do sistema antigo. Desative ao integrar as novas camadas.
+@Como obter e controlar
+Liberar na introdução de combate, sem TP. Segure L2/LT ou a nova tecla remapeável C. Reduza deslocamento a 25%. Bloqueie ataque e perseguição enquanto carrega. Soltar, defender, sofrer dano, ficar atordoado, abrir menu, mudar dimensão ou perder controle encerra a ação. Após dano, aguarde 10 ticks e nova pressão.
+@Servidor • 20 ticks por segundo
+Enquanto ativo, some (8 + 0,12 × ESP) / 20 a cada tick, sem regeneração passiva simultânea. Subtraia o dreno normal da forma no mesmo cálculo. Limite entre zero e o Ki máximo do RPG. Em zero, reverta a forma. Cheio, emita um único pulso e encerre até soltar. Nunca recarregue pelo simples ato de trocar de forma. Preserve o sistema antigo se o RPG ainda estiver desligado.
+@Pronto quando
+Em Base, ESP 10 e reserva suficiente, 2 s sem interrupção rendem 18,4 Ki. Compare com a mesma carga sob dreno. Dano no tick 12 interrompe ganho e som naquele tick. Dois clientes devem ver o mesmo estado e um observador tardio entra já na fase certa.
+%
+03 / ARTE|Peso e silhueta|Aura personalizada • Custom aura|planos.jpg|132
+@Construção da imagem
+Acima, da esquerda para a direita, costas, frente, anel e raios. Em 03_aura/camadas, use base, ssj, ssj2 ou ssj3. Cada pasta contém 16 quadros de costas e frente, 192 × 192, e anel, 128 × 128. Há oito arcos de 192 × 192 em raios. Índices começam em zero. Use transparência comum com profundidade testada, sem escrever profundidade, luz plena. Não aplique brilho aditivo sobre o rosto.
+@Posição por quadro
+Interpole os pés e a direção local para cima U. Projete a direção da câmera no plano perpendicular a U para obter a frente F. Se quase vertical, reaproveite a última F válida. Centralize a arte em pés + 0,397 × lado × U. Desloque costas em −0,46 F e frente em +0,46 F, em blocos. Use o eixo horizontal perpendicular a U e F. Teste diagonais e corte por paredes.
+@Pulso e cor
+Anime a 16 quadros/s pelo tempo sincronizado. Lado máximo por forma de 3,70 / 3,79 / 3,88 / 3,97 blocos. Cresça de 80% a 100% em 16 ticks. Frente a 90% da opacidade traseira. Para cor própria, troque o matiz dos pixels saturados, preservando brilho, branco e alfa. Guarde um ajuste por forma e ofereça Restaurar.
+@Leitura em combate
+Nos primeiros 16 ticks, o efeito ganha altura e som. O máximo visual indica carga sustentada. O HUD mostra a reserva real. Ao atingir a reserva máxima, um anel extra confirma o fim. Dissipe em sete ticks.
+%
+03 / DIREÇÃO|Som, pressão e transformação|Transformação • Transformation burst||0
+@Transformação e interrupções
+R2/RT ou G continua preparando a forma por 20 ticks. L1 + R2 ou LB + RT continua voltando à Base fora do seletor. Antecipe a cor alvo, mas só troque modelo e aplique custo no tick 15 validado pelo servidor. Um impacto de pressão nesse instante. Cancelamento anterior volta ao visual de origem sem custo. Uma transformação confirmada nunca cobra duas vezes.
+@Chão e voo
+Projete o anel na superfície atingida por raio de 1,2 bloco na direção da gravidade. Eleve 0,025 bloco para evitar cintilação. Expanda de 0,8 a 5,4 blocos de diâmetro em 16 ticks, com alfa decrescente. Até seis fragmentos visuais sobem em hélice e caem. Sem piso, troque anel e pedras por faíscas nas costas. Não remova blocos ao carregar. Em água, só bolhas e luz.
+@Raios e conforto
+SSJ 2 e 3 recebem arcos laterais por 2 ticks, a cada 7 a 12 ticks, variando quadro e lado. Sem clarão de tela cheia. Na primeira pessoa local, use apenas HUD, som e anel baixo. Nunca revele invisíveis ou espectadores. Movimento reduzido desliga raios, pedras e pulsação. Efeito do oponente deve manter o contorno de preparação legível.
+@Áudio original
+Mescle assets/modminecraft/sounds.json sem apagar eventos atuais. Use ki.subida ao iniciar, ki.fluxo em repetição enquanto ativo, ki.impacto no pico confirmado, ki.arco com intervalo mínimo de 12 ticks e ki.fim na saída. Volumes iniciais 0,35 / 0,18 / 0,46 / 0,14 / 0,20. Atenue até 24 blocos. Pare o laço na remoção da entidade e ao desconectar.
+@Pronto quando
+Em giro de 360°, rosto, mãos e alvo ficam legíveis. Nenhum som órfão após 30 cancelamentos. Em gravidade radial a base acompanha o solo local. Os 10 g permanecem exclusivos do planeta de treino configurado.
+%
+03 / INTEGRAÇÃO|Desempenho e validação|Ajustes locais • Local effects settings||0
+@Opções em Personagem > Aparência > Aura
+Escolha forma, cor padrão ou personalizada, intensidade de 30% a 100%, raios, pedras, movimento reduzido e volume. Prévia isolada sem custo de Ki. Não libere poderes pela prévia. Confirmar com X do PlayStation ou A do Xbox. Voltar com O ou B descarta edições locais. Teclado usa setas, Enter e Esc. Mouse seleciona diretamente.
+@Economia de renderização
+Até 16 blocos use o perfil escolhido. Alto permite duas camadas corporais, 24 faíscas, seis pedras e dois anéis simultâneos. Médio limita a 2 / 12 / 3 / 1. Baixo usa 1 / 4 / 0 / 0. De 16 a 32 use no máximo Médio. De 32 a 48 use Baixo. Além disso omita detalhes e preserve o aviso de combate do alvo. Não carregue PNGs a cada frame.
+@Rede
+O servidor valida início, término, forma e cor. Replique entidade, sequência, instante inicial, estado e cor somente nas mudanças e ao começar a observar. Descarte mensagens antigas. O cliente calcula quadros e partículas. Nunca aceite ganho, custo ou volume enviado pelo cliente. Evite sobrepor o emissor da 0.5.0 e o novo.
+@Ensaio no PC do jogador
+Na RX 6600 e no Xeon E5-2680 v4, compare sem efeito, com 1, 4 e 12 carregamentos em 1080p. Mesma posição, 60 s por rodada após aquecimento. Registre tempo de quadro mediano e p95. Repita com Distant Horizons ligado e desligado. Meta proposta de até 2 ms extras no p95 com quatro cargas no Médio. Ainda não medido.
+@Vídeo de referência
+previas/aura_10.mp4 alterna quatro estudos independentes de três segundos. A barra pequena representa a intensidade do efeito. Não indica a duração para repor todo o Ki ou o tempo real para alcançar as formas.
+%
+01 / OFICINA|Técnicas de Ki • Ki techniques|Editor de golpes e choque de feixes|oficina.png|218
+@Obtenção e montagem
+Em Técnicas, edite um formato já aprendido. Em teste, disponibilize os quatro no modo de desenvolvimento. Nome de 1 a 24 caracteres sem códigos de formatação, cor RGB e ajustes inteiros de 0 a 4 para concentração C, velocidade V e explosão E. O HTML offline demonstra o custo e exporta a receita. Servidor valida todos os campos.
+@Proposta • Ki base / peso / recarga / preparo em ticks
+Pulso 6/6/8/2 é um tiro curto. Arco 10/8/14/5 varre 60° até 6 blocos. Onda 16/13/24/10 é um feixe. Lança 12/10/18/7 atravessa até dois alvos, metade do dano no segundo. Alcance padrão 32 blocos. Varra o trecho percorrido a cada tick. Pare em paredes.
+@Cálculo
+Ki = teto[(base + 2C + V + 3E) × (1 − 0,25 × CTL/(CTL+100))]. Peso final = peso + 2C para POD contra ESP no lote 08. Velocidade = 12 + 4V blocos/s. Raio = 0,75E. Preparo soma 2C ticks e recarga soma 2E. No Arco, velocidade controla a propagação. Dano de área cai linearmente a zero na borda. Não duplique o acerto direto.
+@Pronto quando
+Maré Celeste em Onda com C3/V2/E1 e CTL 10 custa 27 Ki. Com 26, negar sem gasto. Com 140, restam 113. Prévia e servidor devem concordar.
+%
+02 / MOVIMENTO|Voo e perseguição • Flight|Combate aéreo, atalhos e choque de energia||0
+@Como obter e controlar
+Após o tutorial de movimento, L3/LS ou V alterna o voo. R1/RB sobe e L1/LB desce. Teclado usa Espaço e Shift. R3/RS ou R trava o alvo. Com alvo, toque L3/LS avançando para perseguir. Sem direção, o clique volta a alternar voo. Não tome o controle do voo criativo.
+@Prioridade dos atalhos
+Proposta para evitar colisões de comandos. Segure triângulo/Y ou Q remapeado para abrir o seletor após 5 ticks. Dentro dele, L1/R1 ou LB/RB alternam técnicas e formas, sem mudar altura. Direcional seleciona, X/A confirma e O/B volta. Soltar sem confirmar cancela. Toque curto fora dele dispara a técnica equipada. Suprima efeitos de soltar botões até voltarem ao neutro. Preserve atalhos já integrados equivalentes.
+@Física e acabamento
+Voo a 10 blocos/s, subida a 7 e aceleração de 32 blocos/s². Custa 1 Ki/s. Perseguir até 32 blocos custa 4 Ki, atinge 18 blocos/s por até 18 ticks, para a 2,3 blocos e recarrega em 24 ticks. Use direção local e varredura da caixa de colisão. Os oito quadros de rastro branco recebem a cor da aura a 16 fps. Sem alvo, parede, falta de Ki ou chunk indisponível, interrompa. Em exaustão freie e desça com segurança.
+@Choque de Ondas
+Ao cruzar dois feixes opostos, suspenda dano por 20 ticks. Cada lado pode segurar disparo por 10 ticks para investir uma única vez 5 Ki e somar 15% ao peso. Maior peso ajustado vence e aplica 50% do dano calculado. Empate ou desconexão dissipa ambos. Sem cliques repetitivos.
+@Pronto quando
+Teste três golpes no ar, lançamento e perseguição com janela de 12 ticks após o terceiro acerto. Interrompa na guarda. Não atravesse parede de um bloco. Ao abrir seletor no ar, altitude permanece estável e nenhum golpe dispara no fechamento.
+%
+04 / TRAJES|Equipamento • Gear|Camadas de roupa e treino|trajes.png|198
+@Da esquerda para a direita
+Viagem é o traje inicial sem bônus. Couraça, proposta de recompensa por vencer um duelo de treino, reduz dano recebido em 5% e velocidade de voo em 5%. Lastro vem do mestre após o tutorial físico. Diminui a velocidade em 15% e dá 10% extra de TP apenas no treino validado. Sem empilhar peças.
+@Integração das seis texturas
+Em 04_equipamentos há três pares de PNG 64 × 64 na UV da pele interna, cada um wide e slim. Use cópia do modelo com expansão de 0,25 pixel, seguindo a pose real. Oculte só as camadas externas de jaqueta, mangas e calça quando cobertas. Preserve pele, cabeça, cabelo e cauda. A prévia mostra a variante wide. Não use diretamente como textura padrão de armadura vanilla.
+@Evitar exploração
+Só o servidor equipa, fora do combate. Para Lastro, acumule 10% fracionário de TP elegível. Entregue a parte inteira até 50 TP extras por dia do servidor por jogador. Sem bônus em passivo, missões, desejos ou treino duplicado. Não há teto de atributo. Retirar e recolocar não reinicia a contagem.
+@Pronto quando
+100 TP válidos rendem 110 com Lastro. 600 no mesmo dia partindo de zero rendem 650. Compare ombros dos dois modelos, agachamento e voo. Remover restaura a aparência anterior mesmo após reconectar.
+%
+05 / AMBIENTE|Impacto • Terrain impact|Destruição visual ou temporária, por mundo||0
+@Como obter
+Técnicas com E acima de zero podem marcar o ponto de impacto. Padrão visual em todos os mundos. Escolha fissura_0 a fissura_3 por E − 1, aplique sobre a face atingida com leve afastamento e esmaeça em 40 ticks. Fragmentos usam só a aparência local do piso. A carga de Ki isolada não destrói terreno.
+@Modo temporário opcional
+Somente em arena descartável delimitada pelo servidor, sem construção ou coleta. Após validação, remova até 64 blocos em raio máximo de 3, do centro para fora. Limite de 1.024 pendências por mundo. Se faltar espaço, mantenha o impacto inteiro visual. Nunca gere drops, experiência ou itens.
+@Proteções
+Restringir à lista de pedra, terra, grama e ardósia definida no JSON. Recusar blocos construídos, fluidos, blocos com dados, redstone, portais, baús e vizinhança instável. Excluir áreas reivindicadas, ponto inicial e margem de 48 blocos de estruturas únicas. Na dúvida, use apenas visual.
+@Recuperação
+Grave dimensão, posição, estado anterior, identificador e vencimento antes de mudar o mundo. Uma entrada por posição. Sobreposição só amplia o prazo. Após 160 ticks, restaure de baixo para cima se o local ainda pertence à operação, está livre e sem entidade. Adie se ocupado. Mudança legítima posterior cancela a reposição. Respeite chunks descarregados e retome depois de reiniciar.
+@Pronto quando
+Teste duas explosões simultâneas na mesma área, saída do jogador, salvamento durante a cratera, bloco novo no buraco e entidade em repouso. Sem duplicação, soterramento ou alteração de prédios. Se a proteção do servidor negar a quebra, nenhum bloco deve mudar.
+%
+06 / RETORNO|Outro Mundo • Afterlife|Morte real e pátio de passagem|patio.png|241
+@Entrada
+Regra de mundo opcional, desligada por padrão. Nocaute em duelo segue direto ao resultado. Na morte real, respeite o fluxo vanilla de itens e experiência uma vez. Após renascer, envie o jogador ao pátio somente se o destino estiver pronto. Exclua hardcore e espectadores. Sem destino, mantenha o renascimento normal.
+@Estrutura original e instalação
+Copie patio.nbt para data/modminecraft/structures/. Em uma área vazia de teste use /place template modminecraft:patio ~ ~ ~. Mede 31 × 20 × 31. Uma instância por dimensão de destino. Coordenadas locais da chegada (15,5 / 6 / 19,5) e portal (15,5 / 6 / 26,5). Sem rotação. A estrutura fornece blocos. O código cria o portal funcional e o guia.
+@Saída garantida
+O guia oferece uma prova opcional de três guardas contra o treino, sem morte. Cumprir abre a volta antecipada. Após 1.200 ticks, retorno gratuito mesmo sem prova ou desejo. Se faltar guia, retornar imediatamente. Salve o prazo e um ID de morte por jogador. Não recrie inventário. Retorne ao ponto seguro de renascimento.
+@Pronto quando
+Teste reconexão durante a espera, desejo simultâneo e cama removida. Só uma volta por morte. O pátio não interfere na progressão da história em Base.
+%
+07 / BUSCA|Esferas e desejos • Wishes|Coleção compartilhada e radar|esferas.png|64
+@Como obter
+Um conjunto por mundo, com sete IDs. Sorteie entre sete pontos exploráveis distintos no mundo inicial, sobre solo sólido e com duas posições livres. Escolha no carregamento natural de regiões aptas, fora de propriedades e estruturas. Não exija voar ou transformar. Na primeira missão de busca, libere o radar. A cada 40 ticks, mostre direção aproximada da esfera livre mais próxima até 256 blocos. Nunca exponha a posição de outro jogador.
+@Registro persistente
+Cada esfera tem mundo, ciclo, número e token. Registre se está livre, carregada, reservada ou em espera. Não aceite réplicas criativas ou de outro ciclo. Proíba armazenamento em recipientes e descarte destrutivo. Em perda confirmada, após 12.000 ticks invalide o token antigo antes de reposicionar. Jogador desconectado mantém a posse.
+@Ritual
+No círculo de invocação, reúna os sete números válidos de um ciclo com um jogador. Mostre três desejos. Retornar um aliado que aceite e esteja no Outro Mundo, restaurar o próprio Ki fora de combate ou redistribuir atributos pagos. Para redistribuir, devolva apenas o TP historicamente gasto e preserve ganhos naturais. Sem histórico, desabilite essa opção.
+@Transação
+Reserve o conjunto pelo ID do pedido. Confirme o alvo e grave a operação antes de consumir. Faça a recompensa ser idempotente pelo mesmo ID e persista a conclusão. Falha antes da aplicação libera a reserva. Retome operações incompletas ao reiniciar. Após sucesso, novo ciclo depois de 168.000 ticks, sem acelerar por dormir.
+@Pronto quando
+Dois pedidos simultâneos dão uma recompensa. Se o aliado voltar antes do aceite, não consuma as esferas. Rejeite IDs repetidos, tokens antigos e cópias.
+%
+10 / REVISÃO|Referências e entrega|Como comparar e validar a implementação||0
+@Decisões de pesquisa
+Dragon Block C diferencia auras e choques de energia. Adotamos paletas por forma e raios intermitentes. DragonMineZ diferencia sustentar energia, interrupção e pico. Separamos carregar, encher e transformar. O complemento CustomNPC+ para DBC inspirou controles visuais independentes. Não reutilizamos modelos, sons ou texturas dessas fontes.
+@Fontes para consulta
+main.jingames.net/minecraft-mods/dragon-block-c/features/
+dragonminez.com/wiki/Combat_Config
+github.com/KAMKEEL/CustomNPC-DBC-Addon
+dragonminez.com/wiki/Techniques
+dragonminez.com/wiki/Armor
+dragonminez.com/wiki/Gamerules
+dragonminez.com/wiki/Dragons_and_Wishes
+@Base revisada
+github.com/raimundorafael1157-web/mod-minecraft • 0.5.0
+e7898b20a1fc6fae9094c2464fec976204b97130
+Leia FormEffects, EnergyParticle, ClientModEvents, CombatAction e Transformation. Compare modificações locais. Preserve o trabalho mais recente. Não copie os JSON de proposta diretamente para os registros do jogo.
+@Entrega técnica esperada do Claude
+Isole render e som no cliente. Registre conteúdo por DeferredRegister. Textos em pt_br.json e en_us.json. Rode ./gradlew build e valide em cliente e servidor dedicado. Entregue os resultados reais, o JAR da versão testada e vídeo da carga em terceira pessoa com o mesmo personagem parado, em voo e atingido. Informe pendências antes de passar à fase seguinte.

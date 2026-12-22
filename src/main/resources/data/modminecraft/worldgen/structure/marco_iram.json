@@ -1,0 +1,33 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:sparring_plains"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 17,
+  "half_z": 19,
+  "margin": 14
+ },
+ "parts": [
+  {
+   "template": "modminecraft:marcos/iram/p0",
+   "offset": [
+    -15,
+    0,
+    -17
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/iram/p1",
+   "offset": [
+    -15,
+    0,
+    15
+   ]
+  }
+ ],
+ "unique": true
+}
