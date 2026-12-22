@@ -3,7 +3,7 @@ package br.modminecraft.transformation;
 import javax.annotation.Nullable;
 
 /**
- * Transformação de um jogador, contada em ticks. Os números são os do teste visual do lote 05, não um balanceamento.
+ * Transformação de um jogador, contada em ticks. O gasto de Ki vem de {@link FormConfig}.
  */
 public final class Transformation {
     public static final int MAX_KI = 100;
@@ -13,7 +13,7 @@ public final class Transformation {
     private static final int SECOND = 20;
 
     /** O que aconteceu em um tick. */
-    public enum Step { NONE, PREPARING, CHANGED, DRAINED, EXHAUSTED }
+    public enum Step { NONE, PREPARING, CHANGED, READY, DRAINED, EXHAUSTED }
 
     private SaiyanForm form = SaiyanForm.BASE;
     /** Forma em preparação; continua preenchida entre a troca do visual e o fim da preparação. */
@@ -70,6 +70,7 @@ public final class Transformation {
             if (timer == PREPARATION_TICKS) {
                 target = null;
                 timer = 0;
+                return Step.READY;
             }
             return Step.PREPARING;
         }
@@ -77,7 +78,7 @@ public final class Transformation {
             return Step.NONE;
         }
         timer = 0;
-        ki -= form.kiPerSecond();
+        ki -= FormConfig.of(form).kiPerSecond();
         if (ki <= 0) {
             release();
             return Step.EXHAUSTED;

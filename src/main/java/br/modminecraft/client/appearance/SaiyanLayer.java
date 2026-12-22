@@ -60,7 +60,7 @@ public final class SaiyanLayer<M extends PlayerModel<AbstractClientPlayer>> exte
         }
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
         // Com elmo, abóbora ou cabeça equipados, as mechas atravessariam o item.
-        if (appearance.hasHair() && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+        if (showsHair(player)) {
             BakedModel hair = baked((appearance.fit() == HairFit.HIGH ? HAIR_HIGH : HAIR).get(form));
             pose.pushPose();
             getParentModel().head.translateAndRotate(pose);
@@ -79,6 +79,22 @@ public final class SaiyanLayer<M extends PlayerModel<AbstractClientPlayer>> exte
             draw(baked(TAIL.get(form)), pose, buffers, light, overlay);
             pose.popPose();
         }
+    }
+
+    private static boolean showsHair(AbstractClientPlayer player) {
+        return ClientAppearance.of(player).hasHair() && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+    }
+
+    /** Quanto o nome precisa subir para não ficar atrás das mechas, em blocos. */
+    static float nameLift(AbstractClientPlayer player) {
+        if (!showsHair(player)) {
+            return 0;
+        }
+        return switch (ClientAppearance.formOf(player)) {
+            case BASE -> 0.3F;
+            case SSJ -> 0.5F;
+            case SSJ2, SSJ3 -> 0.65F;
+        };
     }
 
     private static BakedModel baked(ResourceLocation id) {

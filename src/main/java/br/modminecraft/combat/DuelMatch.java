@@ -68,12 +68,16 @@ public final class DuelMatch {
 
     /** Aplica um golpe que já passou pela checagem geométrica. */
     public HitResult land(boolean byPlayer, AttackType attack, boolean frontal) {
+        return land(byPlayer, attack, frontal, 1);
+    }
+
+    public HitResult land(boolean byPlayer, AttackType attack, boolean frontal, float damageFactor) {
         Fighter attacker = byPlayer ? player : rival;
         Fighter victim = byPlayer ? rival : player;
         Stats stats = byPlayer ? playerStats : rivalStats;
         float before = victim.health();
         attacker.spendStrike();
-        HitResult result = victim.receive(attack, frontal);
+        HitResult result = victim.receive(attack, frontal, damageFactor);
         stats.damage += before - victim.health();
         if (result.isClean()) {
             stats.combo++;

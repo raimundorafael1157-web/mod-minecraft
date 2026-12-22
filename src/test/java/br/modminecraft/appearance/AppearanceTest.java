@@ -9,8 +9,18 @@ class AppearanceTest {
     void humanAlwaysKeepsTheAccountSkin() {
         for (SkinSource skin : SkinSource.values()) {
             for (HairFit fit : HairFit.values()) {
-                assertEquals(Appearance.HUMAN, new Appearance(Race.HUMAN, skin, fit, true));
+                assertEquals(Appearance.HUMAN.withSkin(skin), new Appearance(Race.HUMAN, skin, fit, true));
             }
+        }
+    }
+
+    @Test
+    void outfitsFitEveryRaceButTheSaiyanLookDoesNot() {
+        assertEquals(SkinSource.ACCOUNT, Appearance.HUMAN.withSkin(SkinSource.MOD).skin());
+        for (SkinSource outfit : new SkinSource[]{SkinSource.JADE, SkinSource.BRASA, SkinSource.NEVOA}) {
+            assertEquals(outfit, Appearance.HUMAN.withSkin(outfit).skin());
+            assertFalse(Appearance.HUMAN.withSkin(outfit).tail());
+            assertEquals(outfit, Appearance.HUMAN.withSkin(outfit).withRace(Race.SAIYAN).skin());
         }
     }
 

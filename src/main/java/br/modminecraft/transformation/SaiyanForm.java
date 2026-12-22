@@ -1,17 +1,18 @@
 package br.modminecraft.transformation;
 
-/** Formas do Saiyajin, da mais fraca à mais forte. Por enquanto só mudam o visual. */
+/** Formas do Saiyajin, da mais fraca à mais forte. */
 public enum SaiyanForm {
-    BASE(0), SSJ(2), SSJ2(4), SSJ3(8);
+    BASE(FormStats.BASE), SSJ(FormStats.draining(2)), SSJ2(FormStats.draining(4)), SSJ3(FormStats.draining(8));
 
-    private final int kiPerSecond;
+    private final FormStats defaults;
 
-    SaiyanForm(int kiPerSecond) {
-        this.kiPerSecond = kiPerSecond;
+    SaiyanForm(FormStats defaults) {
+        this.defaults = defaults;
     }
 
-    public int kiPerSecond() {
-        return kiPerSecond;
+    /** Números de fábrica; em jogo valem os de {@link FormConfig}. */
+    FormStats defaults() {
+        return defaults;
     }
 
     public boolean isLast() {

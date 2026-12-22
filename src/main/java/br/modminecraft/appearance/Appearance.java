@@ -9,7 +9,8 @@ public record Appearance(Race race, SkinSource skin, HairFit fit, boolean tail) 
 
     public Appearance {
         if (race == Race.HUMAN) {
-            skin = SkinSource.ACCOUNT;
+            // O visual completo do mod é de Saiyajin; os trajes de treino servem em qualquer um.
+            skin = skin.isOutfit() ? skin : SkinSource.ACCOUNT;
             fit = HairFit.STANDARD;
             tail = false;
         } else if (skin == SkinSource.MOD) {
@@ -19,6 +20,11 @@ public record Appearance(Race race, SkinSource skin, HairFit fit, boolean tail) 
     }
 
     public boolean usesModSkin() {
+        return skin != SkinSource.ACCOUNT;
+    }
+
+    /** A cauda já vem no visual completo do Saiyajin. */
+    public boolean tailIsFixed() {
         return skin == SkinSource.MOD;
     }
 

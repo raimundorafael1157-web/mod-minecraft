@@ -31,9 +31,9 @@ class TransformationTest {
         assertEquals(SaiyanForm.BASE, t.form());
         assertEquals(Step.CHANGED, t.tick());
         assertEquals(SaiyanForm.SSJ, t.form());
-        tick(t, 4);
+        assertEquals(Step.PREPARING, tick(t, 4));
         assertFalse(t.raise(), "subiu durante a preparação");
-        t.tick();
+        assertEquals(Step.READY, t.tick());
         assertTrue(t.raise());
         assertEquals(SaiyanForm.SSJ2, t.target());
     }

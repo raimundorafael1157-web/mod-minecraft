@@ -2,6 +2,7 @@ package br.modminecraft.client.duel;
 
 import br.modminecraft.ModMinecraft;
 import br.modminecraft.client.input.ClientInput;
+import br.modminecraft.client.KiHud;
 import br.modminecraft.client.appearance.ClientAppearance;
 import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.combat.DuelMatch;
@@ -37,6 +38,9 @@ public final class DuelHud {
     /** Inclinação das pontas da barra: um pixel a cada tantas linhas. */
     private static final int SLANT = 2;
     private static final int NAME_TOP = BAR_TOP + BAR_HEIGHT + 5;
+    /** A barra de Ki entra entre a vida e o nome, que desce. */
+    private static final int KI_TOP = BAR_TOP + BAR_HEIGHT + 4;
+    private static final int KI_SHIFT = KiHud.HEIGHT + 2;
     private static final int CLOCK_WIDTH = 42;
     private static final int GO_TICKS = 20;
     private static final int POP_TICKS = 4;
@@ -68,9 +72,9 @@ public final class DuelHud {
         }
         Font font = gui.getFont();
         side(graphics, font, width, false, player.getDisplayName(), ClientAppearance.skinOf(player),
-                state.player().health(), PLAYER_TRAIL);
+                state.player().health(), PLAYER_TRAIL, KiHud.isVisible());
         side(graphics, font, width, true, Component.translatable("entity.modminecraft.training_rival"), RIVAL_SKIN,
-                state.rival().health(), RIVAL_TRAIL);
+                state.rival().health(), RIVAL_TRAIL, false);
         renderClock(graphics, font, state, width / 2);
         updateCombo(state);
 
@@ -80,7 +84,7 @@ public final class DuelHud {
         }
         if (ClientDuel.lockedTarget() == null && state.phase() == DuelMatch.Phase.FIGHTING) {
             Component hint = Component.translatable("hud.modminecraft.unlocked", ClientInput.get().prompt(CombatAction.LOCK_ON));
-            plate(graphics, font, List.of(hint.getVisualOrderText()), width / 2, NAME_TOP + 18);
+            plate(graphics, font, List.of(hint.getVisualOrderText()), width / 2, NAME_TOP + 18 + (KiHud.isVisible() ? KI_SHIFT : 0));
         }
         renderCombo(graphics, font, height);
         renderPhase(graphics, font, state, partialTick, width, height);
@@ -89,7 +93,7 @@ public final class DuelHud {
     // ---- Topo da tela ----
 
     private static void side(GuiGraphics graphics, Font font, int width, boolean mirrored, Component name, ResourceLocation skin,
-                             float health, Trail trail) {
+                             float health, Trail trail, boolean ki) {
         boolean low = health > 0 && health <= CombatBalance.MAX_HEALTH * 0.25F;
         int accent = mirrored ? RIVAL_COLOR : PLAYER_COLOR;
         if (low && Util.getMillis() / 250 % 2 == 0) {
@@ -107,7 +111,10 @@ public final class DuelHud {
 
         // O nome pode avançar um pouco sob o relógio: é o que deixa caber em janelas pequenas.
         FormattedCharSequence text = fit(font, name, barWidth + 14);
-        graphics.drawString(font, text, mirrored ? x + barWidth - font.width(text) : x, NAME_TOP, 0xFFFFFF);
+        graphics.drawString(font, text, mirrored ? x + barWidth - font.width(text) : x, ki ? NAME_TOP + KI_SHIFT : NAME_TOP, 0xFFFFFF);
+        if (ki) {
+            KiHud.bar(graphics, x, KI_TOP);
+        }
     }
 
     /** A vida que resta fica junto do retrato; o dano esvazia do centro da tela para fora. */

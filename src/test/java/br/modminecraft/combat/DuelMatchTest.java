@@ -103,4 +103,14 @@ class DuelMatchTest {
         assertEquals(96, match.player().health());
         assertEquals(96, match.rival().health());
     }
+
+    @Test
+    void damageFactorScalesTheHitAndTheStatistics() {
+        tick(60);
+        match.land(true, JAB, true, 1.5F);
+        assertEquals(94, match.rival().health(), 1e-4);
+        assertEquals(6, match.playerStats().damage(), 1e-4);
+        match.land(false, JAB, true, 0.5F);
+        assertEquals(98, match.player().health(), 1e-4);
+    }
 }

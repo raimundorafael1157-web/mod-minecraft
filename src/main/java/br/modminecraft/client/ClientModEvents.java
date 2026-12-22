@@ -4,8 +4,10 @@ import br.modminecraft.ModMinecraft;
 import br.modminecraft.client.appearance.PlayerAppearanceRendering;
 import br.modminecraft.client.appearance.SaiyanLayer;
 import br.modminecraft.client.duel.DuelHud;
+import br.modminecraft.client.geo.MasterRenderer;
 import br.modminecraft.client.input.ModKeys;
 import br.modminecraft.client.render.DuelPlayerRendering;
+import br.modminecraft.client.render.EnergyParticle;
 import br.modminecraft.client.render.FighterRenderer;
 import br.modminecraft.client.render.ImpactParticle;
 import br.modminecraft.registry.ModEntities;
@@ -32,11 +34,15 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.RIVAL.get(), FighterRenderer::forRival);
+        event.registerEntityRenderer(ModEntities.IRAM.get(), context -> new MasterRenderer(context, "iram"));
+        event.registerEntityRenderer(ModEntities.SURI.get(), context -> new MasterRenderer(context, "suri"));
     }
 
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.IMPACT.get(), ImpactParticle::provider);
+        event.registerSpriteSet(ModParticles.AURA.get(), sprites -> EnergyParticle.provider(sprites, 2, 0.9F));
+        event.registerSpriteSet(ModParticles.SPARK.get(), sprites -> EnergyParticle.provider(sprites, 1, 0.25F));
     }
 
     @SubscribeEvent
@@ -53,5 +59,6 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerHud(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("duel", DuelHud::render);
+        event.registerAboveAll("ki", KiHud::render);
     }
 }

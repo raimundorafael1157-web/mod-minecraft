@@ -217,11 +217,16 @@ public final class Fighter {
 
     /** @param frontal se o atacante está à frente deste lutador */
     public HitResult receive(AttackType incoming, boolean frontal) {
+        return receive(incoming, frontal, 1);
+    }
+
+    /** @param damageFactor multiplica o dano do golpe: força de quem bate dividida pela defesa de quem recebe */
+    public HitResult receive(AttackType incoming, boolean frontal, float damageFactor) {
         if (state == FighterState.KNOCKED_OUT || invulnerable > 0) {
             return HitResult.EVADED;
         }
         boolean blocked = state == FighterState.GUARDING && frontal;
-        health = Math.max(0, health - incoming.damage * (blocked ? 1 - CombatBalance.GUARD_DAMAGE_REDUCTION : 1));
+        health = Math.max(0, health - incoming.damage * damageFactor * (blocked ? 1 - CombatBalance.GUARD_DAMAGE_REDUCTION : 1));
         if (health <= 0) {
             enter(FighterState.KNOCKED_OUT);
             return HitResult.KNOCKOUT;

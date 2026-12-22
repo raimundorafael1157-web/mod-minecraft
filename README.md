@@ -1,6 +1,6 @@
 # Mod Minecraft
 
-Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.3.0: protótipo de combate, com um duelo 1 contra 1
+Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.4.0: protótipo de combate, com um duelo 1 contra 1
 contra um rival controlado pela IA, jogável só com o controle depois de entrar no mundo. O nome exibido ainda é provisório.
 
 ## Jogar
@@ -25,8 +25,10 @@ Os botões, a zona morta e a sensibilidade mudam no menu. Controles físicos ain
 Na primeira entrada em um mundo, o mod pergunta a raça. O **Saiyajin** pode usar a skin da conta, com cabelo 3D por cima, ou a
 skin do mod. Dá para mudar depois em Menu > **Raça e aparência**. O que testar está em [docs/TESTES_0.2.0.md](docs/TESTES_0.2.0.md).
 
-O Saiyajin tem as formas **Super Saiyajin 1, 2 e 3**. Por enquanto elas só mudam o visual e gastam Ki: não aumentam dano nem
-velocidade. Veja [docs/TESTES_0.3.0.md](docs/TESTES_0.3.0.md).
+O Saiyajin tem as formas **Super Saiyajin 1, 2 e 3**. De fábrica elas só mudam o visual e gastam Ki. Dano, defesa,
+velocidade e gasto ficam em `config/modminecraft-common.toml`. O que testar está em [docs/TESTES_0.4.0.md](docs/TESTES_0.4.0.md).
+
+Os planos para Terra, Sala do Tempo, pós-vida e planetas estão em [docs/design/DIMENSOES.md](docs/design/DIMENSOES.md).
 
 ## Compilar
 

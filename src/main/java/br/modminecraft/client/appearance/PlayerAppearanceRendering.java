@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderArmEvent;
+import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -23,6 +24,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class PlayerAppearanceRendering {
     private static ModSkinRenderer wide;
     private static ModSkinRenderer slim;
+
+    private static float nameLift;
 
     private PlayerAppearanceRendering() {}
 
@@ -52,6 +55,22 @@ public final class PlayerAppearanceRendering {
         event.setCanceled(true);
         rendererOf(player).render(player, player.getViewYRot(event.getPartialTick()), event.getPartialTick(),
                 event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+    }
+
+    /** O nome é a última coisa desenhada: a subida é desfeita logo depois, para não levar junto a sombra e o fogo. */
+    @SubscribeEvent
+    public static void onNameTag(RenderNameTagEvent event) {
+        // O desenhista do duelo não avisa quando termina.
+        if (event.getEntity() instanceof AbstractClientPlayer player && ClientDuel.viewOf(player) == null) {
+            nameLift = SaiyanLayer.nameLift(player);
+            event.getPoseStack().translate(0, nameLift, 0);
+        }
+    }
+
+    @SubscribeEvent
+    public static void afterRenderPlayer(RenderPlayerEvent.Post event) {
+        event.getPoseStack().translate(0, -nameLift, 0);
+        nameLift = 0;
     }
 
     @SubscribeEvent

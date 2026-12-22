@@ -16,6 +16,9 @@ import br.modminecraft.network.DuelStatePacket;
 import br.modminecraft.network.ModNetwork;
 import br.modminecraft.network.MotionPacket;
 import br.modminecraft.registry.ModEntities;
+import br.modminecraft.transformation.FormConfig;
+import br.modminecraft.transformation.FormStats;
+import br.modminecraft.transformation.TransformationManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -294,7 +297,7 @@ public final class DuelSession {
 
     private void land(boolean byPlayer, AttackType attack, LivingEntity attacker, LivingEntity victim) {
         boolean frontal = HitDetection.isFrontal(victim.position(), victim.getYRot(), attacker.position());
-        HitResult result = match.land(byPlayer, attack, frontal);
+        HitResult result = match.land(byPlayer, attack, frontal, damageFactor(byPlayer));
         DuelEffects.impact(level, victim, attack, result);
         if (result == HitResult.EVADED) {
             return;
@@ -305,6 +308,12 @@ public final class DuelSession {
         } else {
             move(victim, ScriptedMotion.slide(push, result == HitResult.BLOCKED ? attack.knockback / 2 : attack.knockback, KNOCKBACK_TICKS));
         }
+    }
+
+    /** A forma do jogador pesa nos golpes que ele dá e nos que recebe. */
+    private float damageFactor(boolean byPlayer) {
+        FormStats stats = FormConfig.of(TransformationManager.formOf(player));
+        return (float) (byPlayer ? stats.damage() : 1 / stats.defense());
     }
 
     // ---- Utilidades ----

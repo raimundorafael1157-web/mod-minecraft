@@ -52,7 +52,7 @@ public final class AppearanceScreen extends PadScreen {
         StepButton race = option(y, () -> named("race", choice.race()),
                 step -> choice = choice.withRace(next(Race.values(), choice.race(), step)));
         skin = option(y + ROW, () -> named("skin", choice.skin()),
-                step -> choice = choice.withSkin(next(SkinSource.values(), choice.skin(), step)));
+                step -> choice = choice.withSkin(nextSkin(step)));
         fit = option(y + 2 * ROW, () -> named("fit", choice.fit()),
                 step -> choice = choice.withFit(next(HairFit.values(), choice.fit(), step)));
         tail = option(y + 3 * ROW, () -> Component.translatable("gui.modminecraft.appearance.tail." + (choice.tail() ? "on" : "off")),
@@ -81,12 +81,20 @@ public final class AppearanceScreen extends PadScreen {
     /** Uma escolha pode mudar outra: mostra o valor corrigido e desliga o que a raça não permite. */
     private void updateRows() {
         boolean saiyan = choice.race() == Race.SAIYAN;
-        skin.active = saiyan;
         fit.active = saiyan;
-        tail.active = saiyan && !choice.usesModSkin();
+        tail.active = saiyan && !choice.tailIsFixed();
         skin.refresh();
         fit.refresh();
         tail.refresh();
+    }
+
+    /** Pula o que a raça não pode usar. */
+    private SkinSource nextSkin(int step) {
+        SkinSource next = choice.skin();
+        do {
+            next = next(SkinSource.values(), next, step);
+        } while (choice.withSkin(next).skin() != next);
+        return next;
     }
 
     private static Component named(String group, Enum<?> value) {

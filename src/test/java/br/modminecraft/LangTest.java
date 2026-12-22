@@ -95,6 +95,7 @@ class LangTest {
         // Nomes que o Minecraft monta a partir do registro.
         find(source("registry/ModBlocks.java"), "\\.register\\(\"([a-z_]+)\"").forEach(id -> used.add("block.modminecraft." + id));
         find(source("registry/ModEntities.java"), "\\.register\\(\"([a-z_]+)\"").forEach(id -> used.add("entity.modminecraft." + id));
+        find(source("registry/ModItems.java"), "\\.register\\(\"([a-z_]+_egg)\"").forEach(id -> used.add("item.modminecraft." + id));
         return used;
     }
 

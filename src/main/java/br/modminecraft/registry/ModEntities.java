@@ -1,6 +1,7 @@
 package br.modminecraft.registry;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.entity.MasterEntity;
 import br.modminecraft.entity.RivalEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -19,9 +20,18 @@ public final class ModEntities {
                     .sized(0.6F, 1.8F).clientTrackingRange(10).updateInterval(1)
                     .noSave().noSummon().fireImmune().build("training_rival"));
 
+    public static final RegistryObject<EntityType<MasterEntity>> IRAM = ENTITIES.register("iram", () -> master("iram"));
+    public static final RegistryObject<EntityType<MasterEntity>> SURI = ENTITIES.register("suri", () -> master("suri"));
+
+    private static EntityType<MasterEntity> master(String id) {
+        return EntityType.Builder.of(MasterEntity::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(10).build(id);
+    }
+
     private ModEntities() {}
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(RIVAL.get(), RivalEntity.createAttributes().build());
+        event.put(IRAM.get(), MasterEntity.createAttributes().build());
+        event.put(SURI.get(), MasterEntity.createAttributes().build());
     }
 }

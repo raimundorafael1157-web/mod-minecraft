@@ -7,6 +7,7 @@ import br.modminecraft.registry.ModEntities;
 import br.modminecraft.registry.ModItems;
 import br.modminecraft.registry.ModParticles;
 import br.modminecraft.registry.ModTabs;
+import br.modminecraft.transformation.FormConfig;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -26,6 +27,7 @@ public class ModMinecraft {
         ModParticles.PARTICLES.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
         ModNetwork.register();
+        context.registerConfig(ModConfig.Type.COMMON, FormConfig.SPEC);
         // O servidor dedicado não precisa carregar as opções do cliente
         if (FMLEnvironment.dist.isClient()) {
             context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
