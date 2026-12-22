@@ -1,0 +1,28 @@
+{
+ "type": "modminecraft:time_room",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "modminecraft:time_room",
+   "lakes": false,
+   "features": false,
+   "structure_overrides": [
+    "modminecraft:sala_do_tempo"
+   ],
+   "layers": [
+    {
+     "height": 1,
+     "block": "minecraft:bedrock"
+    },
+    {
+     "height": 38,
+     "block": "minecraft:stone"
+    },
+    {
+     "height": 1,
+     "block": "minecraft:white_concrete"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "structures": [
+  {
+   "structure": "modminecraft:marco_kame",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "modminecraft:landmark",
+  "landmark": "kame",
+  "min_distance": 1500
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "structures": [
+  {
+   "structure": "modminecraft:sala_do_tempo",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "modminecraft:landmark",
+  "landmark": "tempo",
+  "at_center": true
+ }
+}

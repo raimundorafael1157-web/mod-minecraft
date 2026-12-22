@@ -1,0 +1,50 @@
+{
+ "type": "minecraft:range_choice",
+ "input": "modminecraft:terra/clima",
+ "min_inclusive": -10000,
+ "max_exclusive": -0.39,
+ "when_in_range": 0.6,
+ "when_out_of_range": {
+  "type": "minecraft:range_choice",
+  "input": "modminecraft:terra/clima",
+  "min_inclusive": -10000,
+  "max_exclusive": 0.26,
+  "when_in_range": {
+   "type": "minecraft:range_choice",
+   "input": "modminecraft:terra/mata",
+   "min_inclusive": -10000,
+   "max_exclusive": -0.24,
+   "when_in_range": 0.1,
+   "when_out_of_range": {
+    "type": "minecraft:range_choice",
+    "input": "modminecraft:terra/mata",
+    "min_inclusive": -10000,
+    "max_exclusive": 0.17,
+    "when_in_range": {
+     "type": "minecraft:range_choice",
+     "input": "modminecraft:terra/planalto",
+     "min_inclusive": -10000,
+     "max_exclusive": 0.43,
+     "when_in_range": 0.7,
+     "when_out_of_range": 1.5
+    },
+    "when_out_of_range": {
+     "type": "minecraft:range_choice",
+     "input": "modminecraft:terra/dobra",
+     "min_inclusive": -10000,
+     "max_exclusive": 0.1,
+     "when_in_range": 0.2,
+     "when_out_of_range": 0.5
+    }
+   }
+  },
+  "when_out_of_range": {
+   "type": "minecraft:range_choice",
+   "input": "modminecraft:terra/planalto",
+   "min_inclusive": -10000,
+   "max_exclusive": 0.39,
+   "when_in_range": 0.3,
+   "when_out_of_range": 0.9
+  }
+ }
+}

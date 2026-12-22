@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 386887,
+  "separation": 8,
+  "spacing": 16
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:distrito",
+   "weight": 1
+  }
+ ]
+}

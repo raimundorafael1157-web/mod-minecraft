@@ -1,0 +1,23 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:sunreef_archipelago"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 7,
+  "half_z": 7
+ },
+ "parts": [
+  {
+   "template": "modminecraft:terra/palmeiras",
+   "offset": [
+    -7,
+    0,
+    -7
+   ]
+  }
+ ]
+}

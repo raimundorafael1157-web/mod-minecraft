@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "modminecraft:block/time_door_lower"
+    },
+    "half=upper": {
+      "model": "modminecraft:block/time_door_upper"
+    }
+  }
+}

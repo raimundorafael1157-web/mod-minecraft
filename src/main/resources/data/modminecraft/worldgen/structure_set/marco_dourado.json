@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 384160,
+  "separation": 15,
+  "spacing": 30
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:marco_dourado",
+   "weight": 1
+  }
+ ]
+}

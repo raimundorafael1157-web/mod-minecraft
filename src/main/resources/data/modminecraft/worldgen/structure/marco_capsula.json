@@ -1,0 +1,115 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:west_tech_city"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 32,
+  "half_z": 32,
+  "round": true,
+  "margin": 16,
+  "base": -1
+ },
+ "parts": [
+  {
+   "template": "modminecraft:marcos/capsula/p0",
+   "offset": [
+    -32,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p1",
+   "offset": [
+    -32,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p2",
+   "offset": [
+    0,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p3",
+   "offset": [
+    0,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p4",
+   "offset": [
+    -32,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p5",
+   "offset": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p6",
+   "offset": [
+    -32,
+    0,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p7",
+   "offset": [
+    0,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p8",
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p9",
+   "offset": [
+    0,
+    0,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p10",
+   "offset": [
+    32,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/capsula/p11",
+   "offset": [
+    32,
+    0,
+    0
+   ]
+  }
+ ],
+ "unique": true
+}

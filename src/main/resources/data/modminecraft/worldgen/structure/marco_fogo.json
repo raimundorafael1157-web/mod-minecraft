@@ -1,0 +1,83 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:ember_caldera"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 30,
+  "half_z": 30,
+  "round": true,
+  "margin": 16,
+  "base": -1
+ },
+ "parts": [
+  {
+   "template": "modminecraft:marcos/fogo/p0",
+   "offset": [
+    -32,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p1",
+   "offset": [
+    -32,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p2",
+   "offset": [
+    0,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p3",
+   "offset": [
+    0,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p4",
+   "offset": [
+    -32,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p5",
+   "offset": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p6",
+   "offset": [
+    0,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/fogo/p7",
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "unique": true
+}

@@ -1,0 +1,24 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:outer_sea"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "sea",
+  "half_x": 8,
+  "half_z": 8,
+  "margin": 40
+ },
+ "parts": [
+  {
+   "template": "modminecraft:terra/farol",
+   "offset": [
+    -8,
+    0,
+    -8
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:giant_bamboo_forest"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 4,
+  "half_z": 1
+ },
+ "parts": [
+  {
+   "template": "modminecraft:terra/marco_dourado",
+   "offset": [
+    -4,
+    0,
+    -1
+   ]
+  }
+ ]
+}

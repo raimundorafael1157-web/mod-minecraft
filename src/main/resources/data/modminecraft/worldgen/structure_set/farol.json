@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 388705,
+  "separation": 27,
+  "spacing": 54
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:farol",
+   "weight": 1
+  }
+ ]
+}

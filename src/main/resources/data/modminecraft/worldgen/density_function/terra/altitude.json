@@ -1,0 +1,236 @@
+{
+ "type": "minecraft:add",
+ "argument1": {
+  "type": "minecraft:add",
+  "argument1": {
+   "type": "minecraft:clamp",
+   "input": {
+    "type": "minecraft:mul",
+    "argument1": {
+     "type": "minecraft:add",
+     "argument1": "modminecraft:terra/costa",
+     "argument2": 0.118
+    },
+    "argument2": 103
+   },
+   "min": -42,
+   "max": 15
+  },
+  "argument2": {
+   "type": "minecraft:mul",
+   "argument1": {
+    "type": "minecraft:clamp",
+    "input": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": -0.1,
+      "argument2": {
+       "type": "minecraft:mul",
+       "argument1": -1,
+       "argument2": "modminecraft:terra/costa"
+      }
+     },
+     "argument2": 18
+    },
+    "min": 0,
+    "max": 1
+   },
+   "argument2": {
+    "type": "minecraft:mul",
+    "argument1": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "argument1": {
+       "type": "minecraft:add",
+       "argument1": 0.4,
+       "argument2": "modminecraft:terra/costa"
+      },
+      "argument2": 17
+     },
+     "min": 0,
+     "max": 1
+    },
+    "argument2": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "argument1": {
+       "type": "minecraft:add",
+       "argument1": "modminecraft:terra/detalhe",
+       "argument2": 0.14
+      },
+      "argument2": 55
+     },
+     "min": 0,
+     "max": 28
+    }
+   }
+  }
+ },
+ "argument2": {
+  "type": "minecraft:mul",
+  "argument1": {
+   "type": "minecraft:mul",
+   "argument1": {
+    "type": "minecraft:clamp",
+    "input": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": "modminecraft:terra/costa",
+      "argument2": 0.14
+     },
+     "argument2": 18
+    },
+    "min": 0,
+    "max": 1
+   },
+   "argument2": {
+    "type": "minecraft:clamp",
+    "input": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": "modminecraft:terra/costa",
+      "argument2": 0.35
+     },
+     "argument2": 11
+    },
+    "min": 0,
+    "max": 1
+   }
+  },
+  "argument2": {
+   "type": "minecraft:add",
+   "argument1": {
+    "type": "minecraft:add",
+    "argument1": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:clamp",
+      "input": {
+       "type": "minecraft:mul",
+       "argument1": {
+        "type": "minecraft:add",
+        "argument1": {
+         "type": "minecraft:mul",
+         "argument1": -1,
+         "argument2": "modminecraft:terra/clima"
+        },
+        "argument2": -0.22
+       },
+       "argument2": 3
+      },
+      "min": 0,
+      "max": 1
+     },
+     "argument2": {
+      "type": "minecraft:clamp",
+      "input": {
+       "type": "minecraft:add",
+       "argument1": 82,
+       "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+         "type": "minecraft:mul",
+         "argument1": "modminecraft:terra/planalto",
+         "argument2": 68
+        },
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": "modminecraft:terra/detalhe",
+         "argument2": 68
+        }
+       }
+      },
+      "min": 12,
+      "max": 155
+     }
+    },
+    "argument2": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:clamp",
+      "input": {
+       "type": "minecraft:mul",
+       "argument1": {
+        "type": "minecraft:add",
+        "argument1": "modminecraft:terra/clima",
+        "argument2": -0.14
+       },
+       "argument2": 6
+      },
+      "min": 0,
+      "max": 1
+     },
+     "argument2": {
+      "type": "minecraft:clamp",
+      "input": {
+       "type": "minecraft:mul",
+       "argument1": {
+        "type": "minecraft:add",
+        "argument1": "modminecraft:terra/detalhe",
+        "argument2": 0.14
+       },
+       "argument2": 145
+      },
+      "min": 0,
+      "max": 42
+     }
+    }
+   },
+   "argument2": {
+    "type": "minecraft:add",
+    "argument1": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:clamp",
+      "input": {
+       "type": "minecraft:mul",
+       "argument1": {
+        "type": "minecraft:add",
+        "argument1": {
+         "type": "minecraft:abs",
+         "argument": "modminecraft:terra/mata"
+        },
+        "argument2": -0.07
+       },
+       "argument2": 4
+      },
+      "min": 0,
+      "max": 1
+     },
+     "argument2": {
+      "type": "minecraft:clamp",
+      "input": {
+       "type": "minecraft:add",
+       "argument1": 16,
+       "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+         "type": "minecraft:mul",
+         "argument1": 25,
+         "argument2": "modminecraft:terra/dobra"
+        },
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": 24,
+         "argument2": "modminecraft:terra/detalhe"
+        }
+       }
+      },
+      "min": 0,
+      "max": 55
+     }
+    },
+    "argument2": {
+     "type": "minecraft:mul",
+     "argument1": 4,
+     "argument2": "modminecraft:terra/detalhe"
+    }
+   }
+  }
+ }
+}

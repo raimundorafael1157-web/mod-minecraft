@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 385069,
+  "separation": 17,
+  "spacing": 35
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:abrigo",
+   "weight": 1
+  }
+ ]
+}

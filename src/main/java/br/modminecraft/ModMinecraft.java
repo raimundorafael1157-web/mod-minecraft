@@ -7,6 +7,7 @@ import br.modminecraft.registry.ModEntities;
 import br.modminecraft.registry.ModItems;
 import br.modminecraft.registry.ModParticles;
 import br.modminecraft.registry.ModTabs;
+import br.modminecraft.registry.ModWorldgen;
 import br.modminecraft.transformation.FormConfig;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -25,6 +26,7 @@ public class ModMinecraft {
         ModTabs.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModParticles.PARTICLES.register(modBus);
+        ModWorldgen.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
         ModNetwork.register();
         context.registerConfig(ModConfig.Type.COMMON, FormConfig.SPEC);

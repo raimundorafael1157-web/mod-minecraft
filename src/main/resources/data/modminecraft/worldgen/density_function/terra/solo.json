@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:add",
+ "argument1": {
+  "type": "minecraft:y_clamped_gradient",
+  "from_y": -64,
+  "to_y": 320,
+  "from_value": 127,
+  "to_value": -257
+ },
+ "argument2": {
+  "type": "minecraft:cache_2d",
+  "argument": "modminecraft:terra/relevo"
+ }
+}

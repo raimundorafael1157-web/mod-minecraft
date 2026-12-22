@@ -5,8 +5,8 @@ Decisão do proprietário (22/12/2026): cada lugar abaixo é uma **dimensão pr�
 | Dimensão | Para que serve | Situação |
 |---|---|---|
 | Arena de treino | Duelo contra o rival | Pronta |
-| Terra | Biomas do lote 03 e construções do lote 06 | Em implementação |
-| Sala do Tempo | Treino; entrada pelo Templo do Kami | Em implementação, com a construção do lote 06 |
+| Terra | Biomas do lote 03 e construções dos lotes 03 e 06 | Pronta para visitar com `/terra` |
+| Sala do Tempo | Treino; entrada pelo Templo do Kami | Construção, ida e volta prontas; faltam as regras |
 | Pós-vida | Para onde o jogador vai ao morrer | Aguarda design |
 | Namek e outros planetas | Outros mundos | Aguardam design |
 
@@ -16,6 +16,18 @@ Decisão do proprietário (22/12/2026): cada lugar abaixo é uma **dimensão pr�
 1. O tempo passa diferente lá dentro? Isso acelera o quê: treino, Ki, fome?
 2. Há limite de tempo ou de visitas? O que acontece quando ele acaba?
 3. O que existe fora da construção: vazio branco infinito, chão, neblina?
+
+4. Hoje a porta é a de ferro do Minecraft, no fundo do salão do templo. Qual é o visual dela?
+
+**Terra**
+1. Como o jogador chega: começa nela, viaja ou usa um portal? Hoje só o comando `/terra`.
+2. Como se sobe a torre Karin e se chega ao templo antes de aprender a voar?
+3. Pode quebrar e construir em qualquer lugar, inclusive nos marcos?
+4. Quais criaturas, minérios e cavernas existem? Hoje não há nenhum.
+5. Aumentar a Caldeira, a Cidade do Oeste e as Mesas Vermelhas? Quantas vilas, dojos e palmeiras por mundo?
+6. A grama do bioma `outer_sea` é azul-escura, e por isso a da ilha do Kame também é. Qual deve ser a cor?
+7. A água em volta do palácio da Uranai é gelo azul. É para ser água de verdade?
+8. Quer portas e móveis nos marcos? Todos os vãos são abertos.
 
 **Pós-vida**
 1. Toda morte leva para lá, ou só algumas? E no modo hardcore?

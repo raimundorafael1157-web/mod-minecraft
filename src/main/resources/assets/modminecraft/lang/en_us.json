@@ -15,6 +15,7 @@
   "action.modminecraft.technique_up": "Technique 1",
   "action.modminecraft.transform": "Transform",
   "block.modminecraft.test_block": "Test Block",
+  "block.modminecraft.time_door": "Time Chamber Door",
   "entity.modminecraft.iram": "Iram",
   "entity.modminecraft.suri": "Suri",
   "entity.modminecraft.training_rival": "Training Rival",
@@ -87,5 +88,6 @@
   "message.modminecraft.transform.base": "Back to base form",
   "message.modminecraft.transform.exhausted": "Out of Ki: back to base form",
   "message.modminecraft.transform.only_saiyan": "Only Saiyans can transform",
-  "message.modminecraft.transform.preparing": "Preparing: %s"
+  "message.modminecraft.transform.preparing": "Preparing: %s",
+  "message.modminecraft.unknown_landmark": "There is no Earth landmark called %s."
 }

@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:add",
+ "argument1": -4,
+ "argument2": {
+  "type": "minecraft:mul",
+  "argument1": {
+   "type": "minecraft:add",
+   "argument1": "modminecraft:terra/altitude",
+   "argument2": 4
+  },
+  "argument2": {
+   "type": "minecraft:clamp",
+   "input": {
+    "type": "minecraft:add",
+    "argument1": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "argument1": {
+       "type": "minecraft:add",
+       "argument1": -0.03,
+       "argument2": {
+        "type": "minecraft:mul",
+        "argument1": "modminecraft:terra/costa",
+        "argument2": -1
+       }
+      },
+      "argument2": 15
+     },
+     "min": 0,
+     "max": 1
+    },
+    "argument2": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": "modminecraft:terra/curso",
+      "argument2": -0.013
+     },
+     "argument2": 10
+    }
+   },
+   "min": 0,
+   "max": 1
+  }
+ }
+}

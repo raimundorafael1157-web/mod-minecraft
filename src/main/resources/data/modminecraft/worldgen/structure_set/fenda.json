@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 387796,
+  "separation": 13,
+  "spacing": 26
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:fenda",
+   "weight": 1
+  }
+ ]
+}

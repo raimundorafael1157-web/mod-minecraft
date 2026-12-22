@@ -1,0 +1,192 @@
+{
+ "type": "minecraft:overworld",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "modminecraft:terra",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "modminecraft:twin_spires_valley",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.1
+     }
+    },
+    {
+     "biome": "modminecraft:three_falls_highlands",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.2
+     }
+    },
+    {
+     "biome": "modminecraft:red_mesa_desert",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.3
+     }
+    },
+    {
+     "biome": "modminecraft:sunreef_archipelago",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.4
+     }
+    },
+    {
+     "biome": "modminecraft:giant_bamboo_forest",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.5
+     }
+    },
+    {
+     "biome": "modminecraft:frostline_range",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.6
+     }
+    },
+    {
+     "biome": "modminecraft:sparring_plains",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.7
+     }
+    },
+    {
+     "biome": "modminecraft:west_tech_city",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.8
+     }
+    },
+    {
+     "biome": "modminecraft:ember_caldera",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 0.9
+     }
+    },
+    {
+     "biome": "modminecraft:outer_sea",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 1.0
+     }
+    },
+    {
+     "biome": "modminecraft:river",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 1.1
+     }
+    },
+    {
+     "biome": "modminecraft:bank",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 1.2
+     }
+    },
+    {
+     "biome": "modminecraft:beach",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 1.3
+     }
+    },
+    {
+     "biome": "modminecraft:shallows",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 1.4
+     }
+    },
+    {
+     "biome": "modminecraft:foothills",
+     "parameters": {
+      "continentalness": 0,
+      "depth": 0,
+      "erosion": 0,
+      "humidity": 0,
+      "offset": 0,
+      "weirdness": 0,
+      "temperature": 1.5
+     }
+    }
+   ]
+  }
+ }
+}

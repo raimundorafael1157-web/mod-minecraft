@@ -257,4 +257,22 @@ Vistos em um mundo de teste (semente 8282) com a correção `size: 1` nos marcos
 | Casa do Mestre Kame aberta | Vão entre a parede e o telhado | Fechar o vão |
 | Interiores repetidos e vazios | O mesmo conjunto de estante, luz e bancada nos 9 vistos | Mobiliar cada lugar |
 
-As construções do lote 06 foram vistas na galeria do pacote, não no mundo da Terra. Nada dos lotes 03 e 06 está no mod ainda.
+As construções do lote 06 foram vistas na galeria do pacote, não no mundo da Terra.
+
+### Situação na versão 0.5.0
+
+Os lotes 03 e 06 estão no mod, com nomes finais em `modminecraft:`.
+
+| Achado | Situação |
+|---|---|
+| Construções flutuando ou na água | Resolvido: só nascem em chão seco e pouco inclinado, com fundação e borda ligada ao terreno |
+| Torre Karin no escuro | Resolvido com luz invisível em volta da torre |
+| Vão no telhado do Kame | Fechado com o mesmo concreto da parede |
+| Tamanho das regiões, repetição e interiores | Aguardam design |
+
+**Marcos únicos.** O endereço de cada um é escolhido a partir da semente antes de a Terra gerar qualquer pedaço, e fica gravado
+em `data/modminecraft_marcos.dat`. A montagem é feita pela própria geração do mundo, e não por uma tarefa em etapas como sugeria o
+lote 06: cada pedaço é gravado uma vez só, então fechar o jogo no meio não perde, repete nem refaz nada.
+
+**Onde mexer.** Terreno exigido, margem e peças ficam em `data/modminecraft/worldgen/structure`; quantidade e distância, em
+`worldgen/structure_set`; tamanho das regiões, em `worldgen/density_function/terra/interior.json` e `litoral.json`.

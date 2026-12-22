@@ -1,0 +1,23 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:red_mesa_desert"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 14,
+  "half_z": 3
+ },
+ "parts": [
+  {
+   "template": "modminecraft:terra/portal_rochoso",
+   "offset": [
+    -14,
+    0,
+    -3
+   ]
+  }
+ ]
+}

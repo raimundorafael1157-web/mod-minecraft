@@ -1,0 +1,348 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:twin_spires_valley"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 14,
+  "half_z": 14,
+  "round": true,
+  "margin": 26,
+  "base": -1,
+  "lit_height": 126
+ },
+ "parts": [
+  {
+   "template": "modminecraft:marcos/karin/p0",
+   "offset": [
+    -32,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p1",
+   "offset": [
+    -32,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p2",
+   "offset": [
+    0,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p3",
+   "offset": [
+    0,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p4",
+   "offset": [
+    -32,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p5",
+   "offset": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p6",
+   "offset": [
+    0,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p7",
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p8",
+   "offset": [
+    -32,
+    40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p9",
+   "offset": [
+    -32,
+    40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p10",
+   "offset": [
+    0,
+    40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p11",
+   "offset": [
+    0,
+    40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p12",
+   "offset": [
+    -32,
+    80,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p13",
+   "offset": [
+    -32,
+    80,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p14",
+   "offset": [
+    0,
+    80,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/karin/p15",
+   "offset": [
+    0,
+    80,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p0",
+   "offset": [
+    -64,
+    133,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p1",
+   "offset": [
+    -64,
+    133,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p2",
+   "offset": [
+    -32,
+    133,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p3",
+   "offset": [
+    -32,
+    133,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p4",
+   "offset": [
+    -32,
+    133,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p5",
+   "offset": [
+    -32,
+    133,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p6",
+   "offset": [
+    0,
+    133,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p7",
+   "offset": [
+    0,
+    133,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p8",
+   "offset": [
+    0,
+    133,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p9",
+   "offset": [
+    0,
+    133,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p10",
+   "offset": [
+    32,
+    133,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p11",
+   "offset": [
+    32,
+    133,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p12",
+   "offset": [
+    -64,
+    173,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p13",
+   "offset": [
+    -64,
+    173,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p14",
+   "offset": [
+    -32,
+    173,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p15",
+   "offset": [
+    -32,
+    173,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p16",
+   "offset": [
+    -32,
+    173,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p17",
+   "offset": [
+    -32,
+    173,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p18",
+   "offset": [
+    0,
+    173,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p19",
+   "offset": [
+    0,
+    173,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p20",
+   "offset": [
+    0,
+    173,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p21",
+   "offset": [
+    0,
+    173,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p22",
+   "offset": [
+    32,
+    173,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/p23",
+   "offset": [
+    32,
+    173,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/kami/porta",
+   "offset": [
+    0,
+    174,
+    -27
+   ]
+  }
+ ],
+ "unique": true
+}

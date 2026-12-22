@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 380524,
+  "separation": 23,
+  "spacing": 46
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:agulhas",
+   "weight": 1
+  }
+ ]
+}

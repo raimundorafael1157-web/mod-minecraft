@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 382342,
+  "separation": 17,
+  "spacing": 34
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:portal_rochoso",
+   "weight": 1
+  }
+ ]
+}

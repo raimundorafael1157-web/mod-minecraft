@@ -1,0 +1,23 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:sparring_plains"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 15,
+  "half_z": 17
+ },
+ "parts": [
+  {
+   "template": "modminecraft:terra/dojo",
+   "offset": [
+    -15,
+    0,
+    -17
+   ]
+  }
+ ]
+}

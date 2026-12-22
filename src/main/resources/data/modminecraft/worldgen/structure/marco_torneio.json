@@ -1,0 +1,212 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:sunreef_archipelago"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "sea",
+  "half_x": 41,
+  "half_z": 41,
+  "round": true,
+  "margin": 40,
+  "base": -1,
+  "open_water": 48
+ },
+ "parts": [
+  {
+   "template": "modminecraft:marcos/torneio/p0",
+   "offset": [
+    -64,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p1",
+   "offset": [
+    -64,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p2",
+   "offset": [
+    -32,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p3",
+   "offset": [
+    -32,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p4",
+   "offset": [
+    -32,
+    -40,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p5",
+   "offset": [
+    -32,
+    -40,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p6",
+   "offset": [
+    0,
+    -40,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p7",
+   "offset": [
+    0,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p8",
+   "offset": [
+    0,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p9",
+   "offset": [
+    0,
+    -40,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p10",
+   "offset": [
+    32,
+    -40,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p11",
+   "offset": [
+    32,
+    -40,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p12",
+   "offset": [
+    -64,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p13",
+   "offset": [
+    -64,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p14",
+   "offset": [
+    -32,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p15",
+   "offset": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p16",
+   "offset": [
+    -32,
+    0,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p17",
+   "offset": [
+    -32,
+    0,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p18",
+   "offset": [
+    0,
+    0,
+    -64
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p19",
+   "offset": [
+    0,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p20",
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p21",
+   "offset": [
+    0,
+    0,
+    32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p22",
+   "offset": [
+    32,
+    0,
+    -32
+   ]
+  },
+  {
+   "template": "modminecraft:marcos/torneio/p23",
+   "offset": [
+    32,
+    0,
+    0
+   ]
+  }
+ ],
+ "unique": true
+}

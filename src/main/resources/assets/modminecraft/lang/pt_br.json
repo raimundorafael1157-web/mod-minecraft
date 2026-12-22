@@ -15,6 +15,7 @@
   "action.modminecraft.technique_up": "Técnica 1",
   "action.modminecraft.transform": "Transformar",
   "block.modminecraft.test_block": "Bloco de Teste",
+  "block.modminecraft.time_door": "Porta da Sala do Tempo",
   "entity.modminecraft.iram": "Iram",
   "entity.modminecraft.suri": "Suri",
   "entity.modminecraft.training_rival": "Rival de Treinamento",
@@ -87,5 +88,6 @@
   "message.modminecraft.transform.base": "De volta à forma base",
   "message.modminecraft.transform.exhausted": "Ki esgotado: de volta à forma base",
   "message.modminecraft.transform.only_saiyan": "Só Saiyajins se transformam",
-  "message.modminecraft.transform.preparing": "Preparando: %s"
+  "message.modminecraft.transform.preparing": "Preparando: %s",
+  "message.modminecraft.unknown_landmark": "Não há nenhum marco chamado %s na Terra."
 }

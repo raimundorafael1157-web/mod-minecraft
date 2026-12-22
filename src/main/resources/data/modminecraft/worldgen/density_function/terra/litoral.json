@@ -1,0 +1,36 @@
+{
+ "type": "minecraft:range_choice",
+ "input": "modminecraft:terra/costa",
+ "min_inclusive": -10000,
+ "max_exclusive": -0.3,
+ "when_in_range": 1.0,
+ "when_out_of_range": {
+  "type": "minecraft:range_choice",
+  "input": "modminecraft:terra/costa",
+  "min_inclusive": -10000,
+  "max_exclusive": -0.145,
+  "when_in_range": {
+   "type": "minecraft:range_choice",
+   "input": "modminecraft:terra/detalhe",
+   "min_inclusive": -10000,
+   "max_exclusive": 0.03,
+   "when_in_range": 1.4,
+   "when_out_of_range": 0.4
+  },
+  "when_out_of_range": {
+   "type": "minecraft:range_choice",
+   "input": "modminecraft:terra/costa",
+   "min_inclusive": -10000,
+   "max_exclusive": -0.096,
+   "when_in_range": 1.3,
+   "when_out_of_range": {
+    "type": "minecraft:range_choice",
+    "input": "modminecraft:terra/planalto",
+    "min_inclusive": -10000,
+    "max_exclusive": 0.28,
+    "when_in_range": 0.7,
+    "when_out_of_range": 0.8
+   }
+  }
+ }
+}

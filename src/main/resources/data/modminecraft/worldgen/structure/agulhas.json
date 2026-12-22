@@ -1,0 +1,23 @@
+{
+ "type": "modminecraft:site",
+ "biomes": [
+  "modminecraft:twin_spires_valley"
+ ],
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "ground": {
+  "kind": "land",
+  "half_x": 19,
+  "half_z": 5
+ },
+ "parts": [
+  {
+   "template": "modminecraft:terra/agulhas",
+   "offset": [
+    -19,
+    0,
+    -5
+   ]
+  }
+ ]
+}

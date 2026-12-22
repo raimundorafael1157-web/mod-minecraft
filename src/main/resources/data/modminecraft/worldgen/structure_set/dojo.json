@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 385978,
+  "separation": 20,
+  "spacing": 40
+ },
+ "structures": [
+  {
+   "structure": "modminecraft:dojo",
+   "weight": 1
+  }
+ ]
+}
