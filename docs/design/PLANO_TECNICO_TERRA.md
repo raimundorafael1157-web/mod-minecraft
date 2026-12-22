@@ -3,6 +3,14 @@
 Só planejamento: nada aqui foi implementado nem medido. Fonte principal: `Atlas_Terra_Ilustrado.pdf` (páginas citadas como p. N).
 Complementos: `Terra_01` (vale) e `Terra_02` (serra e vila). O duelo na arena simples continua funcionando durante todo o trabalho.
 
+> **Atualização de 22/12/2026.** O lote 03 trouxe um protótipo pronto em pacote de dados (`izlab:continua`), com 15 biomas extensos que
+> se repetem, em vez de uma única ocorrência de cada região. O lote 06 trouxe 12 locais únicos por mundo. Essa direção passa a valer
+> onde contradisser o texto abaixo.
+>
+> Testado em servidor Forge 47.4.32 com semente 8282: o pacote carrega sem erros e os 15 biomas são encontrados com `/locate`.
+> Os 10 marcos saem com `"size": 0`, e com esse valor o jogo não coloca nenhuma peça (seis buscados, nenhum encontrado).
+> Com `"size": 1`, em mundo novo, `/locate` encontra os 10. O terreno e o encaixe dos marcos ainda não foram vistos no jogo.
+
 ## 1. Recomendação
 
 Uma **dimensão própria** (`<mod>:earth`) com um **`ChunkGenerator` próprio em Java**, que consulta um **plano de regiões** calculado

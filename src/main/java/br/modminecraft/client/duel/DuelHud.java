@@ -2,6 +2,7 @@ package br.modminecraft.client.duel;
 
 import br.modminecraft.ModMinecraft;
 import br.modminecraft.client.input.ClientInput;
+import br.modminecraft.client.appearance.ClientAppearance;
 import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.input.CombatAction;
@@ -66,7 +67,7 @@ public final class DuelHud {
             return;
         }
         Font font = gui.getFont();
-        side(graphics, font, width, false, player.getDisplayName(), player.getSkinTextureLocation(),
+        side(graphics, font, width, false, player.getDisplayName(), ClientAppearance.skinOf(player),
                 state.player().health(), PLAYER_TRAIL);
         side(graphics, font, width, true, Component.translatable("entity.modminecraft.training_rival"), RIVAL_SKIN,
                 state.rival().health(), RIVAL_TRAIL);

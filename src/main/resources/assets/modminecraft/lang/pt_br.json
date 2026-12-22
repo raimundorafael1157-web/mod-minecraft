@@ -59,5 +59,17 @@
   "message.modminecraft.not_dueling": "Você não está em um duelo.",
   "message.modminecraft.duel_already_dueling": "Você já está em um duelo.",
   "message.modminecraft.duel_not_allowed": "Não é possível iniciar um duelo agora.",
-  "message.modminecraft.duel_arena_missing": "A arena não foi carregada. Reabra o mundo e tente de novo."
+  "message.modminecraft.duel_arena_missing": "A arena não foi carregada. Reabra o mundo e tente de novo.",
+  "gui.modminecraft.menu.appearance": "Raça e aparência",
+  "gui.modminecraft.appearance.title": "Raça e Aparência",
+  "gui.modminecraft.appearance.race.human": "Raça: Humano",
+  "gui.modminecraft.appearance.race.saiyan": "Raça: Saiyajin",
+  "gui.modminecraft.appearance.skin.account": "Visual: Minha skin",
+  "gui.modminecraft.appearance.skin.mod": "Visual: Skin do mod",
+  "gui.modminecraft.appearance.fit.standard": "Encaixe do cabelo: Padrão",
+  "gui.modminecraft.appearance.fit.high": "Encaixe do cabelo: Alto",
+  "gui.modminecraft.appearance.tail.on": "Cauda: Sim",
+  "gui.modminecraft.appearance.tail.off": "Cauda: Não",
+  "gui.modminecraft.appearance.confirm": "Confirmar",
+  "gui.modminecraft.appearance.other_races": "Outras raças chegam quando tiverem visual próprio."
 }

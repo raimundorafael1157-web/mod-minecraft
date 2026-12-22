@@ -1,6 +1,8 @@
 package br.modminecraft.client.render;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.client.appearance.ClientAppearance;
+import br.modminecraft.client.appearance.SaiyanLayer;
 import br.modminecraft.client.duel.ClientDuel;
 import br.modminecraft.entity.RivalEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -39,7 +41,9 @@ public final class FighterRenderer<T extends LivingEntity> extends LivingEntityR
     }
 
     static FighterRenderer<AbstractClientPlayer> forPlayer(EntityRendererProvider.Context context, boolean slim) {
-        return new FighterRenderer<>(context, slim, AbstractClientPlayer::getSkinTextureLocation);
+        FighterRenderer<AbstractClientPlayer> renderer = new FighterRenderer<>(context, slim, ClientAppearance::skinOf);
+        renderer.addLayer(new SaiyanLayer<>(renderer));
+        return renderer;
     }
 
     @Override

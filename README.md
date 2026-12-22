@@ -1,6 +1,6 @@
 # Mod Minecraft
 
-Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.1.0: protótipo de combate, com um duelo 1 contra 1
+Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.2.0: protótipo de combate, com um duelo 1 contra 1
 contra um rival controlado pela IA, jogável só com o controle depois de entrar no mundo. O nome exibido ainda é provisório.
 
 ## Jogar
@@ -19,6 +19,9 @@ contra um rival controlado pela IA, jogável só com o controle depois de entrar
 
 Os botões, a zona morta e a sensibilidade mudam no menu. Controles físicos ainda não foram testados: veja o
 [roteiro de testes](docs/TESTES_0.1.0.md). As regras da luta estão em [docs/COMBATE.md](docs/COMBATE.md).
+
+Na primeira entrada em um mundo, o mod pergunta a raça. O **Saiyajin** pode usar a skin da conta, com cabelo 3D por cima, ou a
+skin do mod. Dá para mudar depois em Menu > **Raça e aparência**. O que testar está em [docs/TESTES_0.2.0.md](docs/TESTES_0.2.0.md).
 
 ## Compilar
 

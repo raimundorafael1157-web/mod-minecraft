@@ -51,6 +51,10 @@ final class StepButton extends Button {
 
     private void step(int direction) {
         onStep.accept(direction);
+        refresh();
+    }
+
+    void refresh() {
         setMessage(label.get());
     }
 }

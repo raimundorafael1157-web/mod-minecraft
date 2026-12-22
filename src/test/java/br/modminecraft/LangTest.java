@@ -1,5 +1,8 @@
 package br.modminecraft;
 
+import br.modminecraft.appearance.HairFit;
+import br.modminecraft.appearance.Race;
+import br.modminecraft.appearance.SkinSource;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.duel.DuelManager;
 import br.modminecraft.input.CombatAction;
@@ -37,10 +40,17 @@ class LangTest {
         return Map.of(
                 "action.modminecraft.", Stream.of(CombatAction.values()).map(CombatAction::id).toList(),
                 "gui.modminecraft.icons.", names(PadProfile.values()),
+                "gui.modminecraft.appearance.tail.", List.of("on", "off"),
+                "gui.modminecraft.appearance.", Stream.of(prefixed("race", Race.values()), prefixed("skin", SkinSource.values()),
+                        prefixed("fit", HairFit.values())).flatMap(List::stream).toList(),
                 "gui.modminecraft.result.", names(DuelMatch.Outcome.values()),
                 "message.modminecraft.duel_", names(Stream.of(DuelManager.StartResult.values())
                         .filter(result -> result != DuelManager.StartResult.STARTED).toArray(Enum<?>[]::new)),
                 "key.modminecraft.", find(source("client/input/ModKeys.java"), "= key\\(\"([a-z_]+)\""));
+    }
+
+    private static List<String> prefixed(String group, Enum<?>[] values) {
+        return names(values).stream().map(name -> group + "." + name).toList();
     }
 
     private static List<String> names(Enum<?>[] values) {

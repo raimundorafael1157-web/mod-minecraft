@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 /** Canal de rede do mod. O cliente só envia intenções; dano e resultados vêm do servidor. */
 public final class ModNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ModMinecraft.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static int nextId;
@@ -28,6 +28,8 @@ public final class ModNetwork {
         register(DuelStatePacket.class, NetworkDirection.PLAY_TO_CLIENT, DuelStatePacket::write, DuelStatePacket::read, DuelStatePacket::handle);
         register(MotionPacket.class, NetworkDirection.PLAY_TO_CLIENT, MotionPacket::write, MotionPacket::read, MotionPacket::handle);
         register(DuelEndPacket.class, NetworkDirection.PLAY_TO_CLIENT, DuelEndPacket::write, DuelEndPacket::read, DuelEndPacket::handle);
+        register(AppearanceChoicePacket.class, NetworkDirection.PLAY_TO_SERVER, AppearanceChoicePacket::write, AppearanceChoicePacket::read, AppearanceChoicePacket::handle);
+        register(AppearanceSyncPacket.class, NetworkDirection.PLAY_TO_CLIENT, AppearanceSyncPacket::write, AppearanceSyncPacket::read, AppearanceSyncPacket::handle);
     }
 
     private static <T> void register(Class<T> type, NetworkDirection direction, BiConsumer<T, FriendlyByteBuf> writer,
@@ -38,6 +40,11 @@ public final class ModNetwork {
 
     public static void send(ServerPlayer player, Object packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    /** Envia ao próprio jogador e a todos que o veem. */
+    public static void sendToWatchers(ServerPlayer player, Object packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 
     public static void sendToServer(Object packet) {

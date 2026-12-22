@@ -39,7 +39,7 @@ public final class DuelGameTests {
 
     private DuelGameTests() {}
 
-    private static ServerPlayer player(GameTestHelper helper) {
+    static ServerPlayer player(GameTestHelper helper) {
         // O jogador simulado do Minecraft não tem canal de rede, e o Forge exige um.
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);

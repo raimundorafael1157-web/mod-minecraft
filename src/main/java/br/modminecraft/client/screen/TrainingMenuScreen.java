@@ -29,7 +29,8 @@ public final class TrainingMenuScreen extends PadScreen {
         if (dueling) {
             button(y + 48, "gui.modminecraft.menu.leave", b -> request(DuelRequestPacket.Request.LEAVE));
         } else {
-            button(y + 48, "gui.modminecraft.menu.close", b -> onClose());
+            button(y + 48, "gui.modminecraft.menu.appearance", b -> minecraft.setScreen(new AppearanceScreen(this)));
+            button(y + 72, "gui.modminecraft.menu.close", b -> onClose());
         }
         setInitialFocus(first);
     }
@@ -67,7 +68,7 @@ public final class TrainingMenuScreen extends PadScreen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         int middle = height / 2;
-        panel(graphics, (width - BUTTON_WIDTH) / 2 - 16, middle - 74, (width + BUTTON_WIDTH) / 2 + 16, middle + 50, 0xFFC83C);
+        panel(graphics, (width - BUTTON_WIDTH) / 2 - 16, middle - 74, (width + BUTTON_WIDTH) / 2 + 16, middle + (ClientDuel.isActive() ? 50 : 74), 0xFFC83C);
         graphics.drawCenteredString(font, title, width / 2, height / 2 - 60, 0xFFC83C);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderPadHints(graphics, true);
