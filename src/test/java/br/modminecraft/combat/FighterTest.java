@@ -197,6 +197,20 @@ class FighterTest {
     }
 
     @Test
+    void cancelledChargeNeverStrikes() {
+        f.pressAttack();
+        tick(15);
+        f.cancelAttack();
+        tick(20);
+        assertEquals(FighterState.IDLE, f.state());
+        assertEquals(0, f.attackSerial());
+        f.setGuard(true);
+        f.pressAttack();
+        f.cancelAttack();
+        assertEquals(FighterState.GUARDING, f.state());
+    }
+
+    @Test
     void releaseAllDropsHeldCommands() {
         f.setGuard(true);
         f.releaseAll();

@@ -3,6 +3,7 @@ package br.modminecraft.client.input;
 import br.modminecraft.input.PadButton;
 import br.modminecraft.input.PadProfile;
 import br.modminecraft.input.PadState;
+import br.modminecraft.input.PadSwitcher;
 import br.modminecraft.input.TriggerLatch;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -27,8 +28,10 @@ public final class GlfwGamepadSource implements GamepadSource {
     private static final String EXTRA_MAPPINGS = "modminecraft-gamecontrollerdb.txt";
 
     private final GLFWGamepadState buffer = GLFWGamepadState.create();
-    private final TriggerLatch leftTrigger = new TriggerLatch();
-    private final TriggerLatch rightTrigger = new TriggerLatch();
+    private static final int SLOTS = GLFW.GLFW_JOYSTICK_LAST + 1;
+    private final TriggerLatch[] leftTriggers = latches();
+    private final TriggerLatch[] rightTriggers = latches();
+    private final PadSwitcher switcher = new PadSwitcher(SLOTS);
     private final Set<String> reportedUnmapped = new HashSet<>();
     private boolean mappingsLoaded;
     private int joystick = -1;
@@ -39,8 +42,7 @@ public final class GlfwGamepadSource implements GamepadSource {
         loadExtraMappings();
         if (joystick < 0 || !GLFW.glfwJoystickIsGamepad(joystick)) {
             joystick = -1;
-            leftTrigger.reset();
-            rightTrigger.reset();
+            switcher.reset();
             for (int id = GLFW.GLFW_JOYSTICK_1; id <= GLFW.GLFW_JOYSTICK_LAST; id++) {
                 if (GLFW.glfwJoystickIsGamepad(id)) {
                     joystick = id;
@@ -49,9 +51,10 @@ public final class GlfwGamepadSource implements GamepadSource {
                 reportUnmapped(id);
             }
         }
-        if (joystick < 0) {
-            return null;
-        }
+        return joystick < 0 ? null : describe();
+    }
+
+    private Device describe() {
         String name = GLFW.glfwGetGamepadName(joystick);
         String guid = GLFW.glfwGetJoystickGUID(joystick);
         return new Device(name == null ? "Gamepad" : name, PadProfile.detect(name, guid));
@@ -60,8 +63,37 @@ public final class GlfwGamepadSource implements GamepadSource {
     @Nullable
     @Override
     public PadState read() {
-        if (joystick < 0 || !GLFW.glfwGetGamepadState(joystick, buffer)) {
+        PadState state = joystick < 0 ? null : read(joystick);
+        if (state == null) {
             joystick = -1;
+        }
+        return state;
+    }
+
+    @Nullable
+    @Override
+    public Device switchToUsed() {
+        for (int id = GLFW.GLFW_JOYSTICK_1; id < SLOTS; id++) {
+            if (id != joystick && switcher.startedUse(id, read(id))) {
+                joystick = id;
+                switcher.reset();
+                return describe();
+            }
+        }
+        return null;
+    }
+
+    private static TriggerLatch[] latches() {
+        TriggerLatch[] all = new TriggerLatch[SLOTS];
+        java.util.Arrays.setAll(all, i -> new TriggerLatch());
+        return all;
+    }
+
+    @Nullable
+    private PadState read(int id) {
+        if (!GLFW.glfwJoystickIsGamepad(id) || !GLFW.glfwGetGamepadState(id, buffer)) {
+            leftTriggers[id].reset();
+            rightTriggers[id].reset();
             return null;
         }
         EnumSet<PadButton> down = EnumSet.noneOf(PadButton.class);
@@ -71,10 +103,10 @@ public final class GlfwGamepadSource implements GamepadSource {
                 down.add(all[i]);
             }
         }
-        if (leftTrigger.update(buffer.axes(GLFW.GLFW_GAMEPAD_AXIS_LEFT_TRIGGER))) {
+        if (leftTriggers[id].update(buffer.axes(GLFW.GLFW_GAMEPAD_AXIS_LEFT_TRIGGER))) {
             down.add(PadButton.LT);
         }
-        if (rightTrigger.update(buffer.axes(GLFW.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER))) {
+        if (rightTriggers[id].update(buffer.axes(GLFW.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER))) {
             down.add(PadButton.RT);
         }
         return new PadState(down,

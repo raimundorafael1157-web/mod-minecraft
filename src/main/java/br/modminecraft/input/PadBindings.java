@@ -25,7 +25,11 @@ public final class PadBindings {
         return buttons.get(action);
     }
 
+    /** O botão GUIDE é recusado: o sistema costuma capturá-lo, e a ação ficaria inacessível. */
     public void bind(CombatAction action, PadButton button) {
+        if (button == PadButton.GUIDE) {
+            return;
+        }
         PadButton previous = buttons.get(action);
         for (CombatAction other : CombatAction.values()) {
             if (other != action && buttons.get(other) == button) {

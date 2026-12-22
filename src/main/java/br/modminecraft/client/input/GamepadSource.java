@@ -17,4 +17,10 @@ public interface GamepadSource {
     /** Lê o controle atual; nulo se ele foi desconectado. */
     @Nullable
     PadState read();
+
+    /** Com o controle atual em repouso, passa para outro que tenha começado a ser usado; nulo se nada mudou. */
+    @Nullable
+    default Device switchToUsed() {
+        return null;
+    }
 }

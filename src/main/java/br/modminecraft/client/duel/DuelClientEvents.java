@@ -1,8 +1,10 @@
 package br.modminecraft.client.duel;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.client.input.ClientInput;
 import br.modminecraft.input.ActionHub;
 import br.modminecraft.input.CombatAction;
+import br.modminecraft.input.StickMath;
 import br.modminecraft.network.ActionPacket;
 import br.modminecraft.network.ModNetwork;
 import net.minecraft.client.Minecraft;
@@ -36,9 +38,6 @@ public final class DuelClientEvents {
             VanillaGuiOverlay.JUMP_BAR, VanillaGuiOverlay.MOUNT_HEALTH, VanillaGuiOverlay.ITEM_NAME, VanillaGuiOverlay.CROSSHAIR)
             .map(VanillaGuiOverlay::id).collect(Collectors.toUnmodifiableSet());
 
-    private static float strafe;
-    private static float forward;
-
     private DuelClientEvents() {}
 
     public static void sendEdge(ActionHub.Edge edge) {
@@ -52,7 +51,9 @@ public final class DuelClientEvents {
             return;
         }
         if (edge.action() == CombatAction.ATTACK || edge.action() == CombatAction.GUARD || edge.action() == CombatAction.DODGE) {
-            ModNetwork.sendToServer(new ActionPacket(edge.action(), edge.pressed(), strafe, forward));
+            // Direção lida agora: a do último tick perderia o analógico ou a tecla apertados junto com a esquiva.
+            StickMath.Axis2 move = ClientInput.get().moveDirection();
+            ModNetwork.sendToServer(new ActionPacket(edge.action(), edge.pressed(), edge.cancelled(), -move.x(), -move.y()));
         }
     }
 
@@ -63,8 +64,7 @@ public final class DuelClientEvents {
             return;
         }
         Input input = event.getInput();
-        strafe = input.leftImpulse;
-        forward = input.forwardImpulse;
+        float forward = input.forwardImpulse;
         float factor = ClientDuel.moveFactor();
         input.leftImpulse *= factor;
         input.forwardImpulse *= factor;

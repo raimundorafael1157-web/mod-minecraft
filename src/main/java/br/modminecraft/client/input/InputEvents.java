@@ -20,6 +20,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
 
 /** Liga o {@link ClientInput} ao ciclo do jogo: câmera por quadro, movimento e ações por tick. */
 @Mod.EventBusSubscriber(modid = ModMinecraft.MOD_ID, value = Dist.CLIENT)
@@ -59,6 +60,8 @@ public final class InputEvents {
         }
         ClientInput input = ClientInput.get();
         input.tick();
+        // Leitura extra no início do tick: sem ela, a ação esperaria mais um quadro inteiro.
+        input.pollFrame();
         Minecraft mc = Minecraft.getInstance();
         for (ActionHub.Edge edge : input.drainEdges()) {
             DuelClientEvents.sendEdge(edge);
@@ -75,8 +78,8 @@ public final class InputEvents {
             return;
         }
         Input input = event.getInput();
-        input.jumping |= clientInput.isDown(CombatAction.ASCEND);
-        input.shiftKeyDown |= clientInput.isDown(CombatAction.DESCEND);
+        input.jumping |= clientInput.isPadDown(CombatAction.ASCEND);
+        input.shiftKeyDown |= clientInput.isPadDown(CombatAction.DESCEND);
         StickMath.Axis2 stick = clientInput.moveStick();
         if (!stick.isZero()) {
             boolean slow = event.getEntity() instanceof LocalPlayer player && player.isMovingSlowly();
@@ -93,10 +96,20 @@ public final class InputEvents {
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
         ClientInput.get().markKeyboardUsed();
+        if (event.getAction() == GLFW.GLFW_PRESS) {
+            ClientInput.get().keyPressed(key -> key.matches(event.getKey(), event.getScanCode()));
+        }
     }
 
     @SubscribeEvent
     public static void onMouse(InputEvent.MouseButton.Pre event) {
         ClientInput.get().markKeyboardUsed();
+    }
+
+    @SubscribeEvent
+    public static void onMouseHandled(InputEvent.MouseButton.Post event) {
+        if (event.getAction() == GLFW.GLFW_PRESS) {
+            ClientInput.get().keyPressed(key -> key.matchesMouse(event.getButton()));
+        }
     }
 }

@@ -6,6 +6,7 @@ import br.modminecraft.client.input.ClientInput;
 import br.modminecraft.input.CombatAction;
 import br.modminecraft.input.PadButton;
 import br.modminecraft.input.PadProfile;
+import br.modminecraft.input.StickMath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -61,6 +62,7 @@ public final class GamepadConfigScreen extends PadScreen {
         int bottom = top + 28 + 5 * 22 + 6;
         addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.reset"), b -> {
             ClientInput.get().bindings().reset();
+            ClientConfig.saveBindings(ClientInput.get().bindings());
             rebuildKeepingFocus();
         }).bounds(left, bottom, CELL_WIDTH + 49, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
@@ -96,8 +98,18 @@ public final class GamepadConfigScreen extends PadScreen {
         }
         if (button != PadButton.GUIDE) {
             ClientInput.get().bindings().bind(waitingFor, button);
+            // Salva já: a tela pode ser fechada pelo duelo ou junto com o jogo.
+            ClientConfig.saveBindings(ClientInput.get().bindings());
             waitingFor = null;
             rebuildKeepingFocus();
+        }
+    }
+
+    /** O analógico vira direcional nas telas; esperando um botão, ele não pode ser gravado no lugar. */
+    @Override
+    public void padStick(StickMath.Axis2 stick) {
+        if (waitingFor == null) {
+            super.padStick(stick);
         }
     }
 
