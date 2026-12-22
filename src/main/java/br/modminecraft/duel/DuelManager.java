@@ -28,6 +28,10 @@ public final class DuelManager {
         if (player.isSpectator() || !player.isAlive() || player.isSleeping()) {
             return StartResult.NOT_ALLOWED;
         }
+        // Sobra de um retorno que não pôde ser concluído: resolver antes de gravar outro por cima.
+        if (ReturnPoint.exists(player) && !ReturnPoint.restore(player)) {
+            return StartResult.NOT_ALLOWED;
+        }
         ServerLevel level = player.server.getLevel(TrainingArena.DIMENSION);
         if (level == null) {
             return StartResult.ARENA_MISSING;
@@ -36,6 +40,11 @@ public final class DuelManager {
         // Registrado antes de começar: o teletransporte de ida já precisa das proteções do duelo.
         SESSIONS.put(player.getUUID(), session);
         session.start();
+        if (player.level() != level) {
+            // Outro mod impediu a viagem.
+            movedAway(player);
+            return StartResult.NOT_ALLOWED;
+        }
         return StartResult.STARTED;
     }
 
@@ -50,11 +59,11 @@ public final class DuelManager {
         }
     }
 
-    /** Encerra ou abandona o duelo e devolve o jogador. */
+    /** Encerra ou abandona o duelo e devolve o jogador. Fora de um duelo, serve de saída para quem ficou na arena. */
     public static boolean leave(ServerPlayer player) {
         DuelSession session = SESSIONS.remove(player.getUUID());
         if (session == null) {
-            return false;
+            return ReturnPoint.rescue(player);
         }
         session.close();
         ReturnPoint.restore(player);
@@ -64,8 +73,11 @@ public final class DuelManager {
 
     /** O jogador saiu do servidor: o retorno fica gravado e acontece na próxima entrada. */
     static void disconnect(ServerPlayer player) {
-        DuelSession session = SESSIONS.remove(player.getUUID());
+        DuelSession session = SESSIONS.get(player.getUUID());
         if (session != null) {
+            // Ainda em duelo: o item na mão do cursor volta ao inventário antes da gravação, em vez de cair na arena.
+            player.doCloseContainer();
+            SESSIONS.remove(player.getUUID());
             session.close();
         }
     }
@@ -75,8 +87,7 @@ public final class DuelManager {
         DuelSession session = SESSIONS.remove(player.getUUID());
         if (session != null) {
             session.close();
-            ReturnPoint.freezeVitals(player);
-            ReturnPoint.clear(player);
+            ReturnPoint.restoreState(player);
             ModNetwork.send(player, new DuelEndPacket());
         }
     }
@@ -84,8 +95,11 @@ public final class DuelManager {
     static void tickAll() {
         List<DuelSession> active = new ArrayList<>(SESSIONS.values());
         for (DuelSession session : active) {
-            if (session.player().level().dimension() != TrainingArena.DIMENSION) {
-                movedAway(session.player());
+            ServerPlayer player = session.player();
+            if (player.level().dimension() != TrainingArena.DIMENSION) {
+                movedAway(player);
+            } else if (player.isSpectator()) {
+                leave(player);
             } else {
                 session.tick();
             }
