@@ -44,7 +44,8 @@ public final class DuelHud {
     private static final float TRAIL_PER_SECOND = 30;
 
     private static final int FRAME = 0xD0141A22;
-    private static final int EMPTY = 0xFF3A1A1A;
+    private static final int EMPTY = 0xFF241A20;
+    private static final int TRAIL_COLOR = 0xFFF02828;
     private static final int PLAYER_COLOR = 0xFF4FA8FF;
     private static final int RIVAL_COLOR = 0xFFFF7A3C;
     private static final int GOLD = 0xFFC83C;
@@ -103,22 +104,23 @@ public final class DuelHud {
         int x = mirrored ? width - outer - barWidth : outer;
         bar(graphics, x, barWidth, health, trail.update(health), low, mirrored);
 
-        FormattedCharSequence text = fit(font, name, barWidth);
+        // O nome pode avançar um pouco sob o relógio: é o que deixa caber em janelas pequenas.
+        FormattedCharSequence text = fit(font, name, barWidth + 14);
         graphics.drawString(font, text, mirrored ? x + barWidth - font.width(text) : x, NAME_TOP, 0xFFFFFF);
     }
 
-    /** Vida cheia encosta no relógio; o dano esvazia a partir das pontas externas, como nos jogos de luta. */
+    /** A vida que resta fica junto do retrato; o dano esvazia do centro da tela para fora. */
     private static void bar(GuiGraphics graphics, int x, int width, float health, float trail, boolean low, boolean mirrored) {
         for (int row = -2; row < BAR_HEIGHT + 2; row++) {
             slice(graphics, x - 2, width + 4, width + 4, row, mirrored, FRAME);
         }
         int filled = filled(width, health);
         int trailing = filled(width, trail);
-        int top = low ? 0xFFFFC04C : 0xFF9CF884;
-        int bottom = low ? 0xFFD83A18 : 0xFF168A3A;
+        int top = low ? 0xFFFFD860 : 0xFF9CF884;
+        int bottom = low ? 0xFFE08A18 : 0xFF168A3A;
         for (int row = 0; row < BAR_HEIGHT; row++) {
             slice(graphics, x, width, width, row, mirrored, EMPTY);
-            slice(graphics, x, width, trailing, row, mirrored, 0xFFF0F0F0);
+            slice(graphics, x, width, trailing, row, mirrored, TRAIL_COLOR);
             slice(graphics, x, width, filled, row, mirrored, FastColor.ARGB32.lerp(row / (BAR_HEIGHT - 1F), top, bottom));
         }
     }
@@ -126,7 +128,7 @@ public final class DuelHud {
     /** Uma linha da barra, deslocada conforme a altura para inclinar as pontas. */
     private static void slice(GuiGraphics graphics, int x, int width, int filled, int row, boolean mirrored, int color) {
         int shift = Math.floorDiv(row - BAR_HEIGHT / 2, SLANT);
-        int from = mirrored ? x + shift : x + width - filled - shift;
+        int from = mirrored ? x + width - filled + shift : x - shift;
         graphics.fill(from, BAR_TOP + row, from + filled, BAR_TOP + row + 1, color);
     }
 
@@ -136,9 +138,9 @@ public final class DuelHud {
 
     private static void renderClock(GuiGraphics graphics, Font font, DuelStatePacket state, int middle) {
         int half = CLOCK_WIDTH / 2 - 4;
-        graphics.fill(middle - half, TOP - 2, middle + half, TOP + 19, FRAME);
-        graphics.fill(middle - half, TOP + 19, middle + half, TOP + 20, 0xFF000000 | GOLD);
-        graphics.drawCenteredString(font, clock(state.fightTicks()), middle, TOP + 5, 0xFFFFFF);
+        graphics.fill(middle - half, TOP - 2, middle + half, TOP + 15, FRAME);
+        graphics.fill(middle - half, TOP + 15, middle + half, TOP + 16, 0xFF000000 | GOLD);
+        graphics.drawCenteredString(font, clock(state.fightTicks()), middle, TOP + 3, 0xFFFFFF);
     }
 
     // ---- Combo ----
@@ -173,7 +175,7 @@ public final class DuelHud {
     // ---- Avisos no centro ----
 
     private static void renderPhase(GuiGraphics graphics, Font font, DuelStatePacket state, float partialTick, int width, int height) {
-        int middle = height / 3 + 8;
+        int middle = height * 3 / 10;
         // Antes do primeiro tick a contagem ainda espera a arena carregar: sem animação.
         float time = state.phaseTicks() == 0 ? 0 : state.phaseTicks() + partialTick;
         switch (state.phase()) {
@@ -251,7 +253,7 @@ public final class DuelHud {
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
-    /** Rastro branco do dano recente: espera um instante e desce no mesmo ritmo com qualquer taxa de quadros. */
+    /** Rastro vermelho do dano recente: espera um instante e desce no mesmo ritmo com qualquer taxa de quadros. */
     private static final class Trail {
         private float shown = CombatBalance.MAX_HEALTH;
         private float lastHealth = CombatBalance.MAX_HEALTH;

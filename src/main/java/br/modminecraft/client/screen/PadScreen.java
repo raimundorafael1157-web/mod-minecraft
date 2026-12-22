@@ -14,7 +14,11 @@ import org.lwjgl.glfw.GLFW;
 public abstract class PadScreen extends Screen {
     private static final float STICK_THRESHOLD = 0.6F;
     private static final long REPEAT_DELAY_MS = 220;
+    private static final double MOUSE_THRESHOLD = 4;
     private long nextStickMove;
+    private double mouseTravel;
+    private double lastMouseX = Double.NaN;
+    private double lastMouseY;
 
     protected PadScreen(Component title) {
         super(title);
@@ -49,6 +53,27 @@ public abstract class PadScreen extends Screen {
         }
     }
 
+    /** Só um movimento de verdade devolve a vez ao mouse; o jogo recentraliza o cursor ao abrir a tela. */
+    @Override
+    public void mouseMoved(double x, double y) {
+        if (!Double.isNaN(lastMouseX)) {
+            mouseTravel += Math.abs(x - lastMouseX) + Math.abs(y - lastMouseY);
+        }
+        lastMouseX = x;
+        lastMouseY = y;
+        if (mouseTravel > MOUSE_THRESHOLD) {
+            mouseTravel = 0;
+            ClientInput.get().markKeyboardUsed();
+        }
+    }
+
+    /** Com o controle em uso, o cursor parado não destaca um segundo botão. */
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        boolean pad = ClientInput.get().isGamepadActive();
+        super.render(graphics, pad ? -1 : mouseX, pad ? -1 : mouseY, partialTick);
+    }
+
     protected void padBack() {
         if (shouldCloseOnEsc()) {
             onClose();
@@ -79,6 +104,8 @@ public abstract class PadScreen extends Screen {
             hint.append("   ").append(ButtonGlyphs.of(PadButton.B, profile)).append(" ")
                     .append(Component.translatable("gui.modminecraft.hint.back"));
         }
+        int half = font.width(hint) / 2 + 6;
+        graphics.fill(width / 2 - half, height - 15, width / 2 + half, height - 1, 0x90000000);
         graphics.drawCenteredString(font, hint, width / 2, height - 12, 0xFFFFFF);
     }
 
