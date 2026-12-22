@@ -8,6 +8,7 @@ import br.modminecraft.duel.DuelSession;
 import br.modminecraft.duel.ReturnPoint;
 import br.modminecraft.duel.TrainingArena;
 import br.modminecraft.entity.RivalEntity;
+import br.modminecraft.registry.ModEntities;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -656,6 +657,26 @@ public final class ArenaGameTests {
                 DuelManager.leave(players[i]);
             }
             done(helper, players);
+        });
+    }
+
+    /** O chunk do jogador só é ativado quando a fila do servidor permite; a arena não pode depender dele para manter o adversário. */
+    @GameTest(template = EMPTY, timeoutTicks = 200, batch = "newArenas")
+    public static void rivalSurvivesWhilePlayerChunksAreDelayed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel().getServer().getLevel(TrainingArena.DIMENSION);
+        TrainingArena arena = new TrainingArena(300);
+        arena.keepLoaded(level);
+        arena.ensureBuilt(level);
+        RivalEntity rival = ModEntities.RIVAL.get().create(level);
+        rival.setPos(arena.rivalStart());
+        level.addFreshEntity(rival);
+        helper.onEachTick(() -> rival.command(Vec3.ZERO, 0));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(!rival.isRemoved(), "adversário removido: " + rival.getRemovalReason());
+            helper.assertTrue(level.isPositionEntityTicking(rival.blockPosition()) && rival.tickCount > 40, "arena parada; ticks do adversário: " + rival.tickCount);
+            rival.discard();
+            arena.release(level);
+            helper.succeed();
         });
     }
 

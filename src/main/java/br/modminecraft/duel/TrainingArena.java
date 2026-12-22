@@ -60,11 +60,11 @@ public record TrainingArena(int slot) {
         return new AABB(centerX() - HALF, FLOOR_Y, -HALF, centerX() + HALF, CEILING_Y, HALF);
     }
 
-    void keepLoaded(ServerLevel level) {
+    public void keepLoaded(ServerLevel level) {
         level.getChunkSource().addRegionTicket(TICKET, chunk(), TICKET_RADIUS, chunk());
     }
 
-    void release(ServerLevel level) {
+    public void release(ServerLevel level) {
         level.getChunkSource().removeRegionTicket(TICKET, chunk(), TICKET_RADIUS, chunk());
     }
 
