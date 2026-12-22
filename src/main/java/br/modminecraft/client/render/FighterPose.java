@@ -54,8 +54,8 @@ record FighterPose(Angles torso, Angles head, Angles rightArm, Angles leftArm, A
             a(0.5F, 0, 0.7F), a(-0.9F, 0.3F, -0.5F), a(-1.75F, 0.25F, 0), a(0.15F, 0, 0));
     private static final FighterPose FINISHER_READY = standing(a(0.55F, 0.7F, 0), a(-0.2F, 0, 0),
             a(0.6F, 0, 0.3F), a(-1.2F, 0.4F, 0), a(0.65F, 0.2F, 0), a(-0.65F, 0, 0));
-    private static final FighterPose FINISHER_HIT = standing(a(-0.2F, -0.6F, 0), a(-0.35F, 0, 0),
-            a(-2.7F, 0, 0), a(0.6F, 0, -0.5F), a(-1.1F, 0, 0), a(0.2F, 0, 0));
+    private static final FighterPose FINISHER_HIT = standing(a(-0.12F, -0.6F, 0), a(-0.35F, 0, 0),
+            a(-2.35F, 0, 0), a(0.6F, 0, -0.5F), a(-1.1F, 0, 0), a(0.2F, 0, 0));
     private static final FighterPose CHARGED_HIT = standing(a(0.5F, -1, 0), a(-0.1F, 0, 0),
             a(-1.57F, 0, 0), a(0.9F, 0, -0.5F), a(0.85F, 0, 0), a(-0.8F, 0, 0));
 
