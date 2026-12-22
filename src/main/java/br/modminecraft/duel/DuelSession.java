@@ -151,6 +151,15 @@ public final class DuelSession {
         }
     }
 
+    /** Botão solto à força (menu, janela sem foco, controle perdido): a carga some sem virar golpe. */
+    public void onCancel(CombatAction action) {
+        if (action == CombatAction.ATTACK) {
+            match.player().cancelAttack();
+        } else {
+            onAction(action, false, 0, 0);
+        }
+    }
+
     public boolean requestRematch() {
         if (match.phase() != DuelMatch.Phase.RESULTS) {
             return false;

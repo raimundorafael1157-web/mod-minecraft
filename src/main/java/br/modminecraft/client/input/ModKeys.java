@@ -1,6 +1,7 @@
 package br.modminecraft.client.input;
 
 import br.modminecraft.input.CombatAction;
+import br.modminecraft.input.StickMath;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Teclas do mod. Ataque, defesa, subir e descer reaproveitam as teclas vanilla correspondentes. */
 public final class ModKeys {
@@ -31,7 +33,7 @@ public final class ModKeys {
         event.register(MENU);
     }
 
-    static Set<CombatAction> currentlyDown() {
+    static EnumSet<CombatAction> currentlyDown() {
         EnumSet<CombatAction> down = EnumSet.noneOf(CombatAction.class);
         for (CombatAction action : CombatAction.values()) {
             KeyMapping key = keyFor(action);
@@ -40,6 +42,23 @@ public final class ModKeys {
             }
         }
         return down;
+    }
+
+    /** Ações da tecla que acabou de ser apertada e que o jogo aceitou (sem tela aberta nem atalho de F3). */
+    static Set<CombatAction> pressedBy(Predicate<KeyMapping> trigger) {
+        EnumSet<CombatAction> pressed = currentlyDown();
+        pressed.removeIf(action -> !trigger.test(keyFor(action)));
+        return pressed;
+    }
+
+    /** Direção pedida pelas teclas de movimento, no mesmo formato do analógico (Y negativo para a frente). */
+    static StickMath.Axis2 moveDirection() {
+        var options = Minecraft.getInstance().options;
+        return new StickMath.Axis2(axis(options.keyRight, options.keyLeft), axis(options.keyDown, options.keyUp));
+    }
+
+    private static float axis(KeyMapping positive, KeyMapping negative) {
+        return (positive.isDown() ? 1 : 0) - (negative.isDown() ? 1 : 0);
     }
 
     static Component label(CombatAction action) {

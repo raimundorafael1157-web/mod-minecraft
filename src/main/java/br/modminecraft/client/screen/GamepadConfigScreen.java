@@ -72,6 +72,7 @@ public final class GamepadConfigScreen extends PadScreen {
         int half = COLUMNS * cell / 2 - 2;
         addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.reset"), b -> {
             ClientInput.get().bindings().reset();
+            ClientConfig.saveBindings(ClientInput.get().bindings());
             rebuildKeepingFocus();
         }).bounds(left, bottom, half, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
@@ -107,6 +108,8 @@ public final class GamepadConfigScreen extends PadScreen {
         }
         if (button != PadButton.GUIDE) {
             ClientInput.get().bindings().bind(waitingFor, button);
+            // Salva já: a tela pode ser fechada pelo duelo ou junto com o jogo.
+            ClientConfig.saveBindings(ClientInput.get().bindings());
             waitingFor = null;
             rebuildKeepingFocus();
         }
