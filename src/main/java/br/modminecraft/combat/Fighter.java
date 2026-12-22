@@ -58,7 +58,7 @@ public final class Fighter {
     public void setGuard(boolean held) {
         guardHeld = held;
         if (held && canCancel()) {
-            comboStep = 0;
+            leaveAttack();
             enter(FighterState.GUARDING);
         } else if (!held && state == FighterState.GUARDING) {
             enter(FighterState.IDLE);
@@ -70,11 +70,11 @@ public final class Fighter {
         if (dodgeCooldown > 0 || !canCancel()) {
             return false;
         }
-        comboStep = 0;
+        leaveAttack();
         lightQueued = false;
         dodgeCooldown = CombatBalance.DODGE_COOLDOWN;
         // Um a mais porque o tick seguinte já desconta um antes de checar os acertos.
-        invulnerable = CombatBalance.DODGE_INVULNERABILITY + 1;
+        invulnerable = Math.max(invulnerable, CombatBalance.DODGE_INVULNERABILITY + 1);
         enter(FighterState.DODGING);
         return true;
     }
@@ -92,7 +92,8 @@ public final class Fighter {
     private boolean canCancel() {
         return switch (state) {
             case IDLE, CHARGING, GUARDING -> true;
-            case ATTACKING -> stateTicks > attack.startup + attack.active;
+            // O golpe final não se cancela: errá-lo de propósito recomeçaria a sequência antes de o alvo se recuperar.
+            case ATTACKING -> attack != AttackType.FINISHER && stateTicks > attack.startup + attack.active;
             default -> false;
         };
     }
@@ -104,13 +105,12 @@ public final class Fighter {
         stateTicks++;
         invulnerable = Math.max(0, invulnerable - 1);
         dodgeCooldown = Math.max(0, dodgeCooldown - 1);
+        // A janela para durante o aperto: vale o momento em que o botão foi pressionado.
+        if (state != FighterState.ATTACKING && state != FighterState.CHARGING && comboWindow > 0 && --comboWindow == 0) {
+            comboStep = 0;
+        }
         switch (state) {
-            case IDLE -> {
-                if (comboWindow > 0 && --comboWindow == 0) {
-                    comboStep = 0;
-                }
-                resumeHeldInput();
-            }
+            case IDLE -> resumeHeldInput();
             case CHARGING -> {
                 if (stateTicks >= CombatBalance.MAX_CHARGE_TICKS) {
                     releaseAttack();
@@ -157,20 +157,36 @@ public final class Fighter {
         attack = type;
         attackSerial++;
         strikeSpent = false;
+        // Quem ataca abre mão da proteção de quem acabou de levantar.
+        invulnerable = 0;
         lightQueued = false;
         enter(FighterState.ATTACKING);
     }
 
     private void finishAttack() {
-        boolean chainContinues = attack != AttackType.CHARGED && attack != AttackType.FINISHER;
-        comboStep = chainContinues ? (comboStep + 1) % AttackType.chainLength() : 0;
-        comboWindow = CombatBalance.COMBO_WINDOW;
+        advanceChain(0);
         if (lightQueued) {
             startAttack(AttackType.light(comboStep));
             stateTicks = 1;
         } else {
             recover();
         }
+    }
+
+    /**
+     * Recuperação cancelada por defesa ou esquiva: a sequência continua de onde estava e a janela termina no mesmo
+     * tick que terminaria sem o cancelamento. Se voltasse ao primeiro golpe, o combo seria infinito.
+     */
+    private void leaveAttack() {
+        if (state == FighterState.ATTACKING) {
+            advanceChain(attack.duration() + 1 - stateTicks);
+        }
+    }
+
+    private void advanceChain(int recoveryLeft) {
+        boolean chainContinues = attack != AttackType.CHARGED && attack != AttackType.FINISHER;
+        comboStep = chainContinues ? (comboStep + 1) % AttackType.chainLength() : 0;
+        comboWindow = CombatBalance.COMBO_WINDOW + recoveryLeft;
     }
 
     private void enter(FighterState next) {
@@ -208,6 +224,10 @@ public final class Fighter {
                 return HitResult.GUARD_BROKEN;
             }
             return HitResult.BLOCKED;
+        }
+        if (state == FighterState.LAUNCHED) {
+            // No ar o golpe causa dano, mas não prolonga a queda; contra a parede isso prenderia o alvo para sempre.
+            return HitResult.HIT;
         }
         interrupt(incoming.launches ? FighterState.LAUNCHED : FighterState.HIT_STUN, incoming.hitStun);
         return HitResult.HIT;
