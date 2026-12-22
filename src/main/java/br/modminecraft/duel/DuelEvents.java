@@ -48,6 +48,7 @@ public final class DuelEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ReturnPoint.restore(player);
+            TrainingArena.preload(player.server);
         }
     }
 
