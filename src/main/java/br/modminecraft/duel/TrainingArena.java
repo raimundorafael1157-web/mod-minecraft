@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
+
 /**
  * Arena simples numa dimensão só do mod, para nunca tocar no mundo do jogador. Cada duelo simultâneo
  * usa uma vaga distante das outras.
@@ -32,6 +34,9 @@ public record TrainingArena(int slot) {
     private static final int RING_HALF = 12;
     private static final int PILLAR_OFFSET = HALF + 3;
     private static final int PILLAR_HEIGHT = 9;
+    /** Mantém a arena ativa durante o duelo, mesmo com distância de simulação baixa. */
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("modminecraft_duel", Comparator.comparingLong(ChunkPos::toLong));
+    private static final int TICKET_RADIUS = 4;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final TicketType<Integer> PRELOAD = TicketType.create(ModMinecraft.MOD_ID + ":arena", Integer::compare, 600);
@@ -55,6 +60,18 @@ public record TrainingArena(int slot) {
         return new AABB(centerX() - HALF, FLOOR_Y, -HALF, centerX() + HALF, CEILING_Y, HALF);
     }
 
+    public void keepLoaded(ServerLevel level) {
+        level.getChunkSource().addRegionTicket(TICKET, chunk(), TICKET_RADIUS, chunk());
+    }
+
+    public void release(ServerLevel level) {
+        level.getChunkSource().removeRegionTicket(TICKET, chunk(), TICKET_RADIUS, chunk());
+    }
+
+    private ChunkPos chunk() {
+        return new ChunkPos(new BlockPos(centerX(), FLOOR_Y, 0));
+    }
+
     /** Pede os chunks em segundo plano, para o primeiro duelo não parar o servidor enquanto os gera. */
     static void preload(MinecraftServer server) {
         ServerLevel level = server.getLevel(DIMENSION);
@@ -64,12 +81,9 @@ public record TrainingArena(int slot) {
         }
     }
 
-    /** Monta a arena na primeira vez; depois disso apenas confirma que ela existe. */
+    /** Monta a arena, ou conserta o que faltar e retira o que sobrar; blocos já certos não são tocados. */
     public void ensureBuilt(ServerLevel level) {
-        BlockPos marker = new BlockPos(centerX() - HALF - 1, CEILING_Y, -HALF - 1);
-        if (level.getBlockState(marker).is(Blocks.BARRIER)) {
-            return;
-        }
+        clearInside(level);
         paintFloor(level);
         raisePillars(level);
         BlockState barrier = Blocks.BARRIER.defaultBlockState();
@@ -86,6 +100,14 @@ public record TrainingArena(int slot) {
         }
     }
 
+    private void clearInside(ServerLevel level) {
+        BlockPos.betweenClosed(centerX() - HALF, FLOOR_Y, -HALF, centerX() + HALF - 1, CEILING_Y - 1, HALF - 1).forEach(pos -> {
+            if (!level.getBlockState(pos).isAir()) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+            }
+        });
+    }
+
     /** Piso claro e pouco contrastado no centro; a linha branca avisa onde fica o limite. */
     private void paintFloor(ServerLevel level) {
         for (int x = -HALF; x < HALF; x++) {
@@ -97,6 +119,8 @@ public record TrainingArena(int slot) {
                     set(level, x, FLOOR_Y - 1, z, Blocks.QUARTZ_BRICKS.defaultBlockState());
                 } else if (edge < RING_HALF - 1) {
                     set(level, x, FLOOR_Y - 1, z, Blocks.SMOOTH_STONE.defaultBlockState());
+                } else {
+                    set(level, x, FLOOR_Y - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
                 }
             }
         }
