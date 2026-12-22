@@ -131,4 +131,124 @@ class RivalBrainTest {
         assertEquals(0.30, guards / (double) trials, 0.03);
         assertEquals(0.15, dodges / (double) trials, 0.03);
     }
+
+    /** Primeira reação a um ataque novo que começa depois de {@code quiet} ticks; -1 se não reagiu. */
+    private static int reactionTime(long seed, int quiet) {
+        RivalBrain brain = new RivalBrain(new Random(seed));
+        Fighter self = new Fighter();
+        for (int i = 0; i < quiet + 30; i++) {
+            brain.tick(self, new RivalBrain.Sight(i >= quiet), 4);
+            if (self.state() != FighterState.IDLE) {
+                return i - quiet;
+            }
+            self.tick(true);
+        }
+        return -1;
+    }
+
+    @Test
+    void reactionStaysInsideConfiguredWindow() {
+        int reactions = 0;
+        for (long seed = 0; seed < 2000; seed++) {
+            int time = reactionTime(seed, 20 + (int) (seed % 5));
+            if (time >= 0) {
+                reactions++;
+                assertTrue(time >= CombatBalance.AI_MIN_REACTION && time <= CombatBalance.AI_MAX_REACTION, "reagiu em " + time);
+            }
+        }
+        assertTrue(reactions > 600, "reações: " + reactions);
+    }
+
+    @Test
+    void eachAttackIsASeparateOpportunity() {
+        int guards = 0;
+        int trials = 4000;
+        for (long seed = 0; seed < trials; seed++) {
+            RivalBrain brain = new RivalBrain(new Random(seed));
+            Fighter self = new Fighter();
+            boolean guarded = false;
+            for (int i = 0; i < 40; i++) {
+                brain.tick(self, new RivalBrain.Sight(1 + Math.min(1, i / 20)), 4);
+                guarded |= self.state() == FighterState.GUARDING;
+                self.tick(true);
+            }
+            if (guarded) guards++;
+        }
+        // Duas chances de 30%.
+        assertEquals(1 - 0.7 * 0.7, guards / (double) trials, 0.04);
+    }
+
+    @Test
+    void guardIsNotHeldForeverUnderConstantAttack() {
+        for (long seed = 0; seed < 300; seed++) {
+            RivalBrain brain = new RivalBrain(new Random(seed));
+            Fighter self = new Fighter();
+            for (int i = 0; i < 2000; i++) {
+                brain.tick(self, new RivalBrain.Sight(1 + i / 10), 4);
+                self.tick(true);
+                assertTrue(self.state() != FighterState.GUARDING || self.stateTicks() < 60, "seed " + seed);
+            }
+        }
+    }
+
+    @Test
+    void neverDodgesIntoTheBarrier() {
+        int dodges = 0;
+        for (long seed = 0; seed < 1000; seed++) {
+            boolean leftBlocked = seed % 2 == 0;
+            RivalBrain.Room room = leftBlocked ? new RivalBrain.Room(0.5, 20, 20) : new RivalBrain.Room(20, 0.5, 20);
+            RivalBrain brain = new RivalBrain(new Random(seed));
+            Fighter self = new Fighter();
+            for (int i = 0; i < 25; i++) {
+                RivalBrain.Move move = brain.tick(self, new RivalBrain.Sight(true), 4, room);
+                if (move.dodged()) {
+                    dodges++;
+                    assertEquals(leftBlocked, move.strafe() < 0, "seed " + seed);
+                }
+                self.tick(true);
+            }
+        }
+        assertTrue(dodges > 50, "esquivas: " + dodges);
+    }
+
+    @Test
+    void doesNotSwingAtTargetsOutOfReach() {
+        for (long seed = 0; seed < 200; seed++) {
+            RivalBrain brain = new RivalBrain(new Random(seed));
+            Fighter self = new Fighter();
+            for (int i = 0; i < 400; i++) {
+                // O alvo fica perto o bastante para provocar o ataque e foge para longe.
+                double distance = i % 80 < 6 ? 2 : 7;
+                int before = self.attackSerial();
+                brain.tick(self, new RivalBrain.Sight(false), distance);
+                assertTrue(distance < 3 || self.attackSerial() == before, "bateu no vazio, seed " + seed);
+                self.tick(true);
+                self.spendStrike();
+            }
+        }
+    }
+
+    @Test
+    void chargeTimingVaries() {
+        EnumSet<FighterState> seen = EnumSet.noneOf(FighterState.class);
+        java.util.Set<Integer> holds = new java.util.HashSet<>();
+        for (long seed = 0; seed < 300; seed++) {
+            RivalBrain brain = new RivalBrain(new Random(seed));
+            Fighter self = new Fighter();
+            int held = 0;
+            for (int i = 0; i < 300; i++) {
+                int before = self.attackSerial();
+                brain.tick(self, new RivalBrain.Sight(false), 2);
+                seen.add(self.state());
+                if (self.attackSerial() != before && self.attack() == AttackType.CHARGED) {
+                    holds.add(held);
+                }
+                self.tick(true);
+                held = self.state() == FighterState.CHARGING ? self.stateTicks() : 0;
+            }
+        }
+        assertTrue(seen.contains(FighterState.CHARGING));
+        assertTrue(holds.size() >= 8, "tempos de carga: " + holds);
+        assertTrue(holds.stream().allMatch(h -> h >= CombatBalance.CHARGE_TICKS), holds.toString());
+    }
 }

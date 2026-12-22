@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
@@ -173,15 +174,28 @@ public final class DuelSession {
 
     private Vec3 driveRival() {
         double distance = rival.distanceTo(player);
-        RivalBrain.Move move = brain.tick(match.rival(), RivalBrain.Sight.of(match.player()), distance);
         Vec3 toPlayer = flatDirection(rival.position(), player.position(), rival.getYRot());
         Vec3 left = toPlayer.yRot(Mth.HALF_PI);
+        RivalBrain.Room room = new RivalBrain.Room(roomTowards(left), roomTowards(left.reverse()), roomTowards(toPlayer.reverse()));
+        RivalBrain.Move move = brain.tick(match.rival(), RivalBrain.Sight.of(match.player()), distance, room);
         if (move.dodged()) {
             move(rival, dodgeMotion(left.scale(move.strafe() >= 0 ? 1 : -1)));
             return Vec3.ZERO;
         }
         float forward = distance < LUNGE_STOP_DISTANCE && move.forward() > 0 ? 0 : move.forward();
         return toPlayer.scale(forward).add(left.scale(move.strafe())).scale(RIVAL_SPEED);
+    }
+
+    /** Quanto o rival pode andar nesta direção horizontal até a barreira. */
+    private double roomTowards(Vec3 direction) {
+        AABB inner = arena.bounds().deflate(rival.getBbWidth() / 2, 0, rival.getBbWidth() / 2);
+        double x = roomOnAxis(rival.getX(), direction.x, inner.minX, inner.maxX);
+        double z = roomOnAxis(rival.getZ(), direction.z, inner.minZ, inner.maxZ);
+        return Math.max(0, Math.min(x, z));
+    }
+
+    private static double roomOnAxis(double position, double direction, double min, double max) {
+        return Math.abs(direction) < 1.0e-3 ? CombatBalance.ARENA_SIZE : ((direction > 0 ? max : min) - position) / direction;
     }
 
     private void steerRival(Vec3 walk) {
