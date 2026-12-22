@@ -79,4 +79,28 @@ class DuelMatchTest {
         assertEquals(0, match.playerStats().maxCombo());
         assertEquals(1, match.playerStats().damage(), 1e-4);
     }
+
+    @Test
+    void simultaneousStrikesTradeAndEachLandsOnce() {
+        tick(60);
+        for (Fighter f : new Fighter[]{match.player(), match.rival()}) {
+            f.pressAttack();
+            f.releaseAttack();
+        }
+        int trades = 0;
+        for (int i = 0; i < 30; i++) {
+            tick(1);
+            boolean player = match.player().isStriking();
+            boolean rival = match.rival().isStriking();
+            assertEquals(player, rival);
+            if (player) {
+                assertEquals(HitResult.HIT, match.land(true, JAB, true));
+                assertEquals(HitResult.HIT, match.land(false, JAB, true));
+                trades++;
+            }
+        }
+        assertEquals(1, trades);
+        assertEquals(96, match.player().health());
+        assertEquals(96, match.rival().health());
+    }
 }

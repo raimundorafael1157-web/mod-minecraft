@@ -15,7 +15,8 @@ public final class CombatBalance {
     public static final double LAUNCH_DISTANCE = 8.0;
     public static final int LAUNCH_MOTION_TICKS = 10;
     public static final int LAUNCH_MIN_TICKS = 14;
-    public static final int LAUNCH_MAX_TICKS = 40;
+    /** A queda normal termina perto de 14; o limite evita que golpes no ar segurem o alvo por muito tempo. */
+    public static final int LAUNCH_MAX_TICKS = 24;
     public static final int WAKE_UP_INVULNERABILITY = 10;
 
     public static final float GUARD_DAMAGE_REDUCTION = 0.75F;

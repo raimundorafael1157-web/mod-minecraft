@@ -1,12 +1,16 @@
 package br.modminecraft.combat;
 
-/** Golpes disponíveis. Cada um tem preparação, janela ativa e recuperação próprias. */
+/**
+ * Golpes disponíveis. Cada um tem preparação, janela ativa e recuperação próprias.
+ * O atordoamento é justo: cobre toques humanos com atraso de rede, mas sobra tempo livre antes de um recomeço da
+ * sequência (ver docs/COMBATE.md e ComboSearchTest antes de mudar).
+ */
 public enum AttackType {
-    JAB(4, 2, 2, 4, 12, 0.35, false),
-    CROSS(4, 2, 2, 4, 12, 0.35, false),
+    JAB(4, 2, 2, 4, 13, 0.35, false),
+    CROSS(4, 2, 2, 5, 14, 0.35, false),
     KICK(6, 3, 2, 5, 14, 0.5, false),
     FINISHER(10, 4, 2, 9, 0, CombatBalance.LAUNCH_DISTANCE, true),
-    CHARGED(15, 3, 3, 11, 18, 2.5, false);
+    CHARGED(15, 3, 3, 11, 14, 2.5, false);
 
     private static final AttackType[] LIGHT_CHAIN = {JAB, CROSS, KICK, FINISHER};
 

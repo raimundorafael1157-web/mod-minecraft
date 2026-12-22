@@ -5,6 +5,7 @@ import br.modminecraft.network.ModNetwork;
 import br.modminecraft.registry.ModBlocks;
 import br.modminecraft.registry.ModEntities;
 import br.modminecraft.registry.ModItems;
+import br.modminecraft.registry.ModParticles;
 import br.modminecraft.registry.ModTabs;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -22,6 +23,7 @@ public class ModMinecraft {
         ModItems.ITEMS.register(modBus);
         ModTabs.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
         ModNetwork.register();
         // O servidor dedicado não precisa carregar as opções do cliente
