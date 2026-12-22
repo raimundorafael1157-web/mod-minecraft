@@ -57,6 +57,38 @@ class PadReadingTest {
     }
 
     @Test
+    void menuIsAlwaysReachableAfterAnyRemapping() {
+        java.util.Random random = new java.util.Random(7);
+        CombatAction[] actions = CombatAction.values();
+        PadButton[] buttons = PadButton.values();
+        PadBindings b = new PadBindings();
+        for (int i = 0; i < 5000; i++) {
+            b.bind(actions[random.nextInt(actions.length)], buttons[random.nextInt(buttons.length)]);
+            assertNotEquals(PadButton.GUIDE, b.get(CombatAction.MENU));
+            assertEquals(actions.length, java.util.Arrays.stream(actions).map(b::get).distinct().count());
+            assertEquals(Set.of(CombatAction.MENU), b.resolve(pressing(b.get(CombatAction.MENU))));
+            PadBindings loaded = new PadBindings();
+            loaded.deserialize(b.serialize());
+            assertEquals(b.serialize(), loaded.serialize());
+        }
+        b.deserialize(List.of("menu=GUIDE", "menu=A", "dodge=A"));
+        assertEquals(PadButton.START, b.get(CombatAction.MENU), "duas ações no mesmo botão trocam");
+    }
+
+    @Test
+    void secondPadTakesOverOnlyWhenItStartsBeingUsed() {
+        PadSwitcher switcher = new PadSwitcher(2);
+        assertFalse(switcher.startedUse(0, pressing(PadButton.X)), "já apertado na primeira leitura");
+        assertFalse(switcher.startedUse(0, PadState.EMPTY));
+        assertTrue(switcher.startedUse(0, pressing(PadButton.X)));
+        assertFalse(switcher.startedUse(0, pressing(PadButton.X)));
+        assertFalse(switcher.startedUse(1, null));
+        assertFalse(switcher.startedUse(1, PadState.EMPTY));
+        assertFalse(switcher.startedUse(1, new PadState(Set.of(), 0.2F, 0, 0, 0)), "folga do analógico");
+        assertTrue(switcher.startedUse(1, new PadState(Set.of(), 0, -1, 0, 0)));
+    }
+
+    @Test
     void triggerUsesHysteresisAndIgnoresUninitializedAxis() {
         TriggerLatch latch = new TriggerLatch();
         assertFalse(latch.update(-1));

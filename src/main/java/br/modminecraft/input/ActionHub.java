@@ -14,7 +14,12 @@ import java.util.Set;
 public final class ActionHub {
     public enum Source { KEYBOARD, GAMEPAD }
 
-    public record Edge(CombatAction action, boolean pressed) {}
+    /** @param cancelled solta forçada (tela aberta, janela sem foco, controle perdido): não deve disparar o golpe */
+    public record Edge(CombatAction action, boolean pressed, boolean cancelled) {
+        public Edge(CombatAction action, boolean pressed) {
+            this(action, pressed, false);
+        }
+    }
 
     private final Map<Source, EnumSet<CombatAction>> down = new EnumMap<>(Source.class);
     /** Botões que já estavam pressionados na troca de contexto; só voltam a valer depois de soltos. */
@@ -30,6 +35,26 @@ public final class ActionHub {
     }
 
     public void update(Source source, Set<CombatAction> rawDown) {
+        apply(source, rawDown, false);
+    }
+
+    /**
+     * @param tapped ações apertadas de novo desde a última leitura, mesmo que já soltas;
+     *               sem isto, um toque mais curto que um quadro se perderia
+     */
+    public void update(Source source, Set<CombatAction> rawDown, Set<CombatAction> tapped) {
+        if (!tapped.isEmpty()) {
+            EnumSet<CombatAction> step = EnumSet.noneOf(CombatAction.class);
+            step.addAll(rawDown);
+            step.removeAll(tapped);
+            update(source, step);
+            step.addAll(tapped);
+            update(source, step);
+        }
+        update(source, rawDown);
+    }
+
+    private void apply(Source source, Set<CombatAction> rawDown, boolean cancelled) {
         EnumSet<CombatAction> stillBlocked = blocked.get(source);
         stillBlocked.retainAll(rawDown);
         EnumSet<CombatAction> effective = EnumSet.noneOf(CombatAction.class);
@@ -41,7 +66,7 @@ public final class ActionHub {
         EnumSet<CombatAction> after = allDown();
         for (CombatAction action : CombatAction.values()) {
             if (before.contains(action) != after.contains(action)) {
-                edges.add(new Edge(action, after.contains(action)));
+                edges.add(new Edge(action, after.contains(action), cancelled));
                 heldTicks[action.ordinal()] = 0;
             }
         }
@@ -49,14 +74,14 @@ public final class ActionHub {
 
     /** Fonte perdida (controle desconectado): solta com segurança tudo o que ela mantinha pressionado. */
     public void disconnect(Source source) {
-        update(source, EnumSet.noneOf(CombatAction.class));
+        apply(source, EnumSet.noneOf(CombatAction.class), true);
         blocked.get(source).clear();
     }
 
     /** Troca de contexto (abrir ou fechar tela): solta tudo e exige novo aperto. */
     public void suspend(Source source, Set<CombatAction> rawDown) {
         blocked.get(source).addAll(rawDown);
-        update(source, rawDown);
+        apply(source, rawDown, true);
     }
 
     public void tick() {
@@ -67,6 +92,10 @@ public final class ActionHub {
 
     public boolean isDown(CombatAction action) {
         return down.values().stream().anyMatch(set -> set.contains(action));
+    }
+
+    public boolean isDown(Source source, CombatAction action) {
+        return down.get(source).contains(action);
     }
 
     public int heldTicks(CombatAction action) {

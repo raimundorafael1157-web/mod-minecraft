@@ -55,6 +55,14 @@ public final class Fighter {
         }
     }
 
+    /** Desiste da carga sem golpear; a defesa mantida volta a valer. */
+    public void cancelAttack() {
+        attackHeld = false;
+        if (state == FighterState.CHARGING) {
+            enter(guardHeld ? FighterState.GUARDING : FighterState.IDLE);
+        }
+    }
+
     public void setGuard(boolean held) {
         guardHeld = held;
         if (held && canCancel()) {

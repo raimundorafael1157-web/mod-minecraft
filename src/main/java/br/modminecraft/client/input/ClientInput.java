@@ -8,15 +8,20 @@ import br.modminecraft.input.PadBindings;
 import br.modminecraft.input.PadButton;
 import br.modminecraft.input.PadProfile;
 import br.modminecraft.input.PadState;
+import br.modminecraft.input.PadSwitcher;
 import br.modminecraft.input.StickMath;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nullable;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Ponto central da entrada no cliente: lê os dispositivos a cada quadro e alimenta o {@link ActionHub}. */
 public final class ClientInput {
@@ -29,6 +34,13 @@ public final class ClientInput {
     private GamepadSource.Device device;
     private PadState pad = PadState.EMPTY;
     private Set<PadButton> previousButtons = EnumSet.noneOf(PadButton.class);
+    /** Teclas apertadas desde a última leitura, para não perder toques mais curtos que um quadro. */
+    private final EnumSet<CombatAction> tapped = EnumSet.noneOf(CombatAction.class);
+    @Nullable
+    private Screen previousScreen;
+    /** Controle recém-conectado ou janela recém-focada: o que já estiver apertado não vale. */
+    private boolean padResumed;
+    private boolean wasFocused;
     private boolean bindingsLoaded;
     private boolean gamepadActive;
     private boolean wasInGame;
@@ -47,8 +59,9 @@ public final class ClientInput {
         return bindings;
     }
 
-    public boolean isDown(CombatAction action) {
-        return hub.isDown(action);
+    /** Só o controle: teclado e mouse já chegam ao movimento pelo próprio Minecraft. */
+    public boolean isPadDown(CombatAction action) {
+        return hub.isDown(ActionHub.Source.GAMEPAD, action);
     }
 
     public List<ActionHub.Edge> drainEdges() {
@@ -62,6 +75,10 @@ public final class ClientInput {
 
     public void markKeyboardUsed() {
         gamepadActive = false;
+    }
+
+    void keyPressed(Predicate<KeyMapping> trigger) {
+        tapped.addAll(ModKeys.pressedBy(trigger));
     }
 
     public Component deviceName() {
@@ -85,6 +102,12 @@ public final class ClientInput {
         return StickMath.applyDeadZone(pad.leftX(), pad.leftY(), ClientConfig.deadZonePercent() / 100F);
     }
 
+    /** Direção pedida neste instante, pelo analógico ou, sem ele, pelas teclas. */
+    public StickMath.Axis2 moveDirection() {
+        StickMath.Axis2 stick = moveStick();
+        return stick.isZero() ? ModKeys.moveDirection() : stick;
+    }
+
     public StickMath.Axis2 lookStick() {
         return StickMath.applyDeadZone(pad.rightX(), pad.rightY(), ClientConfig.deadZonePercent() / 100F);
     }
@@ -98,6 +121,7 @@ public final class ClientInput {
             scanTimer = SCAN_INTERVAL_TICKS;
             device = source.findDevice();
             if (device != null) {
+                padResumed = true;
                 notifyDevice("gui.modminecraft.gamepad_connected", device.name());
             }
         }
@@ -109,22 +133,32 @@ public final class ClientInput {
         pollGamepad(mc);
         boolean inGame = mc.player != null && mc.screen == null && mc.isWindowActive();
         Set<CombatAction> padDown = bindings.resolve(pad);
-        if (inGame && !wasInGame) {
+        if (inGame) {
             // Botões ainda apertados da tela que acabou de fechar não podem virar golpe ou esquiva.
-            hub.suspend(ActionHub.Source.GAMEPAD, padDown);
-            hub.suspend(ActionHub.Source.KEYBOARD, ModKeys.currentlyDown());
-        } else if (inGame) {
-            hub.update(ActionHub.Source.GAMEPAD, padDown);
-            hub.update(ActionHub.Source.KEYBOARD, ModKeys.currentlyDown());
+            if (!wasInGame || padResumed) {
+                hub.suspend(ActionHub.Source.GAMEPAD, padDown);
+            } else {
+                hub.update(ActionHub.Source.GAMEPAD, padDown);
+            }
+            if (!wasInGame) {
+                hub.suspend(ActionHub.Source.KEYBOARD, ModKeys.currentlyDown());
+            } else {
+                hub.update(ActionHub.Source.KEYBOARD, ModKeys.currentlyDown(), tapped);
+            }
         } else {
             hub.disconnect(ActionHub.Source.GAMEPAD);
             hub.disconnect(ActionHub.Source.KEYBOARD);
         }
+        tapped.clear();
         wasInGame = inGame;
         dispatchToScreen(mc);
+        padResumed = false;
     }
 
     private void pollGamepad(Minecraft mc) {
+        boolean focused = mc.isWindowActive();
+        padResumed |= focused && !wasFocused;
+        wasFocused = focused;
         if (device == null) {
             return;
         }
@@ -138,7 +172,15 @@ public final class ClientInput {
             notifyDevice("gui.modminecraft.gamepad_disconnected", name);
             return;
         }
-        pad = mc.isWindowActive() ? next : PadState.EMPTY;
+        if (focused && !PadSwitcher.isBusy(next)) {
+            GamepadSource.Device other = source.switchToUsed();
+            PadState otherState = other == null ? null : source.read();
+            if (otherState != null) {
+                device = other;
+                next = otherState;
+            }
+        }
+        pad = focused ? next : PadState.EMPTY;
         if (!pad.buttons().isEmpty() || !moveStick().isZero() || !lookStick().isZero()) {
             gamepadActive = true;
         }
@@ -146,7 +188,10 @@ public final class ClientInput {
 
     private void dispatchToScreen(Minecraft mc) {
         Set<PadButton> now = pad.buttons();
-        if (mc.screen instanceof PadScreen screen) {
+        if (padResumed || mc.screen != previousScreen) {
+            // O que já estava apertado antes desta tela não pode acionar nada nela.
+            previousScreen = mc.screen;
+        } else if (mc.screen instanceof PadScreen screen) {
             for (PadButton button : now) {
                 if (!previousButtons.contains(button)) {
                     screen.padPressed(button);
