@@ -1,5 +1,7 @@
 package br.modminecraft.client.screen;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -35,6 +37,16 @@ final class StepButton extends Button {
             return true;
         }
         return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(graphics, mouseX, mouseY, partialTick);
+        if (isHoveredOrFocused()) {
+            var font = Minecraft.getInstance().font;
+            graphics.drawString(font, "<", getX() + 4, getY() + 6, 0xFFC83C);
+            graphics.drawString(font, ">", getX() + width - 9, getY() + 6, 0xFFC83C);
+        }
     }
 
     private void step(int direction) {
