@@ -98,6 +98,7 @@ Anotações: ______________________________________________
 - [ ] Quatro toques em ritmo normal dão quatro golpes diferentes, e o último arremessa o rival.
 - [ ] O contador de golpes aparece a partir do segundo acerto.
 - [ ] Segurar o ataque por pouco mais de meio segundo e soltar dá um golpe mais forte.
+- [ ] Segurando por uns 2 segundos, o carregado sai sozinho. É assim mesmo.
 - [ ] Atacar de longe não acerta.
 - [ ] Um golpe tira vida uma vez só.
 
