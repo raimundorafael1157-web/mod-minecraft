@@ -7,6 +7,7 @@ import br.modminecraft.input.StickMath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.lwjgl.glfw.GLFW;
 
 /** Tela do mod navegável por controle: converte botões em navegação de teclado do próprio Minecraft. */
@@ -59,16 +60,25 @@ public abstract class PadScreen extends Screen {
         return false;
     }
 
-    protected void renderPadHints(GuiGraphics graphics) {
+    /** Fundo comum das telas do mod, com um filete colorido no topo. */
+    protected static void panel(GuiGraphics graphics, int left, int top, int right, int bottom, int accent) {
+        graphics.fill(left, top, right, bottom, 0xD0141A22);
+        graphics.fill(left, top, right, top + 2, 0xFF000000 | accent);
+    }
+
+    /** @param canGoBack se o botão de voltar faz algo nesta tela */
+    protected void renderPadHints(GuiGraphics graphics, boolean canGoBack) {
         if (!ClientInput.get().isGamepadActive()) {
             return;
         }
         var profile = ClientInput.get().profile();
-        Component hint = Component.empty()
+        MutableComponent hint = Component.empty()
                 .append(ButtonGlyphs.of(PadButton.A, profile)).append(" ")
-                .append(Component.translatable("gui.modminecraft.hint.select")).append("   ")
-                .append(ButtonGlyphs.of(PadButton.B, profile)).append(" ")
-                .append(Component.translatable("gui.modminecraft.hint.back"));
+                .append(Component.translatable("gui.modminecraft.hint.select"));
+        if (canGoBack) {
+            hint.append("   ").append(ButtonGlyphs.of(PadButton.B, profile)).append(" ")
+                    .append(Component.translatable("gui.modminecraft.hint.back"));
+        }
         graphics.drawCenteredString(font, hint, width / 2, height - 12, 0xFFFFFF);
     }
 
