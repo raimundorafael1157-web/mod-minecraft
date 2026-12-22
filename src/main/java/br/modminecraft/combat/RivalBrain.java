@@ -222,7 +222,7 @@ public final class RivalBrain {
     private void startCombo() {
         // De 2 a 4 golpes, com leve preferência pelas sequências longas; o erro de continuação ainda corta várias.
         int extra = random.nextInt(3);
-        comboLeft = 2 + (random.nextBoolean() ? extra : Math.max(extra, random.nextInt(3)));
+        comboLeft = 2 + (random.nextInt(4) == 0 ? extra : Math.max(extra, random.nextInt(3)));
         change(Plan.COMBO, 0);
     }
 

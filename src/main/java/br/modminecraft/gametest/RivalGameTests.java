@@ -42,7 +42,7 @@ public final class RivalGameTests {
     /** Pior caso previsto: uma defesa prolongada seguida de uma carga completa, sem sair do lugar. */
     private static final int MAX_STILL_TICKS = 100;
     private static final int ARENAS = 5;
-    private static final int ROUNDS = 12;
+    private static final int ROUNDS = 6;
     // Limites de vitória com cerca de 3 desvios-padrão de folga para 30 lutas: a IA não usa semente fixa no jogo.
 
     private RivalGameTests() {}
@@ -77,6 +77,7 @@ public final class RivalGameTests {
         ServerPlayer player = duelist.player();
         Vec3 middle = player.position();
         double[] closest = {Double.MAX_VALUE};
+        int[] at = {0};
         boolean[] watching = {false};
         helper.onEachTick(() -> {
             if (watching[0]) {
@@ -91,9 +92,10 @@ public final class RivalGameTests {
             rival.teleportTo(middle.x, middle.y, middle.z + 1.5);
             rival.play(ScriptedMotion.slide(new Vec3(0, 0, -1), CombatBalance.DODGE_DISTANCE, CombatBalance.DODGE_TICKS));
             watching[0] = true;
+            at[0] = rival.tickCount;
         }).thenIdle(8).thenExecute(() -> {
             helper.assertTrue(closest[0] > 0.9, "atravessou na esquiva: " + closest[0]);
-            helper.assertTrue(rival.getZ() < middle.z, "não contornou: " + rival.position());
+            helper.assertTrue(rival.getZ() < middle.z, "não contornou: " + rival.position() + ", removido: " + rival.getRemovalReason() + ", ticks simulados: " + (rival.tickCount - at[0]));
             // No mesmo lugar: separam-se aos poucos.
             watching[0] = false;
             rival.teleportTo(middle.x, middle.y, middle.z);
