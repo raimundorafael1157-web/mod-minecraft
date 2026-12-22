@@ -13,6 +13,30 @@ class CameraMathTest {
     }
 
     @Test
+    void cameraOpensMoreToTheSideWhenClose() {
+        assertEquals(35, CameraMath.sideAngle(0), 1e-9);
+        assertEquals(35, CameraMath.sideAngle(1.5), 1e-9);
+        assertEquals(23.5, CameraMath.sideAngle(3.25), 1e-9);
+        assertEquals(12, CameraMath.sideAngle(5), 1e-9);
+        assertEquals(12, CameraMath.sideAngle(40), 1e-9);
+    }
+
+    @Test
+    void sideOrbitNeedsMoreDistanceButNeverMoreThanTen() {
+        assertEquals(5, CameraMath.desiredDistance(10, 0), 1e-9);
+        assertEquals(8.5, CameraMath.desiredDistance(10, 90), 1e-9);
+        assertEquals(CameraMath.desiredDistance(6, 50), CameraMath.desiredDistance(6, -50), 1e-9);
+        assertEquals(10, CameraMath.desiredDistance(20, 80), 1e-9);
+    }
+
+    @Test
+    void cameraTurnsSlowerWhenFightersOverlap() {
+        assertEquals(91, CameraMath.lockedTurnLimit(0), 1e-9);
+        assertEquals(260, CameraMath.lockedTurnLimit(2), 1e-9);
+        assertEquals(260, CameraMath.lockedTurnLimit(20), 1e-9);
+    }
+
+    @Test
     void anglesTakeTheShortWay() {
         assertTrue(CameraMath.approachAngle(170, -170, 10, 1000, 0.05) > 170);
         assertTrue(CameraMath.approachAngle(-170, 170, 10, 1000, 0.05) < -170);

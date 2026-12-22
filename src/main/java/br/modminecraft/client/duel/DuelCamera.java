@@ -9,12 +9,19 @@ import br.modminecraft.input.StickMath;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,7 +33,10 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = ModMinecraft.MOD_ID, value = Dist.CLIENT)
 public final class DuelCamera {
     private static final double PIVOT_HEIGHT = 1.5;
-    private static final double SHOULDER = 1.1;
+    /** A câmera fica à esquerda: jogador à direita da tela, rival à esquerda. */
+    private static final double SHOULDER = 2;
+    /** Campo de visão só do duelo, proporcional ao que o jogador configurou. */
+    private static final double FOV_SCALE = 0.75;
     private static final float BASE_PITCH = 14;
     private static final float MAX_ORBIT_YAW = 80;
     private static final float MAX_ORBIT_PITCH = 40;
@@ -34,10 +44,12 @@ public final class DuelCamera {
     private static final double TURN_SPEED = 14;
     private static final double MAX_TURN = 720;
     private static final double CAMERA_SPEED = 7;
-    private static final double CAMERA_MAX_TURN = 260;
     private static final double WALL_MARGIN = 0.2;
-    /** Muito perto, a direção até o alvo oscila; abaixo disto o giro para. */
+    private static final double WALL_RELEASE_SPEED = 5;
+    private static final double DISTANCE_SPEED = 6;
+    /** Muito perto, a direção até o alvo oscila; abaixo disto o giro do jogador e o da câmera param. */
     private static final double MIN_TURN_DISTANCE = 0.4;
+    private static final double MIN_CAMERA_TURN_DISTANCE = 0.9;
 
     private static boolean ready;
     private static float yaw;
@@ -46,6 +58,10 @@ public final class DuelCamera {
     private static double focusBlend;
     private static float orbitYaw;
     private static float orbitPitch;
+    private static float lineYaw;
+    /** Parte do caminho até a posição ideal que estava livre de obstáculos no último quadro. */
+    private static double freeFraction;
+    private static float frameSeconds;
     private static float expectedYaw;
     private static float expectedPitch;
 
@@ -65,19 +81,28 @@ public final class DuelCamera {
             return;
         }
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        frameSeconds = seconds;
         Entity target = ClientDuel.lockedTarget();
         Entity rival = ClientDuel.rival();
         float targetYaw;
         float targetPitch;
+        double targetDistance = CombatBalance.CAMERA_DEFAULT_DISTANCE;
+        double maxTurn = MAX_TURN;
         if (target != null) {
             readOrbit(player, seconds);
             Vec3 toTarget = target.getPosition(partialTick).subtract(player.getPosition(partialTick));
-            float lineYaw = yaw(toTarget, player.getYRot());
-            if (toTarget.horizontalDistance() > MIN_TURN_DISTANCE && ClientDuel.playerIsControlled()) {
-                turnPlayer(player, lineYaw, seconds);
+            double separation = toTarget.horizontalDistance();
+            float directYaw = yaw(toTarget, player.getYRot());
+            if (separation > MIN_TURN_DISTANCE && ClientDuel.playerIsControlled()) {
+                turnPlayer(player, directYaw, seconds);
             }
-            targetYaw = lineYaw + orbitYaw;
-            float heightAngle = (float) -Math.toDegrees(Math.atan2(toTarget.y, Math.max(3, toTarget.horizontalDistance())));
+            if (separation > MIN_CAMERA_TURN_DISTANCE || !ready) {
+                lineYaw = directYaw;
+            }
+            targetDistance = CameraMath.desiredDistance(player.distanceTo(target), orbitYaw);
+            maxTurn = CameraMath.lockedTurnLimit(separation);
+            targetYaw = lineYaw + (float) CameraMath.sideAngle(separation) + orbitYaw;
+            float heightAngle = (float) -Math.toDegrees(Math.atan2(toTarget.y, Math.max(3, separation)));
             targetPitch = Mth.clamp(BASE_PITCH + heightAngle * 0.6F + orbitPitch, -60, 75);
         } else {
             orbitYaw = 0;
@@ -87,8 +112,6 @@ public final class DuelCamera {
         }
         expectedYaw = player.getYRot();
         expectedPitch = player.getXRot();
-        double targetDistance = target == null ? CombatBalance.CAMERA_DEFAULT_DISTANCE
-                : CameraMath.desiredDistance(player.distanceTo(target));
         if (!ready) {
             if (rival == null) {
                 return;
@@ -97,13 +120,14 @@ public final class DuelCamera {
             yaw = targetYaw;
             pitch = targetPitch;
             distance = targetDistance;
+            freeFraction = 1;
             focusBlend = target == null ? 0 : 1;
             return;
         }
         double speed = target == null ? CAMERA_SPEED * 3 : CAMERA_SPEED;
-        yaw = CameraMath.approachAngle(yaw, targetYaw, speed, target == null ? MAX_TURN : CAMERA_MAX_TURN, seconds);
-        pitch = CameraMath.approachAngle(pitch, targetPitch, speed, CAMERA_MAX_TURN, seconds);
-        distance = CameraMath.approach(distance, targetDistance, 4, seconds);
+        yaw = CameraMath.approachAngle(yaw, targetYaw, speed, maxTurn, seconds);
+        pitch = CameraMath.approachAngle(pitch, targetPitch, speed, CameraMath.MAX_LOCKED_TURN, seconds);
+        distance = CameraMath.approach(distance, targetDistance, DISTANCE_SPEED, seconds);
         focusBlend = CameraMath.approach(focusBlend, target == null ? 0 : 1, 6, seconds);
     }
 
@@ -143,6 +167,26 @@ public final class DuelCamera {
                 : (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
     }
 
+    private static float pitch(Vec3 direction) {
+        return (float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()));
+    }
+
+    /** Só altera o quadro atual: ao sair do duelo o campo de visão configurado volta sozinho. */
+    @SubscribeEvent
+    public static void onFov(ViewportEvent.ComputeFov event) {
+        if (ready && ClientDuel.isActive() && event.usedConfiguredFov()) {
+            event.setFOV(Minecraft.getInstance().options.fov().get() * FOV_SCALE);
+        }
+    }
+
+    /** Sem o contorno do bloco mirado: junto do limite ele desenharia as barreiras invisíveis. */
+    @SubscribeEvent
+    public static void onBlockOutline(RenderHighlightEvent.Block event) {
+        if (ClientDuel.isActive()) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
@@ -152,37 +196,57 @@ public final class DuelCamera {
         float partial = (float) event.getPartialTick();
         Vec3 pivot = mc.player.getPosition(partial).add(0, PIVOT_HEIGHT, 0);
         Vec3 view = Vec3.directionFromRotation(pitch, yaw);
-        Vec3 right = Vec3.directionFromRotation(0, yaw + 90);
-        Vec3 position = clip(mc, pivot, pivot.subtract(view.scale(distance)).add(right.scale(SHOULDER)));
+        Vec3 left = Vec3.directionFromRotation(0, yaw - 90);
+        Vec3 offset = left.scale(SHOULDER).subtract(view.scale(distance));
+        // O desvio lateral não pode levar a câmera além da distância máxima.
+        offset = offset.scale(Math.min(1, CombatBalance.CAMERA_MAX_DISTANCE / offset.length()));
+        Vec3 position = clip(mc, pivot, pivot.add(offset));
 
-        Vec3 focus = pivot.add(view.scale(8));
+        Vec3 ahead = pivot.add(view.scale(8)).subtract(position);
+        float lookYaw = yaw(ahead, yaw);
+        float lookPitch = pitch(ahead);
         Entity rival = ClientDuel.rival();
         if (rival != null && focusBlend > 0.001) {
-            Vec3 middle = pivot.add(rival.getPosition(partial).add(0, 1, 0)).scale(0.5);
-            focus = focus.lerp(middle, focusBlend);
+            // Mira no meio do ângulo entre os dois, para ficarem um de cada lado do centro.
+            Vec3 toPlayer = pivot.subtract(0, 0.5, 0).subtract(position);
+            Vec3 toRival = rival.getPosition(partial).add(0, 1, 0).subtract(position);
+            float playerYaw = yaw(toPlayer, yaw);
+            float middleYaw = playerYaw + CameraMath.wrap(yaw(toRival, yaw) - playerYaw) / 2;
+            float middlePitch = (pitch(toPlayer) + pitch(toRival)) / 2;
+            lookYaw += CameraMath.wrap(middleYaw - lookYaw) * (float) focusBlend;
+            lookPitch += (middlePitch - lookPitch) * (float) focusBlend;
         }
-        Vec3 look = focus.subtract(position);
-        float lookYaw = yaw(look, yaw);
-        float lookPitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
         event.getCamera().setPosition(position);
         event.getCamera().setRotation(lookYaw, lookPitch);
         event.setYaw(lookYaw);
         event.setPitch(lookPitch);
     }
 
-    /** Traz a câmera para perto do jogador se houver parede no caminho. */
+    /** Traz a câmera para perto do jogador se houver parede no caminho; ao liberar, ela recua aos poucos. */
     private static Vec3 clip(Minecraft mc, Vec3 from, Vec3 to) {
         Vec3 path = to.subtract(from);
         double length = path.length();
         double allowed = length;
         for (int i = 0; i < 8; i++) {
             Vec3 corner = new Vec3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1).scale(WALL_MARGIN);
-            HitResult hit = mc.level.clip(new ClipContext(from.add(corner), to.add(corner),
-                    ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+            HitResult hit = mc.level.clip(new SightContext(from.add(corner), to.add(corner), mc.player));
             if (hit.getType() != HitResult.Type.MISS) {
-                allowed = Math.min(allowed, hit.getLocation().distanceTo(from.add(corner)));
+                allowed = Math.min(allowed, Math.max(0, hit.getLocation().distanceTo(from.add(corner)) - 0.05));
             }
         }
-        return allowed >= length ? to : from.add(path.scale(Math.max(0, allowed - 0.05) / length));
+        freeFraction = Math.min(allowed / length, CameraMath.approach(freeFraction, 1, WALL_RELEASE_SPEED, frameSeconds));
+        return from.add(path.scale(freeFraction));
+    }
+
+    /** Ignora as barreiras invisíveis da arena: perto do limite elas colariam a câmera nas costas do jogador. */
+    private static final class SightContext extends ClipContext {
+        private SightContext(Vec3 from, Vec3 to, Entity entity) {
+            super(from, to, Block.VISUAL, Fluid.NONE, entity);
+        }
+
+        @Override
+        public VoxelShape getBlockShape(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.is(Blocks.BARRIER) ? Shapes.empty() : super.getBlockShape(state, level, pos);
+        }
     }
 }
