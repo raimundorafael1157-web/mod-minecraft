@@ -42,7 +42,7 @@ public final class RivalGameTests {
     /** Pior caso previsto: uma defesa prolongada seguida de uma carga completa, sem sair do lugar. */
     private static final int MAX_STILL_TICKS = 100;
     private static final int ARENAS = 5;
-    private static final int ROUNDS = 6;
+    private static final int ROUNDS = 12;
     // Limites de vitória com cerca de 3 desvios-padrão de folga para 30 lutas: a IA não usa semente fixa no jogo.
 
     private RivalGameTests() {}
@@ -84,8 +84,8 @@ public final class RivalGameTests {
             }
         });
         helper.startSequence().thenWaitUntil(() ->
-                // O rival só anda depois que o chunk dele começa a ser simulado.
-                helper.assertTrue(rival.tickCount > 5, "rival ainda parado")
+                // O rival só anda depois que o chunk de destino começa a ser simulado.
+                helper.assertTrue(rival.tickCount > 5 && player.serverLevel().isPositionEntityTicking(player.blockPosition()), "arena carregando")
         ).thenExecute(() -> {
             // Esquiva reta contra o jogador: contorna e sai do outro lado.
             rival.teleportTo(middle.x, middle.y, middle.z + 1.5);

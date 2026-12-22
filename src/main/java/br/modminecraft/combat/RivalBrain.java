@@ -220,8 +220,9 @@ public final class RivalBrain {
     }
 
     private void startCombo() {
-        // De 2 a 4 golpes, com preferência pelas sequências longas; o erro de continuação ainda corta várias.
-        comboLeft = 2 + Math.max(random.nextInt(3), random.nextInt(3));
+        // De 2 a 4 golpes, com leve preferência pelas sequências longas; o erro de continuação ainda corta várias.
+        int extra = random.nextInt(3);
+        comboLeft = 2 + (random.nextBoolean() ? extra : Math.max(extra, random.nextInt(3)));
         change(Plan.COMBO, 0);
     }
 
