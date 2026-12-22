@@ -71,5 +71,15 @@
   "gui.modminecraft.appearance.tail.on": "Cauda: Sim",
   "gui.modminecraft.appearance.tail.off": "Cauda: Não",
   "gui.modminecraft.appearance.confirm": "Confirmar",
-  "gui.modminecraft.appearance.other_races": "Outras raças chegam quando tiverem visual próprio."
+  "gui.modminecraft.appearance.other_races": "Outras raças chegam quando tiverem visual próprio.",
+  "key.modminecraft.transform": "Transformar",
+  "message.modminecraft.form.base": "Base",
+  "message.modminecraft.form.ssj": "Super Saiyajin",
+  "message.modminecraft.form.ssj2": "Super Saiyajin 2",
+  "message.modminecraft.form.ssj3": "Super Saiyajin 3",
+  "message.modminecraft.transform.only_saiyan": "Só Saiyajins se transformam",
+  "message.modminecraft.transform.preparing": "Preparando: %s",
+  "message.modminecraft.transform.ki": "%s • Ki %s / %s",
+  "message.modminecraft.transform.base": "De volta à forma base",
+  "message.modminecraft.transform.exhausted": "Ki esgotado: de volta à forma base"
 }

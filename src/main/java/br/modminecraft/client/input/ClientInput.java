@@ -64,6 +64,10 @@ public final class ClientInput {
         return hub.isDown(ActionHub.Source.GAMEPAD, action);
     }
 
+    public boolean isDown(CombatAction action) {
+        return isPadDown(action) || hub.isDown(ActionHub.Source.KEYBOARD, action);
+    }
+
     public List<ActionHub.Edge> drainEdges() {
         return hub.drain();
     }

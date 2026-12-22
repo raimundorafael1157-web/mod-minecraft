@@ -9,7 +9,7 @@ Complementos: `Terra_01` (vale) e `Terra_02` (serra e vila). O duelo na arena si
 >
 > Testado em servidor Forge 47.4.32 com semente 8282: o pacote carrega sem erros e os 15 biomas são encontrados com `/locate`.
 > Os 10 marcos saem com `"size": 0`, e com esse valor o jogo não coloca nenhuma peça (seis buscados, nenhum encontrado).
-> Com `"size": 1`, em mundo novo, `/locate` encontra os 10. O terreno e o encaixe dos marcos ainda não foram vistos no jogo.
+> Com `"size": 1`, em mundo novo, `/locate` encontra os 10. O que se viu no jogo está na seção 10.
 
 ## 1. Recomendação
 
@@ -241,3 +241,20 @@ Outra máquina não substitui essa medição.
 6. **Criaturas, minérios e cavernas:** nenhum documento trata deles. O plano supõe que não existam por enquanto.
 7. **Aprovação visual:** só a arte do vale está aprovada por escrito. As outras nove precisam de confirmação antes dos blocos próprios.
 8. **Distant Horizons:** qual versão entrará no modpack.
+
+## 10. Achados ao rodar os lotes 03 e 06 no jogo
+
+Vistos em um mundo de teste (semente 8282) com a correção `size: 1` nos marcos. O mapa cobre 8.192 × 8.192 blocos ao redor do centro.
+
+| Achado | Medida | A resolver no projeto |
+|---|---|---|
+| Caldeira vulcânica quase não existe | cerca de 0,03% da área, sem lava | Aumentar a área e definir a cratera |
+| Cidade do Oeste e Mesas Vermelhas pequenas | 0,7% e 1,3%; as planícies têm 31,5% | Rever a divisão de áreas |
+| Marcos repetidos | 93 grupos de palmeiras e 49 dojos | Escolher quantos por mundo |
+| A fenda não apareceu | 0 na área medida | Rever onde ela pode surgir |
+| Construções flutuando ou dentro da água | Agulhas e uma casa da cidade no ar; dojo dentro do rio | Exigir terreno plano e seco, com fundação |
+| Torre Karin no escuro | Luz 0 na base, na sombra do Templo do Kami; 15 fora dela | Iluminar a torre ou mudar a posição relativa |
+| Casa do Mestre Kame aberta | Vão entre a parede e o telhado | Fechar o vão |
+| Interiores repetidos e vazios | O mesmo conjunto de estante, luz e bancada nos 9 vistos | Mobiliar cada lugar |
+
+As construções do lote 06 foram vistas na galeria do pacote, não no mundo da Terra. Nada dos lotes 03 e 06 está no mod ainda.

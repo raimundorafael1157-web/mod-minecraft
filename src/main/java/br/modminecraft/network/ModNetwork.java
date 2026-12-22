@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 /** Canal de rede do mod. O cliente só envia intenções; dano e resultados vêm do servidor. */
 public final class ModNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ModMinecraft.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static int nextId;
@@ -30,6 +30,8 @@ public final class ModNetwork {
         register(DuelEndPacket.class, NetworkDirection.PLAY_TO_CLIENT, DuelEndPacket::write, DuelEndPacket::read, DuelEndPacket::handle);
         register(AppearanceChoicePacket.class, NetworkDirection.PLAY_TO_SERVER, AppearanceChoicePacket::write, AppearanceChoicePacket::read, AppearanceChoicePacket::handle);
         register(AppearanceSyncPacket.class, NetworkDirection.PLAY_TO_CLIENT, AppearanceSyncPacket::write, AppearanceSyncPacket::read, AppearanceSyncPacket::handle);
+        register(TransformPacket.class, NetworkDirection.PLAY_TO_SERVER, TransformPacket::write, TransformPacket::read, TransformPacket::handle);
+        register(FormPacket.class, NetworkDirection.PLAY_TO_CLIENT, FormPacket::write, FormPacket::read, FormPacket::handle);
     }
 
     private static <T> void register(Class<T> type, NetworkDirection direction, BiConsumer<T, FriendlyByteBuf> writer,

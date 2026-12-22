@@ -71,5 +71,15 @@
   "gui.modminecraft.appearance.tail.on": "Tail: On",
   "gui.modminecraft.appearance.tail.off": "Tail: Off",
   "gui.modminecraft.appearance.confirm": "Confirm",
-  "gui.modminecraft.appearance.other_races": "Other races will arrive once they have their own look."
+  "gui.modminecraft.appearance.other_races": "Other races will arrive once they have their own look.",
+  "key.modminecraft.transform": "Transform",
+  "message.modminecraft.form.base": "Base",
+  "message.modminecraft.form.ssj": "Super Saiyan",
+  "message.modminecraft.form.ssj2": "Super Saiyan 2",
+  "message.modminecraft.form.ssj3": "Super Saiyan 3",
+  "message.modminecraft.transform.only_saiyan": "Only Saiyans can transform",
+  "message.modminecraft.transform.preparing": "Preparing: %s",
+  "message.modminecraft.transform.ki": "%s • Ki %s / %s",
+  "message.modminecraft.transform.base": "Back to base form",
+  "message.modminecraft.transform.exhausted": "Out of Ki: back to base form"
 }

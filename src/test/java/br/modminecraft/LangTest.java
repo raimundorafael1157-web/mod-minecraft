@@ -7,6 +7,7 @@ import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.duel.DuelManager;
 import br.modminecraft.input.CombatAction;
 import br.modminecraft.input.PadProfile;
+import br.modminecraft.transformation.SaiyanForm;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,7 @@ class LangTest {
                 "gui.modminecraft.appearance.tail.", List.of("on", "off"),
                 "gui.modminecraft.appearance.", Stream.of(prefixed("race", Race.values()), prefixed("skin", SkinSource.values()),
                         prefixed("fit", HairFit.values())).flatMap(List::stream).toList(),
+                "message.modminecraft.form.", names(SaiyanForm.values()),
                 "gui.modminecraft.result.", names(DuelMatch.Outcome.values()),
                 "message.modminecraft.duel_", names(Stream.of(DuelManager.StartResult.values())
                         .filter(result -> result != DuelManager.StartResult.STARTED).toArray(Enum<?>[]::new)),

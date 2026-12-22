@@ -1,0 +1,17 @@
+{
+  "parent": "modminecraft:item/saiyan/hair_ssj2",
+  "display": {
+    "head": {
+      "scale": [
+        1.93,
+        1.91,
+        1.93
+      ],
+      "translation": [
+        0,
+        0.64,
+        0
+      ]
+    }
+  }
+}

@@ -7,7 +7,7 @@ public enum CombatAction {
     GUARD("guard", PadButton.B, false),
     DODGE("dodge", PadButton.A, false),
     CHARGE_KI("charge_ki", PadButton.LT, true),
-    TRANSFORM("transform", PadButton.RT, true),
+    TRANSFORM("transform", PadButton.RT, false),
     ASCEND("ascend", PadButton.RB, false),
     DESCEND("descend", PadButton.LB, false),
     LOCK_ON("lock_on", PadButton.RS, false),

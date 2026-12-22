@@ -9,6 +9,8 @@ import br.modminecraft.client.screen.TrainingMenuScreen;
 import br.modminecraft.input.ActionHub;
 import br.modminecraft.input.CombatAction;
 import br.modminecraft.input.StickMath;
+import br.modminecraft.network.ModNetwork;
+import br.modminecraft.network.TransformPacket;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
@@ -65,8 +67,13 @@ public final class InputEvents {
         Minecraft mc = Minecraft.getInstance();
         for (ActionHub.Edge edge : input.drainEdges()) {
             DuelClientEvents.sendEdge(edge);
-            if (mc.player != null && mc.screen == null && edge.pressed() && edge.action() == CombatAction.MENU) {
+            if (mc.player == null || mc.screen != null || !edge.pressed()) {
+                continue;
+            }
+            if (edge.action() == CombatAction.MENU) {
                 mc.setScreen(new TrainingMenuScreen());
+            } else if (edge.action() == CombatAction.TRANSFORM) {
+                ModNetwork.sendToServer(new TransformPacket(input.isDown(CombatAction.DESCEND)));
             }
         }
     }

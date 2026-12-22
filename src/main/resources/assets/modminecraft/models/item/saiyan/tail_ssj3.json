@@ -1,0 +1,7 @@
+{
+  "parent": "modminecraft:item/saiyan/tail_base",
+  "textures": {
+    "particle": "modminecraft:item/saiyan/tail_ssj3",
+    "tail": "modminecraft:item/saiyan/tail_ssj3"
+  }
+}

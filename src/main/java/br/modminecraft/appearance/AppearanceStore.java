@@ -3,6 +3,7 @@ package br.modminecraft.appearance;
 import br.modminecraft.ModMinecraft;
 import br.modminecraft.network.AppearanceSyncPacket;
 import br.modminecraft.network.ModNetwork;
+import br.modminecraft.transformation.TransformationManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +42,9 @@ public final class AppearanceStore {
         kept.put(TAG, tag);
         data.put(Player.PERSISTED_NBT_TAG, kept);
         ModNetwork.sendToWatchers(player, new AppearanceSyncPacket(player.getUUID(), Optional.of(appearance)));
+        if (!appearance.canTransform()) {
+            TransformationManager.release(player);
+        }
     }
 
     /** Um valor desconhecido, de outra versão do mod, vira a primeira opção em vez de impedir a entrada no mundo. */

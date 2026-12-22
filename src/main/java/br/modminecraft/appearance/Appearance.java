@@ -26,6 +26,10 @@ public record Appearance(Race race, SkinSource skin, HairFit fit, boolean tail) 
         return race == Race.SAIYAN;
     }
 
+    public boolean canTransform() {
+        return race == Race.SAIYAN;
+    }
+
     public Appearance withRace(Race value) {
         return new Appearance(value, skin, fit, tail);
     }

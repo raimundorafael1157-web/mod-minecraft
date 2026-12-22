@@ -19,6 +19,7 @@ public final class ModKeys {
     private static final String CATEGORY = "key.categories.modminecraft";
     public static final KeyMapping DODGE = key("dodge", GLFW.GLFW_KEY_LEFT_ALT);
     public static final KeyMapping LOCK_ON = key("lock_on", GLFW.GLFW_KEY_R);
+    public static final KeyMapping TRANSFORM = key("transform", GLFW.GLFW_KEY_G);
     public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
 
     private ModKeys() {}
@@ -30,6 +31,7 @@ public final class ModKeys {
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(DODGE);
         event.register(LOCK_ON);
+        event.register(TRANSFORM);
         event.register(MENU);
     }
 
@@ -75,6 +77,7 @@ public final class ModKeys {
             case DESCEND -> options.keyShift;
             case DODGE -> DODGE;
             case LOCK_ON -> LOCK_ON;
+            case TRANSFORM -> TRANSFORM;
             case MENU -> MENU;
             default -> null;
         };
