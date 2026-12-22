@@ -220,4 +220,137 @@ class FighterTest {
         tick(20);
         assertEquals(FighterState.IDLE, f.state());
     }
+
+    @Test
+    void comboWindowAlsoRunsWhileGuarding() {
+        tap();
+        f.setGuard(true);
+        tick(JAB.duration() + 1);
+        assertEquals(FighterState.GUARDING, f.state());
+        tick(CombatBalance.COMBO_WINDOW);
+        tap();
+        assertEquals(JAB, f.currentAttack(), "defender não congela a janela do combo");
+    }
+
+    @Test
+    void cancellingIntoGuardDoesNotRestartTheChain() {
+        tap();
+        tick(JAB.startup + JAB.active + 1);
+        f.setGuard(true);
+        f.setGuard(false);
+        tap();
+        assertEquals(CROSS, f.currentAttack());
+    }
+
+    @Test
+    void cancelledRecoveryKeepsTheSameWindow() {
+        // A janela termina no mesmo tick que terminaria sem o cancelamento.
+        for (int late = 0; late <= 1; late++) {
+            Fighter g = new Fighter();
+            g.pressAttack();
+            g.releaseAttack();
+            for (int i = 0; i < JAB.startup + JAB.active + 1; i++) g.tick(true);
+            g.setGuard(true);
+            for (int i = 0; i < JAB.recovery + CombatBalance.COMBO_WINDOW - 1 + late; i++) g.tick(true);
+            g.pressAttack();
+            g.releaseAttack();
+            assertEquals(late == 0 ? CROSS : JAB, g.currentAttack());
+        }
+    }
+
+    @Test
+    void hitsOnLaunchedTargetDamageWithoutProlongingTheFall() {
+        f.receive(FINISHER, true);
+        tick(5);
+        assertEquals(HitResult.HIT, f.receive(JAB, true));
+        assertEquals(86, f.health());
+        assertEquals(FighterState.LAUNCHED, f.state());
+        assertEquals(HitResult.HIT, f.receive(FINISHER, true));
+        tick(CombatBalance.LAUNCH_MIN_TICKS - 5);
+        assertEquals(FighterState.IDLE, f.state(), "a queda não recomeça");
+    }
+
+    @Test
+    void wakeUpProtectionHasExactLengthAndIsNotShortenedByDodge() {
+        for (boolean dodge : new boolean[]{false, true}) {
+            Fighter g = new Fighter();
+            g.receive(FINISHER, true);
+            for (int i = 0; i < CombatBalance.LAUNCH_MIN_TICKS; i++) g.tick(true);
+            if (dodge) assertTrue(g.dodge());
+            // O próprio tick em que levanta já conta.
+            for (int i = 1; i <= CombatBalance.WAKE_UP_INVULNERABILITY; i++) {
+                assertEquals(HitResult.EVADED, g.receive(JAB, true), "tick " + i + ", esquiva " + dodge);
+                g.tick(true);
+            }
+            assertEquals(HitResult.HIT, g.receive(JAB, true));
+        }
+    }
+
+    @Test
+    void attackingGivesUpWakeUpProtection() {
+        f.receive(FINISHER, true);
+        tick(CombatBalance.LAUNCH_MIN_TICKS);
+        f.pressAttack();
+        assertTrue(f.isInvulnerable());
+        f.releaseAttack();
+        assertEquals(HitResult.HIT, f.receive(JAB, true), "não se ataca protegido");
+    }
+
+    @Test
+    void interruptedAttackNeverStrikes() {
+        for (AttackType incoming : new AttackType[]{JAB, FINISHER, CHARGED}) {
+            for (int moment = 0; moment <= JAB.startup; moment++) {
+                Fighter g = new Fighter();
+                g.pressAttack();
+                g.releaseAttack();
+                for (int i = 0; i < moment; i++) g.tick(true);
+                g.receive(incoming, true);
+                for (int i = 0; i < 60; i++) {
+                    assertFalse(g.isStriking());
+                    g.tick(true);
+                }
+                assertEquals(FighterState.IDLE, g.state());
+            }
+        }
+    }
+
+    @Test
+    void guardBreakWindowIsExactlyFiveSeconds() {
+        for (int late = 0; late <= 1; late++) {
+            Fighter g = new Fighter();
+            g.setGuard(true);
+            g.receive(CHARGED, true);
+            g.receive(CHARGED, true);
+            for (int i = 0; i < 100 + late; i++) g.tick(true);
+            assertEquals(late == 0 ? HitResult.GUARD_BROKEN : HitResult.BLOCKED, g.receive(CHARGED, true));
+        }
+    }
+
+    @Test
+    void lightAttacksAndUnguardedHitsDoNotBreakGuard() {
+        f.setGuard(true);
+        for (int i = 0; i < 10; i++) assertEquals(HitResult.BLOCKED, f.receive(FINISHER, true));
+        f.receive(CHARGED, true);
+        f.receive(CHARGED, true);
+        assertEquals(HitResult.HIT, f.receive(CHARGED, false));
+        tick(CHARGED.hitStun);
+        assertEquals(FighterState.GUARDING, f.state(), "botão mantido volta a defender");
+        assertEquals(HitResult.GUARD_BROKEN, f.receive(CHARGED, true));
+    }
+
+    @Test
+    void finisherRecoveryCannotBeCancelled() {
+        for (int i = 0; i < 3; i++) {
+            tap();
+            tick(f.attack().duration() + 1);
+        }
+        tap();
+        tick(FINISHER.duration());
+        assertEquals(FINISHER, f.currentAttack());
+        assertFalse(f.dodge());
+        f.setGuard(true);
+        assertEquals(FighterState.ATTACKING, f.state());
+        tick(1);
+        assertEquals(FighterState.GUARDING, f.state(), "o botão mantido vale assim que o golpe termina");
+    }
 }

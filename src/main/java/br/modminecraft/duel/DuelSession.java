@@ -59,13 +59,31 @@ public final class DuelSession {
     }
 
     void start() {
-        ReturnPoint.save(player);
+        // Desce antes de gravar: a posição sentada pode ficar dentro do chão.
         player.stopRiding();
+        ReturnPoint.save(player);
+        player.stopUsingItem();
         player.closeContainer();
-        player.getAbilities().flying = false;
-        player.onUpdateAbilities();
+        player.removeAllEffects();
+        arena.keepLoaded(level);
         arena.ensureBuilt(level);
         beginRound();
+        // Depois da viagem: ao trocar de dimensão o cliente recria o jogador com o voo do modo de jogo.
+        restrain();
+        player.onUpdateAbilities();
+    }
+
+    /** Vida e fome paradas, sem voo do criativo nem élitros. */
+    private void restrain() {
+        ReturnPoint.freezeVitals(player);
+        if (player.isFallFlying()) {
+            player.stopFallFlying();
+        }
+        if (player.getAbilities().mayfly || player.getAbilities().flying) {
+            player.getAbilities().mayfly = false;
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+        }
     }
 
     private void beginRound() {
@@ -100,6 +118,7 @@ public final class DuelSession {
     /** Remove o adversário. Quem chama decide se o jogador deve ser devolvido à origem. */
     void close() {
         clearRivals();
+        arena.release(level);
     }
 
     // ---- Comandos do jogador ----
@@ -152,7 +171,7 @@ public final class DuelSession {
     // ---- Ciclo ----
 
     void tick() {
-        ReturnPoint.freezeVitals(player);
+        restrain();
         if (rival.isRemoved()) {
             // Só acontece se algo externo removeu o adversário: recomeça a partida em vez de travar.
             beginRound();

@@ -1,30 +1,36 @@
 package br.modminecraft.client.screen;
 
 import br.modminecraft.client.ClientConfig;
+import br.modminecraft.client.duel.ClientDuel;
 import br.modminecraft.client.input.ButtonGlyphs;
 import br.modminecraft.client.input.ClientInput;
+import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.input.CombatAction;
 import br.modminecraft.input.PadButton;
 import br.modminecraft.input.PadProfile;
 import br.modminecraft.input.StickMath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Zona morta, sensibilidade, ícones e remapeamento do controle. */
 public final class GamepadConfigScreen extends PadScreen {
     private static final int COLUMNS = 3;
-    private static final int CELL_WIDTH = 102;
+    private static final int MIN_CELL_WIDTH = 102;
+    private static final int MAX_CELL_WIDTH = 136;
     private static final int STEP_PERCENT = 5;
     private final Screen parent;
     @Nullable
     private CombatAction waitingFor;
     private int focusIndex;
+    private final List<Button> reserved = new ArrayList<>();
 
     public GamepadConfigScreen(Screen parent) {
         super(Component.translatable("gui.modminecraft.gamepad.title"));
@@ -33,15 +39,17 @@ public final class GamepadConfigScreen extends PadScreen {
 
     @Override
     protected void init() {
-        int left = (width - COLUMNS * CELL_WIDTH) / 2;
+        reserved.clear();
+        int cell = Mth.clamp((width - 12) / COLUMNS, MIN_CELL_WIDTH, MAX_CELL_WIDTH);
+        int left = (width - COLUMNS * cell) / 2;
         int top = 42;
-        addRenderableWidget(new StepButton(left, top, CELL_WIDTH - 2,
+        addRenderableWidget(new StepButton(left, top, cell - 2,
                 () -> Component.translatable("gui.modminecraft.dead_zone", ClientConfig.deadZonePercent()),
                 d -> ClientConfig.setDeadZonePercent(ClientConfig.deadZonePercent() + d * STEP_PERCENT)));
-        addRenderableWidget(new StepButton(left + CELL_WIDTH, top, CELL_WIDTH - 2,
+        addRenderableWidget(new StepButton(left + cell, top, cell - 2,
                 () -> Component.translatable("gui.modminecraft.sensitivity", ClientConfig.sensitivityPercent()),
                 d -> ClientConfig.setSensitivityPercent(ClientConfig.sensitivityPercent() + d * STEP_PERCENT)));
-        addRenderableWidget(new StepButton(left + 2 * CELL_WIDTH, top, CELL_WIDTH - 2, GamepadConfigScreen::profileLabel, d -> {
+        addRenderableWidget(new StepButton(left + 2 * cell, top, cell - 2, GamepadConfigScreen::profileLabel, d -> {
             PadProfile[] all = PadProfile.values();
             ClientConfig.setProfile(all[Math.floorMod(ClientConfig.profile().ordinal() + d, all.length)]);
             rebuildKeepingFocus();
@@ -53,20 +61,22 @@ public final class GamepadConfigScreen extends PadScreen {
             Button button = Button.builder(bindingLabel(action), b -> {
                 waitingFor = action;
                 b.setMessage(Component.translatable("gui.modminecraft.press_button"));
-            }).bounds(left + i % COLUMNS * CELL_WIDTH, top + 28 + i / COLUMNS * 22, CELL_WIDTH - 2, 20).build();
+            }).bounds(left + i % COLUMNS * cell, top + 28 + i / COLUMNS * 22, cell - 2, 20).build();
             if (action.isReserved()) {
-                button.setTooltip(Tooltip.create(Component.translatable("gui.modminecraft.reserved")));
+                reserved.add(button);
             }
             addRenderableWidget(button);
         }
-        int bottom = top + 28 + 5 * 22 + 6;
+        int rows = Mth.positiveCeilDiv(actions.length, COLUMNS);
+        int bottom = top + 28 + rows * 22 + 6;
+        int half = COLUMNS * cell / 2 - 2;
         addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.reset"), b -> {
             ClientInput.get().bindings().reset();
             ClientConfig.saveBindings(ClientInput.get().bindings());
             rebuildKeepingFocus();
-        }).bounds(left, bottom, CELL_WIDTH + 49, 20).build());
+        }).bounds(left, bottom, half, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(left + CELL_WIDTH + 51, bottom, CELL_WIDTH + 49, 20).build());
+                .bounds(left + half + 2, bottom, half, 20).build());
         if (focusIndex < children().size()) {
             setInitialFocus(children().get(focusIndex));
         }
@@ -105,11 +115,29 @@ public final class GamepadConfigScreen extends PadScreen {
         }
     }
 
-    /** O analógico vira direcional nas telas; esperando um botão, ele não pode ser gravado no lugar. */
+    /** O analógico não é um botão: durante o remapeamento ele não pode valer como direcional. */
     @Override
     public void padStick(StickMath.Axis2 stick) {
         if (waitingFor == null) {
             super.padStick(stick);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (waitingFor != null) {
+            waitingFor = null;
+            rebuildKeepingFocus();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** O nocaute precisa aparecer: a tela sai da frente. */
+    @Override
+    public void tick() {
+        if (ClientDuel.state() != null && ClientDuel.state().phase() == DuelMatch.Phase.KNOCKOUT) {
+            onClose();
         }
     }
 
@@ -129,13 +157,26 @@ public final class GamepadConfigScreen extends PadScreen {
         graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         graphics.drawCenteredString(font, ClientInput.get().deviceName(), width / 2, 25, 0xA0A0A0);
         super.render(graphics, mouseX, mouseY, partialTick);
-        renderPadHints(graphics);
+        if (waitingFor != null) {
+            graphics.drawCenteredString(font, Component.translatable("gui.modminecraft.hint.rebind",
+                    Component.translatable(waitingFor.translationKey())), width / 2, height - 12, 0xFFC83C);
+            return;
+        }
+        if (reserved.stream().anyMatch(Button::isHoveredOrFocused)) {
+            graphics.drawCenteredString(font, Component.translatable("gui.modminecraft.reserved"), width / 2, height - 25, 0xA0A0A0);
+        }
+        renderPadHints(graphics, true);
+    }
+
+    /** Salva também quando outra tela toma o lugar desta. */
+    @Override
+    public void removed() {
+        ClientConfig.saveBindings(ClientInput.get().bindings());
+        ClientConfig.save();
     }
 
     @Override
     public void onClose() {
-        ClientConfig.saveBindings(ClientInput.get().bindings());
-        ClientConfig.save();
         minecraft.setScreen(parent);
     }
 }

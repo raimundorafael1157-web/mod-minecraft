@@ -3,7 +3,6 @@ package br.modminecraft.client.render;
 import br.modminecraft.ModMinecraft;
 import br.modminecraft.client.duel.ClientDuel;
 import br.modminecraft.entity.RivalEntity;
-import br.modminecraft.network.DuelStatePacket.FighterView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.HumanoidArmorModel;
@@ -22,7 +21,8 @@ public final class FighterRenderer<T extends LivingEntity> extends LivingEntityR
     private static final ResourceLocation RIVAL_TEXTURE =
             new ResourceLocation(ModMinecraft.MOD_ID, "textures/entity/training_rival.png");
     private static final float PLAYER_SCALE = 0.9375F;
-    private static final float FALL_TICKS = 5;
+    private static final float LYING_ANGLE = 88;
+    private static final float LYING_HEIGHT = 0.16F;
     private final Function<T, ResourceLocation> texture;
 
     private FighterRenderer(EntityRendererProvider.Context context, boolean slim, Function<T, ResourceLocation> texture) {
@@ -60,11 +60,10 @@ public final class FighterRenderer<T extends LivingEntity> extends LivingEntityR
     @Override
     protected void setupRotations(T entity, PoseStack pose, float age, float bodyYaw, float partialTick) {
         super.setupRotations(entity, pose, age, bodyYaw, partialTick);
-        FighterView view = ClientDuel.viewOf(entity);
-        if (view != null && FighterModel.isLyingDown(view)) {
-            float p = Math.min(1, (view.stateTicks() + partialTick) / FALL_TICKS);
-            pose.translate(0, 0.15F * p, 0);
-            pose.mulPose(Axis.XP.rotationDegrees(80 * p));
+        if (ClientDuel.viewOf(entity) != null) {
+            float fall = FighterAnimator.pose(entity, age).fall();
+            pose.translate(0, LYING_HEIGHT * fall, 0);
+            pose.mulPose(Axis.XP.rotationDegrees(LYING_ANGLE * fall));
         }
     }
 }

@@ -2,6 +2,7 @@ package br.modminecraft.duel;
 
 import br.modminecraft.combat.AttackType;
 import br.modminecraft.combat.HitResult;
+import br.modminecraft.registry.ModParticles;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Sons e partículas provisórios, só com recursos do próprio Minecraft. */
+/** Sons e partículas provisórios: os do próprio Minecraft e o clarão de impacto do mod. */
 final class DuelEffects {
     private DuelEffects() {}
 
@@ -34,10 +35,9 @@ final class DuelEffects {
             }
             case HIT, KNOCKOUT -> {
                 boolean heavy = attack == AttackType.CHARGED || attack == AttackType.FINISHER || result == HitResult.KNOCKOUT;
-                burst(level, ParticleTypes.CRIT, at, heavy ? 40 : 14, heavy ? 0.9 : 0.5);
+                burst(level, ParticleTypes.CRIT, at, heavy ? 24 : 14, heavy ? 0.9 : 0.5);
                 if (heavy) {
-                    burst(level, ParticleTypes.FLASH, at, 1, 0);
-                    burst(level, ParticleTypes.END_ROD, at, 16, 0.25);
+                    level.sendParticles(ModParticles.IMPACT.get(), at.x, at.y, at.z, 1, 0, 0, 0, 0);
                 }
                 sound(level, victim, heavy ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, heavy ? 0.7F : 1.0F);
             }
