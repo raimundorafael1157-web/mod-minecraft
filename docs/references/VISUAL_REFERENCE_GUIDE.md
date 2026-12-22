@@ -14,7 +14,7 @@ Medidas em pixels foram tiradas a olho com uma grade sobre a imagem: valem cerca
 de uma área de 40x40 px da captura, já com luz e compressão; servem de direção, não de valor exato.
 
 **"Hoje"** é o código do commit `922b62f`. HUD, animações, câmera, efeitos e arena estavam sendo alterados em outras tarefas ao
-mesmo tempo: confira o código atual antes de aplicar um item.
+mesmo tempo: confira o código atual antes de aplicar um item. As capturas do nosso jogo citadas como [N] são desse mesmo commit.
 
 **Regra de recursos.** Nenhuma imagem, textura, som ou modelo dessas obras entra no repositório: só links. As texturas, os
 ícones e as poses do mod são próprios. Personagens, retratos, logotipos e a tipografia do BT3 também não devem ser copiados.
@@ -32,7 +32,7 @@ mesmo tempo: confira o código atual antes de aplicar um item.
 | P2 | Câmera desliza para o lado durante a troca de golpes | `DuelCamera` |
 | P2 | Vida esvazia do centro para fora; trecho perdido em vermelho | `DuelHud` |
 | P2 | Contador de combo com número destacado, pulso e dano somado | `DuelHud` |
-| P3 | Torres mais altas e afinadas, borda e juntas no piso | `TrainingArena` |
+| P3 | Piso mais claro e com menos grade; torres mais altas e afinadas | `TrainingArena` |
 | P3 | Esquiva com inclinação para o lado do movimento e riscos curtos | `FighterModel`, `DuelEffects` |
 
 Os números sugeridos estão na seção 7. Nada aqui muda dano, tempos, alcance ou distâncias da especificação.
@@ -59,10 +59,9 @@ Os números sugeridos estão na seção 7. Nada aqui muda dano, tempos, alcance 
 
 **O que o código faz hoje** (`DuelCamera`, `CameraMath`)
 
-- Fica atrás do jogador, deslocada `SHOULDER = 1.1` para a direita, e olha para o ponto médio. Pela geometria, na separação
-  inicial o jogador cai em ~46% da largura e o rival em ~51% (cálculo com FOV 70 e 16:9): lado oposto ao do BT3 e quase
-  alinhados.
-- Não há controle de FOV. Com FOV 70, o jogador ocupa ~26% da altura a 5 blocos e ~43% a 3 blocos.
+- Fica atrás do jogador, deslocada `SHOULDER = 1.1` para a direita, e olha para o ponto médio. No início da luta, o jogador
+  aparece em ~46% da largura e o rival em ~51% [N]: lado oposto ao do BT3 e quase alinhados.
+- Não há controle de FOV. O jogador ocupa ~27% da altura no início [N]; o cálculo com FOV 70 dá 26% a 5 blocos e 43% a 3.
 - O ângulo atrás do jogador é o mesmo em neutro e em combate.
 
 **Decisão**
@@ -175,14 +174,15 @@ na recuperação atual.
 de calor que se dissipa. A duração supõe que os GIFs estão na velocidade do jogo.
 
 **Hoje.** `DuelEffects` usa partículas do Minecraft no centro do alvo: `CRIT` (14 ou 40) e, nos fortes, `FLASH` e `END_ROD`.
-Bloqueio, quebra de guarda e esquiva já têm partículas e sons distintos. Faltam a cor laranja, a direção e o anel. Não há
+Bloqueio, quebra de guarda e esquiva já têm partículas e sons distintos. Faltam a cor laranja, a direção e o anel. Na captura de um golpe forte [N], o `FLASH` vira
+uma mancha azul-clara, translúcida, com cerca de metade da largura da tela, e as faíscas ficam pequenas e espalhadas. Não há
 tremor de câmera nem pausa no impacto.
 
 **Decisão**
 
 1. Pôr o efeito no ponto de contato (na superfície do alvo, do lado do atacante), não no centro do corpo.
 2. Leve: brilho branco-amarelo de até 0,6 bloco por 2 a 3 ticks.
-3. Forte: clarão de 1 tick, raios orientados no sentido do golpe e anel que abre até ~2 blocos; total de 5 ticks. Cores
+3. Forte: trocar o `FLASH` por um clarão próprio, menor e mais opaco, de 1 tick; raios orientados no sentido do golpe e anel que abre até ~2 blocos; total de 5 ticks. Cores
    sugeridas: `#FFFFFF`, `#FFE68A`, `#FF9A3C`, `#C8431E`. Texturas próprias.
 4. Tremor curto só nos golpes fortes (até ~0,15 bloco, 4 ticks), com opção para desligar. A pausa de 1 a 2 quadros deve ser
    só visual, na animação, para não mexer nas janelas do servidor.
@@ -235,13 +235,15 @@ branca; o combo é uma linha de cor única; não há dano somado.
 **Interpretação.** Piso claro e vazio destaca roupas saturadas. As juntas dão noção de distância, e as torres, de direção.
 
 **Hoje.** `TrainingArena` tem piso de pedra lisa no centro, anel de quartzo, grama até a linha branca do limite e quatro pilares de 9
-blocos fora da área. O céu do bioma é `#66BCFF` e a grama, `#7EC85F`: já próximos da referência.
+blocos fora da área. Na captura [N], o centro é cinza médio e a borda da pedra lisa forma uma grade escura **a cada bloco**, mais
+forte que a das referências. O céu do bioma é `#66BCFF` e a grama, `#7EC85F`: já próximos da referência.
 
 **Decisão**
 
 1. Pilares de 14 a 15 blocos (~0,3 de 48), afinando em três níveis: base 3x3, meio em cruz ou muro, ponta fina. Continuam fora
    da área e em blocos do Minecraft.
-2. Juntas discretas a cada 4 blocos no piso central, com contraste baixo: grade forte cintila à distância.
+2. Trocar a pedra lisa do centro por um bloco mais claro e sem borda desenhada (por exemplo, quartzo liso ou concreto cinza-claro)
+   e marcar juntas só a cada 4 blocos, com contraste baixo. A grade atual, a cada bloco, compete com os pés dos lutadores.
 3. Degrau apenas sugerido por cor na borda, sem desnível: um bloco dentro da área mudaria movimento e lançamento.
 4. Preservar 48x48x40, a linha do limite e as barreiras. Colinas ao longe são opcionais e ficam por último.
 5. Não reproduzir o desenho exato da arena do BT3; a forma genérica de ringue branco com quatro marcos basta.
@@ -262,7 +264,7 @@ novo sem uma versão no marcador ou reconstrução.
 | 7 | Câmera lateral no contato | 25° a 35°, abaixo de 4 blocos | Braço e perna visíveis; sem oscilar no limite | médio |
 | 8 | Vida do centro para fora, trilha vermelha | `segment`, `trail` | A 50%, a parte cheia toca a ponta externa | baixo |
 | 9 | Combo com pulso | 4 ticks, 2 tamanhos | Legível em 1280x720 | baixo |
-| 10 | Torres e juntas | 14 a 15 blocos; junta a cada 4 | Mundo novo **e** mundo antigo | baixo |
+| 10 | Piso claro, torres e juntas | 14 a 15 blocos; junta a cada 4 | Mundo novo **e** mundo antigo | baixo |
 | 11 | Esquiva direcional | mesma inclinação, eixo do movimento | Esquerda, direita e trás diferentes | médio |
 | 12 | Tremor de câmera | 0,15 bloco, 4 ticks, desligável | Só em golpe forte | baixo |
 
@@ -324,6 +326,12 @@ Links diretos para o arquivo, obtidos pela API pública da wiki; as páginas HTM
 | D4 | DBC: visor de poder | <https://static.wikia.nocookie.net/dragonblockc/images/3/3e/Scouter_BP_redear_functino.png/revision/latest> |
 
 A autoria e a data das capturas em wikis nem sempre são informadas; algumas podem vir de emulador ou de material de divulgação.
+
+### Nosso jogo
+
+[N]: oito capturas do `.jar` de produção do commit `922b62f`, em 1280x720, feitas na tarefa 10 (só locais, fora do repositório). Mostram
+início, câmera travada, órbita, alvo livre e um golpe forte. Não mostram com clareza chute, finalizador, esquiva nem lançamento: sobre
+essas poses, "Hoje" vem da leitura do código.
 
 ### O que não foi possível ver
 
