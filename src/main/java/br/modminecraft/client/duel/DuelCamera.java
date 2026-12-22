@@ -197,7 +197,10 @@ public final class DuelCamera {
         Vec3 pivot = mc.player.getPosition(partial).add(0, PIVOT_HEIGHT, 0);
         Vec3 view = Vec3.directionFromRotation(pitch, yaw);
         Vec3 left = Vec3.directionFromRotation(0, yaw - 90);
-        Vec3 position = clip(mc, pivot, pivot.subtract(view.scale(distance)).add(left.scale(SHOULDER)));
+        Vec3 offset = left.scale(SHOULDER).subtract(view.scale(distance));
+        // O desvio lateral não pode levar a câmera além da distância máxima.
+        offset = offset.scale(Math.min(1, CombatBalance.CAMERA_MAX_DISTANCE / offset.length()));
+        Vec3 position = clip(mc, pivot, pivot.add(offset));
 
         Vec3 ahead = pivot.add(view.scale(8)).subtract(position);
         float lookYaw = yaw(ahead, yaw);
@@ -246,5 +249,4 @@ public final class DuelCamera {
             return state.is(Blocks.BARRIER) ? Shapes.empty() : super.getBlockShape(state, level, pos);
         }
     }
-
 }
