@@ -1,0 +1,274 @@
+package br.modminecraft.combat;
+
+import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+/**
+ * Máquina de estados de um lutador. Não depende do Minecraft: jogador e IA usam exatamente
+ * esta classe, com as mesmas regras e números.
+ *
+ * <p>Ordem por tick: comandos, {@link #tick(boolean)}, checagem de acertos.</p>
+ */
+public final class Fighter {
+    private float health = CombatBalance.MAX_HEALTH;
+    private FighterState state = FighterState.IDLE;
+    private int stateTicks;
+    private int age;
+
+    private AttackType attack = AttackType.JAB;
+    private int attackSerial;
+    private boolean strikeSpent;
+    private boolean attackHeld;
+    private boolean lightQueued;
+    private int comboStep;
+    private int comboWindow;
+    private int stunDuration;
+
+    private boolean guardHeld;
+    private int invulnerable;
+    private int dodgeCooldown;
+    private final Deque<Integer> chargedBlocks = new ArrayDeque<>();
+
+    // ---- Comandos ----
+
+    public void pressAttack() {
+        attackHeld = true;
+        if (state == FighterState.IDLE || state == FighterState.GUARDING) {
+            enter(FighterState.CHARGING);
+        }
+    }
+
+    public void releaseAttack() {
+        if (!attackHeld) {
+            return;
+        }
+        attackHeld = false;
+        if (state == FighterState.CHARGING) {
+            if (stateTicks >= CombatBalance.CHARGE_TICKS) {
+                startAttack(AttackType.CHARGED);
+            } else {
+                startAttack(AttackType.light(comboStep));
+            }
+        } else if (state == FighterState.ATTACKING) {
+            lightQueued = true;
+        }
+    }
+
+    public void setGuard(boolean held) {
+        guardHeld = held;
+        if (held && canCancel()) {
+            comboStep = 0;
+            enter(FighterState.GUARDING);
+        } else if (!held && state == FighterState.GUARDING) {
+            enter(FighterState.IDLE);
+        }
+    }
+
+    /** @return verdadeiro se a esquiva começou; quem chama aplica o deslocamento */
+    public boolean dodge() {
+        if (dodgeCooldown > 0 || !canCancel()) {
+            return false;
+        }
+        comboStep = 0;
+        lightQueued = false;
+        dodgeCooldown = CombatBalance.DODGE_COOLDOWN;
+        // Um a mais porque o tick seguinte já desconta um antes de checar os acertos.
+        invulnerable = CombatBalance.DODGE_INVULNERABILITY + 1;
+        enter(FighterState.DODGING);
+        return true;
+    }
+
+    /** Solta todos os comandos mantidos (controle desconectado, menu aberto, fim de luta). */
+    public void releaseAll() {
+        attackHeld = false;
+        lightQueued = false;
+        guardHeld = false;
+        if (state == FighterState.CHARGING || state == FighterState.GUARDING) {
+            enter(FighterState.IDLE);
+        }
+    }
+
+    private boolean canCancel() {
+        return switch (state) {
+            case IDLE, CHARGING, GUARDING -> true;
+            case ATTACKING -> stateTicks > attack.startup + attack.active;
+            default -> false;
+        };
+    }
+
+    // ---- Tempo ----
+
+    public void tick(boolean onGround) {
+        age++;
+        stateTicks++;
+        invulnerable = Math.max(0, invulnerable - 1);
+        dodgeCooldown = Math.max(0, dodgeCooldown - 1);
+        switch (state) {
+            case IDLE -> {
+                if (comboWindow > 0 && --comboWindow == 0) {
+                    comboStep = 0;
+                }
+                resumeHeldInput();
+            }
+            case CHARGING -> {
+                if (stateTicks >= CombatBalance.MAX_CHARGE_TICKS) {
+                    releaseAttack();
+                }
+            }
+            case ATTACKING -> {
+                if (stateTicks > attack.duration()) {
+                    finishAttack();
+                }
+            }
+            case DODGING -> endAfter(CombatBalance.DODGE_TICKS);
+            case HIT_STUN, GUARD_BROKEN -> endAfter(stunDuration);
+            case LAUNCHED -> {
+                if (stateTicks >= CombatBalance.LAUNCH_MAX_TICKS || onGround && stateTicks >= CombatBalance.LAUNCH_MIN_TICKS) {
+                    invulnerable = CombatBalance.WAKE_UP_INVULNERABILITY;
+                    recover();
+                }
+            }
+            case GUARDING, KNOCKED_OUT -> { }
+        }
+    }
+
+    private void endAfter(int ticks) {
+        if (stateTicks >= ticks) {
+            recover();
+        }
+    }
+
+    private void recover() {
+        enter(FighterState.IDLE);
+        resumeHeldInput();
+    }
+
+    /** Botão que continua pressionado depois de um golpe ou atordoamento volta a valer. */
+    private void resumeHeldInput() {
+        if (guardHeld) {
+            enter(FighterState.GUARDING);
+        } else if (attackHeld) {
+            enter(FighterState.CHARGING);
+        }
+    }
+
+    private void startAttack(AttackType type) {
+        attack = type;
+        attackSerial++;
+        strikeSpent = false;
+        lightQueued = false;
+        enter(FighterState.ATTACKING);
+    }
+
+    private void finishAttack() {
+        boolean chainContinues = attack != AttackType.CHARGED && attack != AttackType.FINISHER;
+        comboStep = chainContinues ? (comboStep + 1) % AttackType.chainLength() : 0;
+        comboWindow = CombatBalance.COMBO_WINDOW;
+        if (lightQueued) {
+            startAttack(AttackType.light(comboStep));
+            stateTicks = 1;
+        } else {
+            recover();
+        }
+    }
+
+    private void enter(FighterState next) {
+        state = next;
+        stateTicks = 0;
+    }
+
+    // ---- Acertos ----
+
+    /** Golpe em janela ativa e que ainda não acertou ninguém. */
+    public boolean isStriking() {
+        return state == FighterState.ATTACKING && !strikeSpent
+                && stateTicks > attack.startup && stateTicks <= attack.startup + attack.active;
+    }
+
+    /** Consome o golpe atual: ele não causa dano outra vez. */
+    public void spendStrike() {
+        strikeSpent = true;
+    }
+
+    /** @param frontal se o atacante está à frente deste lutador */
+    public HitResult receive(AttackType incoming, boolean frontal) {
+        if (state == FighterState.KNOCKED_OUT || invulnerable > 0) {
+            return HitResult.EVADED;
+        }
+        boolean blocked = state == FighterState.GUARDING && frontal;
+        health = Math.max(0, health - incoming.damage * (blocked ? 1 - CombatBalance.GUARD_DAMAGE_REDUCTION : 1));
+        if (health <= 0) {
+            enter(FighterState.KNOCKED_OUT);
+            return HitResult.KNOCKOUT;
+        }
+        if (blocked) {
+            if (incoming == AttackType.CHARGED && addGuardPressure()) {
+                interrupt(FighterState.GUARD_BROKEN, CombatBalance.GUARD_BREAK_STUN);
+                return HitResult.GUARD_BROKEN;
+            }
+            return HitResult.BLOCKED;
+        }
+        interrupt(incoming.launches ? FighterState.LAUNCHED : FighterState.HIT_STUN, incoming.hitStun);
+        return HitResult.HIT;
+    }
+
+    private boolean addGuardPressure() {
+        chargedBlocks.addLast(age);
+        while (chargedBlocks.getFirst() < age - CombatBalance.GUARD_BREAK_WINDOW) {
+            chargedBlocks.removeFirst();
+        }
+        if (chargedBlocks.size() < CombatBalance.GUARD_BREAK_HITS) {
+            return false;
+        }
+        chargedBlocks.clear();
+        return true;
+    }
+
+    private void interrupt(FighterState next, int duration) {
+        lightQueued = false;
+        comboStep = 0;
+        stunDuration = duration;
+        enter(next);
+    }
+
+    // ---- Leitura ----
+
+    public float health() {
+        return health;
+    }
+
+    public FighterState state() {
+        return state;
+    }
+
+    public int stateTicks() {
+        return stateTicks;
+    }
+
+    public AttackType attack() {
+        return attack;
+    }
+
+    /** Muda a cada golpe novo; serve para detectar o início de um ataque. */
+    public int attackSerial() {
+        return attackSerial;
+    }
+
+    @Nullable
+    public AttackType currentAttack() {
+        return state == FighterState.ATTACKING ? attack : null;
+    }
+
+    public boolean isInvulnerable() {
+        return invulnerable > 0;
+    }
+
+    public int dodgeCooldown() {
+        return dodgeCooldown;
+    }
+
+    public boolean isKnockedOut() {
+        return state == FighterState.KNOCKED_OUT;
+    }
+}
