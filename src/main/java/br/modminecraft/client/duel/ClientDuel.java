@@ -1,5 +1,7 @@
 package br.modminecraft.client.duel;
 
+import br.modminecraft.client.render.FighterAnimator;
+import br.modminecraft.client.render.ImpactEffects;
 import br.modminecraft.client.screen.PadScreen;
 import br.modminecraft.client.screen.ResultScreen;
 import br.modminecraft.combat.BodySpacing;
@@ -71,6 +73,8 @@ public final class ClientDuel {
     public static void reset() {
         state = null;
         motion = null;
+        FighterAnimator.clear();
+        ImpactEffects.clear();
         if (previousCamera != null) {
             Minecraft.getInstance().options.setCameraType(previousCamera);
             previousCamera = null;

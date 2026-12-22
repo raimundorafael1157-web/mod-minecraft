@@ -4,6 +4,7 @@ import br.modminecraft.ModMinecraft;
 import br.modminecraft.camera.CameraMath;
 import br.modminecraft.client.ClientConfig;
 import br.modminecraft.client.input.ClientInput;
+import br.modminecraft.client.render.ImpactEffects;
 import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.input.StickMath;
 import net.minecraft.client.CameraType;
@@ -216,6 +217,9 @@ public final class DuelCamera {
             lookYaw += CameraMath.wrap(middleYaw - lookYaw) * (float) focusBlend;
             lookPitch += (middlePitch - lookPitch) * (float) focusBlend;
         }
+        float shake = ImpactEffects.shake();
+        lookYaw += shake;
+        lookPitch -= shake / 2;
         event.getCamera().setPosition(position);
         event.getCamera().setRotation(lookYaw, lookPitch);
         event.setYaw(lookYaw);

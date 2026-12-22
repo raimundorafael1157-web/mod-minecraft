@@ -12,6 +12,7 @@ import org.joml.Vector3f;
 /** Modelo humanoide com as poses de combate, usado pelo jogador e pelo rival durante o duelo. */
 public final class FighterModel<T extends LivingEntity> extends PlayerModel<T> {
     /** Medidas do modelo, em pixels: y cresce para baixo e a frente é z negativo. */
+    private static final float PIXELS = 16;
     private static final float HIP_HEIGHT = 12;
     private static final float SHOULDER_DROP = 2;
     private static final float HIP_WIDTH = 1.9F;
@@ -51,18 +52,21 @@ public final class FighterModel<T extends LivingEntity> extends PlayerModel<T> {
         head.setRotation(head.xRot * keepLook + pose.head().x(), head.yRot * keepLook + pose.head().y(), pose.head().z());
 
         // Quem abre as pernas abaixa o quadril até o pé mais baixo tocar o chão.
-        float sink = (LEG_LENGTH - Math.max(reach(rightLeg), reach(leftLeg))) * (1 - pose.fall()) * (1 - legs);
+        float sink = (LEG_LENGTH - Math.max(reach(rightLeg), reach(leftLeg))) * pose.planted() * (1 - legs);
+        // Agachar no movimento já conta o que as pernas abertas abaixam; saltar soma.
+        float rise = pose.shift().y() * PIXELS;
+        sink = rise > 0 ? sink - rise : Math.max(sink, -rise);
         // Tronco inclinado levanta uma borda da cintura; o tronco desce um pouco para não abrir uma fresta.
         float tuck = 2 * Math.abs(Mth.sin(torso.x())) + 3 * Math.abs(Mth.sin(torso.z()));
         Quaternionf turn = new Quaternionf().rotationZYX(torso.z(), torso.y(), torso.x());
-        Vector3f neck = turn.transform(new Vector3f(0, -HIP_HEIGHT, 0)).add(0, HIP_HEIGHT + sink + tuck, 0);
+        Vector3f neck = turn.transform(new Vector3f(0, -HIP_HEIGHT, 0)).add(pose.shift().x() * PIXELS, HIP_HEIGHT + sink + tuck, -pose.shift().z() * PIXELS);
         place(body, neck);
         place(head, neck);
         place(rightArm, turn.transform(new Vector3f(-shoulderWidth, SHOULDER_DROP, 0)).add(neck));
         place(leftArm, turn.transform(new Vector3f(shoulderWidth, SHOULDER_DROP, 0)).add(neck));
-        Quaternionf hips = new Quaternionf().rotationY(torso.y());
-        place(rightLeg, hips.transform(new Vector3f(-HIP_WIDTH, 0, 0)).add(0, HIP_HEIGHT + sink, 0));
-        place(leftLeg, hips.transform(new Vector3f(HIP_WIDTH, 0, 0)).add(0, HIP_HEIGHT + sink, 0));
+        Vector3f hips = new Vector3f(pose.shift().x() * PIXELS, HIP_HEIGHT + sink, -pose.shift().z() * PIXELS);
+        place(rightLeg, new Vector3f(-HIP_WIDTH, 0, 0).add(hips));
+        place(leftLeg, new Vector3f(HIP_WIDTH, 0, 0).add(hips));
 
         leftSleeve.copyFrom(leftArm);
         rightSleeve.copyFrom(rightArm);

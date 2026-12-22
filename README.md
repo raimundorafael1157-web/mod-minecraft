@@ -1,6 +1,6 @@
 # Mod Minecraft
 
-Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.6.0: duelo 1 contra 1 contra um rival controlado
+Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.7.0: duelo 1 contra 1 contra um rival controlado
 pela IA, campanha de missões, ficha de atributos e carga de Ki. O nome exibido ainda é provisório.
 
 ## Jogar
@@ -32,7 +32,7 @@ O Saiyajin tem as formas **Super Saiyajin 1, 2 e 3**. De fábrica elas só mudam
 velocidade e gasto ficam em `config/modminecraft-common.toml`. O que testar está em [docs/TESTES_0.4.0.md](docs/TESTES_0.4.0.md).
 
 A campanha começa no **Pergaminho dos Mestres > Mapa > Salão do Iram**. O que testar está em
-[docs/TESTES_0.6.0.md](docs/TESTES_0.6.0.md). A Terra também pode ser visitada com o comando `/terra`: veja
+[docs/TESTES_0.7.0.md](docs/TESTES_0.7.0.md). A Terra também pode ser visitada com o comando `/terra`: veja
 [docs/TESTES_0.5.0.md](docs/TESTES_0.5.0.md).
 
 Os planos para Terra, Sala do Tempo, pós-vida e planetas estão em [docs/design/DIMENSOES.md](docs/design/DIMENSOES.md).

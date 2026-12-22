@@ -52,7 +52,7 @@ class FighterModelTest {
             ModelPart limb = switch (attack) {
                 case JAB -> model.leftArm;
                 case CROSS, FINISHER, CHARGED -> model.rightArm;
-                case KICK -> model.rightLeg;
+                case KICK -> model.leftLeg;
             };
             float reach = -point(limb, 0, 10, 0).z;
             assertTrue(reach > (attack == AttackType.FINISHER ? 6 : 9), attack + " alcança " + reach);

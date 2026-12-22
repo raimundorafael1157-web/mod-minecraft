@@ -17,6 +17,7 @@ public final class ClientConfig {
     private static final ForgeConfigSpec.IntValue SENSITIVITY;
     private static final ForgeConfigSpec.EnumValue<PadProfile> PROFILE;
     private static final ForgeConfigSpec.BooleanValue REDUCED_MOTION;
+    private static final ForgeConfigSpec.BooleanValue IMPACT_SHAKE;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BINDINGS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends Integer>> AURA_HUES;
     private static final ForgeConfigSpec.IntValue AURA_INTENSITY;
@@ -61,6 +62,7 @@ public final class ClientConfig {
         builder.pop();
         builder.push("interface");
         REDUCED_MOTION = builder.comment("Desliga as animações dos menus").define("reducedMotion", false);
+        IMPACT_SHAKE = builder.comment("Tremor curto da câmera nos golpes; o movimento reduzido também o desliga").define("impactShake", true);
         builder.pop();
         Aura aura = Aura.defaults();
         builder.push("aura");
@@ -92,6 +94,14 @@ public final class ClientConfig {
 
     public static boolean reducedMotion() {
         return REDUCED_MOTION.get();
+    }
+
+    public static boolean impactShake() {
+        return IMPACT_SHAKE.get();
+    }
+
+    public static void setImpactShake(boolean value) {
+        IMPACT_SHAKE.set(value);
     }
 
     public static Aura aura() {

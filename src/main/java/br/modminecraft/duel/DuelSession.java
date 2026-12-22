@@ -9,6 +9,7 @@ import br.modminecraft.combat.Fighter;
 import br.modminecraft.combat.FighterState;
 import br.modminecraft.combat.HitDetection;
 import br.modminecraft.combat.HitResult;
+import br.modminecraft.combat.ImpactKind;
 import br.modminecraft.combat.RivalBrain;
 import br.modminecraft.combat.ScriptedMotion;
 import br.modminecraft.entity.RivalEntity;
@@ -30,6 +31,8 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /** Um duelo em andamento: liga as regras de {@link DuelMatch} às entidades do mundo. Só existe no servidor. */
@@ -60,12 +63,17 @@ public final class DuelSession {
     private Vec3 rivalAim = Vec3.ZERO;
     private Vec3 lastPlayerPos = Vec3.ZERO;
     private Vec3 lastRivalPos = Vec3.ZERO;
+    private final DuelEffects effects;
+    /** Corpos arremessados que ainda podem bater em algo. */
+    private final List<WallCrash> crashes = new ArrayList<>();
+    private int wallHits;
 
     DuelSession(ServerPlayer player, TrainingArena arena, ServerLevel level, @Nullable Trial trial) {
         this.player = player;
         this.arena = arena;
         this.level = level;
         this.trial = trial;
+        effects = new DuelEffects(player);
     }
 
     void start() {
@@ -106,6 +114,7 @@ public final class DuelSession {
         loadingTicks = 0;
         playerAttackSerial = 0;
         rivalAttackSerial = 0;
+        crashes.clear();
         clearRivals();
         Vec3 start = arena.playerStart();
         player.teleportTo(level, start.x, start.y, start.z, 0, 0);
@@ -214,6 +223,7 @@ public final class DuelSession {
         if (trial != null && match.acceptsInput()) {
             trial.tick();
         }
+        followCrashes();
         resolveStrikes();
         boolean finished = match.checkKnockout();
         if (trial != null && followTrial(finished)) {
@@ -277,12 +287,12 @@ public final class DuelSession {
         if (match.player().attackSerial() != playerAttackSerial) {
             playerAttackSerial = match.player().attackSerial();
             lunge(player, rival, match.player().attack(), player.getYRot());
-            DuelEffects.swing(level, player, match.player().attack());
+            effects.swing(level, player, match.player().attack());
         }
         if (match.rival().attackSerial() != rivalAttackSerial) {
             rivalAttackSerial = match.rival().attackSerial();
             lunge(rival, player, match.rival().attack(), rival.getYRot());
-            DuelEffects.swing(level, rival, match.rival().attack());
+            effects.swing(level, rival, match.rival().attack());
         }
     }
 
@@ -334,6 +344,8 @@ public final class DuelSession {
     private void land(boolean byPlayer, AttackType attack, LivingEntity attacker, LivingEntity victim) {
         boolean frontal = HitDetection.isFrontal(victim.position(), victim.getYRot(), attacker.position());
         boolean dodging = match.player().isDodgeProtected();
+        Fighter target = byPlayer ? match.rival() : match.player();
+        float before = target.health();
         HitResult result = match.land(byPlayer, attack, frontal, damageFactor(byPlayer));
         if (trial != null) {
             if (byPlayer) {
@@ -342,19 +354,60 @@ public final class DuelSession {
                 trial.onRivalStrike(result, dodging);
             }
         }
-        DuelEffects.impact(level, victim, attack, result);
+        float ratio = (before - target.health()) / CombatBalance.MAX_HEALTH;
+        Vec3 aim = aim(attacker, victim);
+        effects.impact(victim, contactPoint(attacker, victim, aim), aim.reverse(), ImpactKind.of(attack, result), ratio);
         if (result == HitResult.EVADED) {
             return;
+        }
+        if (result == HitResult.GUARD_BROKEN) {
+            effects.guardBroken(level, victim);
         }
         if (!byPlayer) {
             TransformationManager.onHit(player);
         }
         Vec3 push = flatDirection(attacker.position(), victim.position(), attacker.getYRot());
         if (attack.launches && result.isClean() || result == HitResult.KNOCKOUT) {
-            move(victim, ScriptedMotion.launch(push, attack.launches ? attack.knockback : attack.knockback + 1));
+            hurl(victim, ScriptedMotion.launch(push, attack.launches ? attack.knockback : attack.knockback + 1), ratio);
         } else {
-            move(victim, ScriptedMotion.slide(push, result == HitResult.BLOCKED ? attack.knockback / 2 : attack.knockback, KNOCKBACK_TICKS));
+            ScriptedMotion slide = ScriptedMotion.slide(push, result == HitResult.BLOCKED ? attack.knockback / 2 : attack.knockback, KNOCKBACK_TICKS);
+            if (attack == AttackType.CHARGED && result.isClean()) {
+                hurl(victim, slide, ratio);
+            } else {
+                move(victim, slide);
+            }
         }
+    }
+
+    /** Onde o golpe toca o corpo: a linha do ataque até o volume do alvo. */
+    private static Vec3 contactPoint(LivingEntity attacker, LivingEntity victim, Vec3 aim) {
+        Vec3 from = attacker.position().add(0, CombatBalance.STRIKE_HEIGHT, 0);
+        AABB box = victim.getBoundingBox();
+        return box.clip(from, from.add(aim.scale(CombatBalance.REACH + 1))).orElseGet(() -> new Vec3(
+                Mth.clamp(from.x, box.minX, box.maxX), Mth.clamp(from.y, box.minY, box.maxY), Mth.clamp(from.z, box.minZ, box.maxZ)));
+    }
+
+    /** Arremessa e passa a vigiar a parede. Um arremesso novo substitui o anterior. */
+    private void hurl(LivingEntity victim, ScriptedMotion motion, float ratio) {
+        move(victim, motion);
+        crashes.removeIf(crash -> crash.victim() == victim);
+        crashes.add(new WallCrash(victim, motion, ratio));
+    }
+
+    private void followCrashes() {
+        crashes.removeIf(crash -> {
+            WallCrash.Contact contact = crash.tick(level);
+            if (contact != null) {
+                wallHits++;
+                effects.impact(crash.victim(), contact.point(), contact.normal(), ImpactKind.WALL, crash.ratio());
+            }
+            return contact != null || crash.isOver();
+        });
+    }
+
+    /** Batidas na parede desde o começo do duelo. */
+    public int wallHits() {
+        return wallHits;
     }
 
     /** A forma do jogador pesa nos golpes que ele dá e nos que recebe. */

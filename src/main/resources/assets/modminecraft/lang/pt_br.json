@@ -70,6 +70,8 @@
   "gui.modminecraft.no_gamepad": "Nenhum controle conectado",
   "gui.modminecraft.press_button": "Aperte o botão...",
   "gui.modminecraft.reserved": "Reservado: esta função ainda não existe nesta versão.",
+  "gui.modminecraft.shake.on": "Tremor: sim",
+  "gui.modminecraft.shake.off": "Tremor: não",
   "gui.modminecraft.reset": "Restaurar padrão",
   "gui.modminecraft.result.combo": "Maior combo",
   "gui.modminecraft.result.damage": "Dano causado",

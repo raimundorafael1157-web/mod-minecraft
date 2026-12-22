@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 /** Canal de rede do mod. O cliente só envia intenções; dano e resultados vêm do servidor. */
 public final class ModNetwork {
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ModMinecraft.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static int nextId;
@@ -41,6 +41,7 @@ public final class ModNetwork {
         register(CampaignPacket.class, NetworkDirection.PLAY_TO_SERVER, CampaignPacket::write, CampaignPacket::read, CampaignPacket::handle);
         register(ChargePacket.class, NetworkDirection.PLAY_TO_SERVER, ChargePacket::write, ChargePacket::read, ChargePacket::handle);
         register(AuraPacket.class, NetworkDirection.PLAY_TO_CLIENT, AuraPacket::write, AuraPacket::read, AuraPacket::handle);
+        register(ImpactPacket.class, NetworkDirection.PLAY_TO_CLIENT, ImpactPacket::write, ImpactPacket::read, ImpactPacket::handle);
         register(AuraHuesPacket.class, NetworkDirection.PLAY_TO_SERVER, AuraHuesPacket::write, AuraHuesPacket::read, AuraHuesPacket::handle);
     }
 

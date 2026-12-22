@@ -70,6 +70,8 @@
   "gui.modminecraft.no_gamepad": "No controller connected",
   "gui.modminecraft.press_button": "Press a button...",
   "gui.modminecraft.reserved": "Reserved: this feature does not exist in this version yet.",
+  "gui.modminecraft.shake.on": "Shake: on",
+  "gui.modminecraft.shake.off": "Shake: off",
   "gui.modminecraft.reset": "Restore defaults",
   "gui.modminecraft.result.combo": "Best combo",
   "gui.modminecraft.result.damage": "Damage dealt",

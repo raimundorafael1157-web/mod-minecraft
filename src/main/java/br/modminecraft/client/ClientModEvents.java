@@ -9,15 +9,12 @@ import br.modminecraft.client.input.ModKeys;
 import br.modminecraft.client.render.AuraShader;
 import br.modminecraft.client.render.DuelPlayerRendering;
 import br.modminecraft.client.render.FighterRenderer;
-import br.modminecraft.client.render.ImpactParticle;
 import br.modminecraft.registry.ModEntities;
-import br.modminecraft.registry.ModParticles;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -39,11 +36,6 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.RIVAL.get(), FighterRenderer::forRival);
         event.registerEntityRenderer(ModEntities.IRAM.get(), context -> new MasterRenderer(context, "iram"));
         event.registerEntityRenderer(ModEntities.SURI.get(), context -> new MasterRenderer(context, "suri"));
-    }
-
-    @SubscribeEvent
-    public static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ModParticles.IMPACT.get(), ImpactParticle::provider);
     }
 
     @SubscribeEvent

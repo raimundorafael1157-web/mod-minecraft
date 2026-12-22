@@ -47,3 +47,13 @@ Jogador e rival usam a mesma classe.
 `ComboSearchTest` verifica os dois lados. A busca percorre todas as combinações de aperto, soltura, defesa e esquiva, com o
 alvo sempre ao alcance e sem se defender, e trata até 2 ticks livres como se o alvo continuasse preso. Não há ciclo: a maior
 sequência causa 43 de dano com queda normal e 53 se o alvo ficar no ar até o limite. Rode-o ao mudar qualquer tempo.
+
+## Movimento e impacto
+
+- Os movimentos vêm de `movimentos/golpes.json` (lote 11). `MotionClips` os lê e `FighterPose` escolhe o instante. A
+  preparação e a recuperação são esticadas em separado, para o auge cair no primeiro tick em que o servidor aceita o acerto.
+- O avanço do desenho some quando o corpo já se desloca: não soma com o movimento real.
+- O servidor envia `ImpactPacket` com número, alvo, instante, ponto, normal, família e dano dividido pela vida máxima. O
+  cliente ignora número repetido. Desligar os efeitos não muda o resultado.
+- `WallCrash` varre o volume do arremessado a cada tick. Conta parede com aproximação de 7,5 blocos por segundo ou mais, uma
+  vez por arremesso, sem dano. Rachaduras e detritos são só desenho; os limites da arena são barreiras invisíveis e não racham.

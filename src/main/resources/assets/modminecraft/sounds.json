@@ -38,5 +38,45 @@
         "attenuation_distance": 24
       }
     ]
+  },
+  "impacto.soco": {
+    "sounds": [
+      {
+        "name": "modminecraft:impacto/soco",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "impacto.bloqueio": {
+    "sounds": [
+      {
+        "name": "modminecraft:impacto/bloqueio",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "impacto.vento": {
+    "sounds": [
+      {
+        "name": "modminecraft:impacto/vento",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "impacto.estouro": {
+    "sounds": [
+      {
+        "name": "modminecraft:impacto/estouro",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "impacto.colisao": {
+    "sounds": [
+      {
+        "name": "modminecraft:impacto/colisao",
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

@@ -1,0 +1,122 @@
+11 / ENTREGA|Impact Z • Combate e mundo|Guia para o Claude  /  Java 17  •  Minecraft 1.20.1  •  Forge 47.4.32|capa.jpg|253
+@Primeira entrega jogável
+Leia AGENTS.md da branch ativa e compare o combate atual com os lotes 08 a 10. Preserve a lógica dos quatro golpes, a contagem de missões e os atalhos. Primeiro conecte 07 e 08 ao duelo contra a IA. Grave uma luta em terceira pessoa com golpes, guarda, esquiva e colisão. Só então avance para 02, 01, 03, 05, 04 e 06. Implemente uma tarefa por vez.
+@Arquivos deste lote
+O PDF externo incorpora impact_z_lote_11.zip. Para extrair com PyMuPDF, abra o PDF com fitz.open e grave os bytes de doc.embfile_get(0). Se o aplicativo remover o anexo, receba o ZIP avulso. Dentro dele, guia.pdf contém esta mesma especificação. O vídeo em previas demonstra o resultado pretendido em um renderizador externo.
+@Limites da entrega
+Modelos, poses, arte, sons, dados e três estruturas estão incluídos. Os arquivos regras.json são propostas para o carregador do mod. A integração, os testes no cliente e no servidor e a compilação ficam com o Claude. Não coloque o lote inteiro em mods. Não altere o menu inicial do Minecraft.
+%
+07 / MOVIMENTOS|Animações • Combat motion|Biblioteca de poses com marcadores de contato|golpes_11.jpg|270
+@Como usar
+O jogador recebe as animações básicas ao iniciar o combate. Em 07_movimentos, ravel_11.glb é o modelo de estudo com texturas incorporadas. Abra as 15 faixas separadamente. Para o mod, aplique golpes.json ao modelo vivo, preservando braços slim, pele, equipamento, cabelo e cauda.
+@Sequência de referência
+Direto esquerdo em 9 ticks, contato no 4. Cruzado direito em 10, contato no 5. Chute em 13, contato no 6. Finalizador em 17, contato no 8. Carregado em 25, contato no 13. Os tempos do servidor prevalecem. Ajuste separadamente a preparação e a recuperação para coincidir com o evento real. Não gere dano lendo a animação.
+@Pronto quando
+Quatro acertos em ordem contam uma única vez para combo4. Erro, guarda ou esquiva interrompem a sequência conforme o resolvedor existente. Confirme o contato quadro a quadro em 30, 60 e 120 FPS, em pé e voando. Nenhum punho atravessa a câmera local.
+%
+07 / APLICAÇÃO|Pose, reação e arremesso|Contrato do arquivo golpes.json • 20 ticks por segundo||0
+@Leitura dos dados
+Cada chave contém o instante e 12 canais na ordem do cabeçalho. Os nove primeiros são ângulos absolutos em graus. Os demais são deslocamentos visuais em blocos para frente, cima e lateral. No modelo de referência, Y cresce para baixo, a frente é −Z e o lado direito do personagem está em X negativo. Converta ângulos para radianos uma vez.
+@Pivôs usados no estudo
+Origem na base da cabeça. Tronco gira no quadril a Y 0,75. Braços em X ±0,32 e Y 0,10. Pernas em X ±0,125 e Y 0,75. Incline braços em X e depois em Z. Gire o tronco em Y e depois em X, carregando braços e cabeça. A cabeça acompanha 30% da torção e soma sua inclinação local. Adapte aos pivôs nativos, sem repetir transformações de pais.
+@Amostragem
+Interpole chaves com s² × (3 − 2s), s entre 0 e 1. O GLB usa interpolação linear entre poses para inspeção. O render usa a curva suave. O marcador sync é um ponto visual. Nos clipes de resposta, representa a ênfase da reação. Use a direção local da gravidade e mantenha a caixa de colisão sob controle do servidor. Não some avanço visual ao deslocamento físico.
+@Agarrão experimental
+Desligado por padrão. Proposta de ação remapeável separada, disponível na arena de treino. Com alvo travado a até 1,4 bloco, em linha de visão e sem imunidade, iniciar agarrar. Ofereça 5 ticks para romper com esquiva após contato confirmado. Depois, arremesso aplica um único lançamento com o peso do finalizador existente. Recarga de 80 ticks. Não conceda crédito de combo4.
+@Pronto quando
+Desconexão, teleporte ou nocaute libera os dois imediatamente. Interrompa poses antigas por sequência. Priorize nocaute, reação, ataque, voo e guarda, nessa ordem. Ao sair do duelo, restaure a pose vanilla e não retenha referências a jogadores removidos.
+%
+08 / IMPACTO|Peso do golpe • Hit feedback|Quatro famílias de efeito e cinco sons|parede.jpg|224
+@Do golpe à parede
+Somente o servidor confirma contato e lançamento. Envie ID do golpe, alvo, instante, ponto, normal e classe. No cliente, leia os 10 PNGs de 160 × 160 de cada família a 40 quadros/s. Duração de 250 ms. Posicione no contato real e respeite profundidade. Guarda azul, acerto leve laranja, golpe forte dourado e parede avermelhada. Esquiva limpa usa só o som vento.
+@Escala visual sem teto de atributo
+Use a razão entre dano efetivo e vida máxima anterior ao golpe. Para razões enormes, calcule com precisão do RPG antes de converter. Sugestão de diâmetro de 0,6 + 1,6 × mínimo(1, razão / 0,25) blocos. O limite é visual. Não limite FOR, POD ou a vida do jogador. Ofereça tremor opcional de até 1,5° por 80 ms. Desligado em movimento reduzido.
+@Colisão segura
+Varra o volume até o primeiro obstáculo sólido. Se a velocidade normal de aproximação for pelo menos 7,5 blocos/s, consuma o ID do lançamento uma vez. Sem dano extra ou nova recompensa. Encaminhe só a marca de impacto à política de terreno do lote 10. Em prédios e montanhas fora de arenas, simule rachaduras e detritos sem remover blocos.
+@Pronto quando
+Sem faíscas duplicadas na previsão local. Teste parede de um bloco, quina, queda, alvo protegido e chunk descarregado. Reduza partículas primeiro. Desligar efeitos nunca muda o resultado.
+%
+02 / OPONENTES|Leitura do rival • Enemy AI|Decisões após ações observadas, com uma janela de reação||0
+@Como obter
+Eco é o parceiro de treino. Vela é a duelista da última rodada da copa. Basalto é o chefe da ruptura. São perfis propostos para o sistema de NPCs. Use um modelo de teste existente até haver aparências individuais. A vida vem da progressão do RPG, sem fixar 100 pontos e sem escalar a ficha para anular melhorias do jogador.
+@Ciclo de decisão
+Observar, escolher, anunciar, executar e recuperar. Eco espera 12 ticks, Vela 9 e Basalto 7 antes de responder a um evento percebido. Considere só ações já visíveis, distância e linha de visão. Não leia teclas ou pacotes futuros. Se o jogador perder o alvo e a rota não existir, volte ao centro seguro do encontro.
+@Adaptação limitada
+Registre até seis ações completas do adversário por encontro. Com quatro repetições na janela cheia, dê 60% de chance à resposta apropriada, no máximo uma vez por 60 ticks. Contra golpes diretos, guarda. Contra carga previsível, deslocamento lateral. Contra guarda repetida, anuncie um ataque pesado. Sem recurso suficiente, recue. Limpe histórico ao sair.
+@Fases
+Eco não transforma. Vela abaixo de 50% de vida passa a responder após a esquiva. Basalto abaixo de 35% reduz a distância e tenta pressionar. Uma transição por encontro, anunciada durante 20 ticks com os efeitos do lote 10. Preserve vida e Ki. Se faltar Ki para a forma, mude apenas a tática. Nenhuma cura automática.
+@Pronto quando
+Registre ações e decisões com semente fixa. Confirme que golpes variados não ativam a resposta repetitiva, que a reação nunca antecipa o início visível e que atravessar o limiar duas vezes não repete a transformação. Teste um jogador iniciante sem forma desbloqueada.
+%
+01 / ROTINAS|Mestres • Mentors|Integração dos anfitriões e das seis aulas do lote 09|mestres.jpg|148
+@Identidade e acesso
+Reutilize os 13 IDs do arquivo anfitrioes.json e os pontos locais de cada prédio. As imagens acima são referências do lote 09. Use os anfitriões existentes. O terminal e o Eco permanecem fixos. Para os demais, crie uma rotina dentro do cômodo, com raio máximo de três blocos e sem sair por portas ou escadas. Se faltar piso seguro, permaneça na posição inicial.
+@Aulas e personalidade
+Iram ensina duas sequências de quatro golpes. A Mestra da Maré pede cinco defesas. O Instrutor do Sítio pede três golpes carregados. O da Torre pede cinco esquivas. A Instrutora do Deserto observa três contra-ataques. O Guardião do Vento exige uma vitória inteira em Base. Preserve t01 a t06 e os 30 TP únicos por aula do lote 09.
+@Rotina de um dia
+Ticks 0 a 1.999 para preparação. 2.000 a 11.999 para aula. Depois, descanso. Em dimensões sem ciclo, mantenha atendimento contínuo. Conversa ou aula pausa a rotina. Mesmo descansando, o mestre atende ao interagir a até quatro blocos com visão livre. Diálogos de abertura em idiomas, com traduções para português e inglês.
+@Pronto quando
+Um segundo jogador pode iniciar outra conversa sem perder o progresso individual. A rotina não interrompe um treino. Não crie outro mestre ao reabrir o mundo. Um evento de carga de Ki não conta como acerto de golpe carregado.
+%
+03 / TREINO|Treinos especiais • Training|Câmara, circuito, meditação e Sala do Tempo|camara.png|179
+@Câmara de carga
+A engenheira libera uma sessão gratuita no console. Estrutura de 15 × 9 × 15. Piso do jogador em (7,1,7), painel em (7,2,1). Os níveis 1 / 1,5 / 2 / 3 representam esforço local. Aplique velocidade de deslocamento dividida pela raiz da carga. Apenas dentro da sala. Não altere a gravidade da dimensão. A gravidade radial de 10 g continua exclusiva do planeta configurado.
+@Provas propostas
+Câmara exige três defesas em 400 ticks. Circuito pede atravessar quatro portões ordenados em 300 ticks, com rota a pé. Na meditação, acerte seis pulsos nos ticks 30, 60, 90, 120, 150 e 180 com tolerância de seis ticks. Limite de 240 ticks. Confirme por X/A ou Enter. Mostre expansão do círculo e sinal sonoro, com alternativa estática.
+@Sala do Tempo
+Entre pelo templo já existente, após liberar o acesso normal. Contra o Eco, complete dois contra-ataques em 500 ticks. Reutilize o intervalo de 20 ticks após uma esquiva real. A passagem de tempo no restante do servidor não muda.
+@Recompensa e teste
+10 TP por modalidade na primeira conclusão do dia, no máximo 40 antes de bônus elegíveis. Repetições livres sem TP. Não some pagamentos de missão na mesma tentativa. Ao sair, morrer ou desconectar, remova o modificador. Teste em conjunto com Lastro sem reaplicar o mesmo efeito.
+%
+04 / BAIRRO|Praça das Rotas • City plaza|Comércio, civis e transporte|cidade_11.jpg|188
+@Como aparece
+O módulo da esquerda é uma praça de 27 × 13 × 26 e o da direita é a câmara separada. Instale em terreno urbano próprio e nivelado. Reserve a área, verifique sobreposições com prédios únicos e salve a origem. As coordenadas em 04_cidade são locais à origem da estrutura. Aplique a mesma rotação que a praça recebeu.
+@Movimento
+Dois vendedores, dois civis e um motorista. De dia, os civis circulam pela calçada, parando a cada oito segundos. Em alerta, procurem os dois abrigos por caminhos livres. Se não houver rota, parem no último ponto seguro. Não atravessem o jogador, as bancas ou blocos fechados. Suspenda decisões sem jogadores próximos.
+@Comércio e transporte
+Um vendedor troca uma esmeralda por dois pães. O outro, por seis fatias de melancia. Valide inventário e espaço antes de efetivar a troca. O táxi de 46 blocos é cenográfico. Para exibi-lo separadamente, use taxi.nbt em terreno livre. taxi_anchor indica o ponto de embarque do jogador, não a origem do modelo.
+@Pronto quando
+O motorista oferece apenas destinos já visitados, fora de combate e com chegada segura. Viagem gratuita com espera de 100 ticks. Reutilize o transporte do lote 09. Sem destino, exiba uma orientação. Teste reinício do servidor sem duplicação de lojas ou NPCs.
+%
+05 / PERCEPÇÃO|Sentido de Ki • Ki sense|Leitura direcional e ocultação voluntária|sinais.png|90
+@Como obter
+A Mestra da Maré oferece a primeira leitura após t02. Alcance de 24 blocos. Ao completar t04, alcance de 48. Com t06, alcance de 96. A habilidade é opcional para a campanha. Ative ou oculte sua emissão na aba Personagem. Use ação remapeável e respeite os dois grupos de atalhos existentes.
+@Sinais em tela
+Da esquerda para a direita, mais fraco, equivalente, mais forte e emissão própria oculta. Quatro PNGs de 16 × 16. Mostre até três marcas nas bordas, em ordem de ameaça e distância. Em 320 × 240 e 480 × 270 reserve 20 pixels de margem e evite o relógio e as barras. Se dois sinais coincidirem, agrupe e mostre a contagem por texto.
+@Regra de comparação
+A cada 20 ticks compare o poder liberado do alvo com o do observador, usando denominador mínimo 1. Abaixo de 0,75 use baixo. Acima de 1,25 use alto. Entre ambos use par. Calcule no servidor. Envie só setor de direção, classe e faixa de distância, nunca coordenadas exatas. No plano local do jogador, divida o horizonte em oito setores.
+@Ocultação e privacidade
+Quando oculto, emissão cai para 25% e o alcance de detecção desse alvo também. Atacar, transformar ou carregar revela por 60 ticks. Não exponha jogadores sem consentimento, invisíveis, espectadores, alvos de outra dimensão ou áreas que o servidor mantém privadas. Não carregue chunks para buscar entidades.
+@Pronto quando
+O ícone acompanha a direção radial local. Sair do alcance remove o marcador até a atualização seguinte. Sem alvos, não ocupe o centro da tela. Sem dados, mostre um traço apenas no menu.
+%
+06 / MUNDO|Eventos • World events|Torneio, invasão e ameaça planetária||0
+@Agenda do servidor
+Com pelo menos um jogador, verifique uma oportunidade a cada 24.000 ticks ativos. Alterne eventos disponíveis sem repetição imediata. Apenas um evento global por vez. Aviso de 600 ticks e duração máxima de 4.800 após a abertura. Mostre convite no diário. Ignorar não penaliza. Não mova ninguém sem aceite.
+@Copa da Praça
+Inscreva-se com a árbitra. Três duelos por nocaute, final contra Vela. Preserve o estado de entrada e use a arena isolada. Em caso de derrota, devolva o jogador ao ponto seguro, sem chamar a lógica de morte real. Recompensa cosmética única por tipo de evento.
+@Alerta na estrada
+Duas ondas com dois e três inimigos, depois um comandante. Ative a rotina de abrigo dos civis. Defenda o terminal por até 90 segundos contra três sabotagens concluídas de cinco segundos cada. Um acerto no sabotador interrompe a ação. Encerre com sucesso se eliminar todos antes do prazo. Nenhuma alteração permanente na cidade.
+@Ruptura orbital
+Ative três estabilizadores em uma arena separada. Cada um exige 40 ticks de interação sem dano. Enfrente Basalto na última fase. A ameaça planetária usa céu e som temporários apenas para participantes. Falha ou prazo vencido fecha a instância e restaura o ambiente, sem apagar planeta, prédios ou inventário.
+@Pronto quando
+Grave ID, fase, participantes, prazo e recompensas. Teste interrupção antes e depois de receber a insígnia. Sem prêmio duplicado, sem novo TP de missão e sem NPCs abandonados. Caso falte a estrutura, pule o evento e continue a rotação normal.
+%
+11 / ENTREGA|Instalação e revisão|O que validar antes de publicar||0
+@Estruturas para testar em mundo vazio
+Copie somente estruturas_11.zip para datapacks no mundo de teste e recarregue. Use estes comandos em áreas livres e separadas. O comando de colocação pode substituir blocos. A câmara deve ter acesso pela face sul.
+/place template iz11:praca ~ ~ ~
+/place template iz11:camara ~40 ~ ~
+/place template iz11:taxi ~65 ~ ~
+O pacote fornece construções. As sessões, vendas, IA e viagens dependem da lógica do mod. Para distribuição integrada, use os mesmos arquivos NBT sob data/modminecraft/structures e ajuste os IDs.
+@Integração de arte
+PNG de impacto em assets/modminecraft/textures/impacto. Sons mono em sounds/impacto. Mescle os eventos de áudio e traduções com os existentes. Preserve volume e movimento reduzido do lote 10. Os modelos GLB não são carregados automaticamente pelo Forge. Use o JSON como fonte da biblioteca de poses e separe o cliente do servidor dedicado.
+@Validações externas
+O validador glTF conferiu o GLB. verificar.py usa Python com nbtlib para checar estruturas, pontos livres, idiomas, trilhas e quadros. O vídeo usa o modelo de referência em poses calculadas a partir do JSON. Os movimentos da câmera, deslocamentos e efeitos finais precisam de teste no cliente.
+@Pesquisa para treino e percepção
+dragonminez.com/wiki/Ki_Sense
+dragonminez.com/wiki/Training_Minigames
+dragonminez.com/wiki/Gravity_Device
+A leitura por mestres, variedade de provas e carga localizada orientaram a proposta. Números e regras de privacidade são próprios do Impact Z.
+@Entrega do Claude
+Rode ./gradlew build. Teste com teclado, controle PlayStation e Xbox e dois clientes. Informe versão, mudanças, falhas, resultados e caminho do JAR. Priorize uma gravação real do mesmo combo em Base e transformado.

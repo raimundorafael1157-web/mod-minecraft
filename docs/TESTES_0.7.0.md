@@ -1,6 +1,6 @@
-# Roteiro de testes: versão 0.6.0
+# Roteiro de testes: versão 0.7.0
 
-Instale como no [roteiro da 0.1.0](TESTES_0.1.0.md), trocando o arquivo por **`modminecraft-0.6.0.jar`**. Deixe só uma versão
+Instale como no [roteiro da 0.1.0](TESTES_0.1.0.md), trocando o arquivo por **`modminecraft-0.7.0.jar`**. Deixe só uma versão
 do mod na pasta `mods`. **Crie um mundo novo**: o Salão do Iram só nasce em terreno ainda não gerado.
 
 | Ação | PlayStation | Xbox | Teclado |
@@ -33,6 +33,17 @@ Para testar mais rápido, com comandos ativados: `/ficha ki <0-100>` ajusta o se
 - [ ] Voando, o anel e as pedras do chão somem.
 - [ ] Em primeira pessoa aparecem só a barra e o anel baixo.
 - [ ] Raça e aparência > **Aura...** muda cor por forma, intensidade, raios, pedras, movimento reduzido, volume e detalhes.
+
+## Golpes e impacto (lote 11, itens 07 e 08)
+
+- [ ] Os quatro golpes têm movimentos próprios: direto de esquerda, cruzado de direita, chute de esquerda e finalizador.
+- [ ] O clarão aparece no ponto em que o golpe toca: laranja no leve, dourado no forte, azul na defesa.
+- [ ] Esquiva limpa só faz som de vento, sem clarão.
+- [ ] Arremessado contra o limite da arena, o lutador bate uma vez: clarão vermelho, som e postura de batida. Não há dano extra.
+- [ ] O tremor da câmera é curto e desliga em **Configuração do Controle > Tremor**, ou com o movimento reduzido.
+- [ ] Dano, tempo dos golpes e contagem de missões são os mesmos da versão anterior.
+
+Agarrar e arremessar vieram como experimentais no lote 11 e ficaram de fora. O voo de combate espera o item 02 do lote 10.
 
 ## Ainda sem teste real
 

@@ -67,7 +67,10 @@ public final class GamepadConfigScreen extends PadScreen {
             }
             addRenderableWidget(button);
         }
-        int rows = Mth.positiveCeilDiv(actions.length, COLUMNS);
+        addRenderableWidget(new StepButton(left + actions.length % COLUMNS * cell, top + 28 + actions.length / COLUMNS * 22, cell - 2,
+                () -> Component.translatable(ClientConfig.impactShake() ? "gui.modminecraft.shake.on" : "gui.modminecraft.shake.off"),
+                d -> ClientConfig.setImpactShake(!ClientConfig.impactShake())));
+        int rows = Mth.positiveCeilDiv(actions.length + 1, COLUMNS);
         int bottom = top + 28 + rows * 22 + 6;
         int half = COLUMNS * cell / 2 - 2;
         addRenderableWidget(Button.builder(Component.translatable("gui.modminecraft.reset"), b -> {
