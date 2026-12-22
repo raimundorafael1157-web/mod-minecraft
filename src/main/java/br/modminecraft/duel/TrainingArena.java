@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
@@ -38,6 +39,10 @@ public record TrainingArena(int slot) {
     private static final int TICKET_RADIUS = 4;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
+    private static final TicketType<Integer> PRELOAD = TicketType.create(ModMinecraft.MOD_ID + ":arena", Integer::compare, 600);
+    /** Em chunks a partir do centro: cobre barreiras e pilares. */
+    private static final int PRELOAD_RADIUS = 2;
+
     private int centerX() {
         return slot * SLOT_SPACING;
     }
@@ -65,6 +70,15 @@ public record TrainingArena(int slot) {
 
     private ChunkPos chunk() {
         return new ChunkPos(new BlockPos(centerX(), FLOOR_Y, 0));
+    }
+
+    /** Pede os chunks em segundo plano, para o primeiro duelo não parar o servidor enquanto os gera. */
+    static void preload(MinecraftServer server) {
+        ServerLevel level = server.getLevel(DIMENSION);
+        if (level != null) {
+            TrainingArena arena = new TrainingArena(0);
+            level.getChunkSource().addRegionTicket(PRELOAD, new ChunkPos(arena.centerX() >> 4, 0), PRELOAD_RADIUS, arena.slot);
+        }
     }
 
     /** Monta a arena, ou conserta o que faltar e retira o que sobrar; blocos já certos não são tocados. */

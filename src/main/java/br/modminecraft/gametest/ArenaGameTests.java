@@ -1,6 +1,7 @@
 package br.modminecraft.gametest;
 
 import br.modminecraft.ModMinecraft;
+import br.modminecraft.combat.CombatBalance;
 import br.modminecraft.combat.DuelMatch;
 import br.modminecraft.duel.DuelManager;
 import br.modminecraft.duel.DuelSession;
@@ -634,6 +635,27 @@ public final class ArenaGameTests {
                 leave(helper, third, helper.getLevel(), home);
                 done(helper, first, second, third);
             });
+        });
+    }
+
+    /** Num mundo novo, cada vaga gera a arena na hora; o adversário não pode ser descarregado e a contagem não pode recomeçar. */
+    @GameTest(template = EMPTY, timeoutTicks = 300, batch = "newArenas")
+    public static void rivalStaysLoadedInBrandNewArenas(GameTestHelper helper) {
+        ServerPlayer[] players = new ServerPlayer[6];
+        DuelSession[] sessions = new DuelSession[players.length];
+        RivalEntity[] rivals = new RivalEntity[players.length];
+        for (int i = 0; i < players.length; i++) {
+            players[i] = player(helper);
+            sessions[i] = start(helper, players[i]);
+            rivals[i] = sessions[i].rival();
+        }
+        helper.runAfterDelay(CombatBalance.COUNTDOWN_TICKS + 1, () -> {
+            for (int i = 0; i < players.length; i++) {
+                helper.assertTrue(sessions[i].rival() == rivals[i], "vaga " + i + ": adversário trocado, antigo " + rivals[i].getRemovalReason());
+                helper.assertTrue(sessions[i].match().phase() == DuelMatch.Phase.FIGHTING, "vaga " + i + ": contagem recomeçou");
+                DuelManager.leave(players[i]);
+            }
+            done(helper, players);
         });
     }
 
