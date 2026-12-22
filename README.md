@@ -1,6 +1,24 @@
 # Mod Minecraft
 
-Base de um mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Nome e tema ainda a definir.
+Mod para **Minecraft Java 1.20.1 (Forge 47.4.32)**. Versão 0.1.0: protótipo de combate, com um duelo 1 contra 1
+contra um rival controlado pela IA, jogável só com o controle depois de entrar no mundo. O nome exibido ainda é provisório.
+
+## Jogar
+
+1. Entre em um mundo. Se aparecer o aviso de "ajustes experimentais", clique em **Continuar**: a arena é uma dimensão própria do mod.
+2. Aperte **Options/Start** no controle ou **K** no teclado e escolha iniciar o duelo. O comando `/duelo` faz o mesmo.
+3. Para desistir, use o mesmo menu ou `/duelo sair`. Você volta ao lugar de origem com seus itens, vida e experiência.
+
+| Ação | PlayStation | Xbox | Teclado e mouse |
+|---|---|---|---|
+| Atacar (segure para carregar) | □ | X | Botão esquerdo |
+| Defender | ○ | B | Botão direito |
+| Esquivar, com uma direção | ✕ | A | Alt esquerdo |
+| Travar ou soltar o alvo | R3 | RS | R |
+| Menu | Options | Start | K |
+
+Os botões, a zona morta e a sensibilidade mudam no menu. Controles físicos ainda não foram testados: veja o
+[roteiro de testes](docs/TESTES_0.1.0.md). As regras da luta estão em [docs/COMBATE.md](docs/COMBATE.md).
 
 ## Compilar
 
