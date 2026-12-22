@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.IntConsumer;
 
 /** Lutas completas da IA do rival contra jogadores simulados, com movimento, colisões e empurrões reais. */
 @GameTestHolder(ModMinecraft.MOD_ID)
@@ -79,6 +80,9 @@ public final class RivalGameTests {
         double[] closest = {Double.MAX_VALUE};
         int[] at = {0};
         boolean[] watching = {false};
+        // Conta os passos do próprio rival: ele pausa enquanto a arena termina de carregar, e o relógio do teste não.
+        IntConsumer simulated = ticks -> helper.assertTrue(rival.tickCount - at[0] >= ticks,
+                "rival parado: " + (rival.tickCount - at[0]) + " de " + ticks + " ticks, removido: " + rival.getRemovalReason());
         helper.onEachTick(() -> {
             if (watching[0]) {
                 closest[0] = Math.min(closest[0], rival.position().subtract(player.position()).horizontalDistance());
@@ -93,20 +97,22 @@ public final class RivalGameTests {
             rival.play(ScriptedMotion.slide(new Vec3(0, 0, -1), CombatBalance.DODGE_DISTANCE, CombatBalance.DODGE_TICKS));
             watching[0] = true;
             at[0] = rival.tickCount;
-        }).thenIdle(8).thenExecute(() -> {
+        }).thenWaitUntil(() -> simulated.accept(8)).thenExecute(() -> {
             helper.assertTrue(closest[0] > 0.9, "atravessou na esquiva: " + closest[0]);
             helper.assertTrue(rival.getZ() < middle.z, "não contornou: " + rival.position() + ", removido: " + rival.getRemovalReason() + ", ticks simulados: " + (rival.tickCount - at[0]));
             // No mesmo lugar: separam-se aos poucos.
             watching[0] = false;
             rival.teleportTo(middle.x, middle.y, middle.z);
-        }).thenIdle(20).thenExecute(() -> {
+            at[0] = rival.tickCount;
+        }).thenWaitUntil(() -> simulated.accept(20)).thenExecute(() -> {
             double gap = rival.position().subtract(middle).horizontalDistance();
             helper.assertTrue(gap > 0.9 && gap < 1.3, "separação: " + gap);
             // Encostado na barreira: não pode ser empurrado para fora.
             AABB bounds = session.arena().bounds();
             rival.teleportTo(bounds.maxX - 0.31, middle.y, middle.z);
             player.setPos(bounds.maxX - 0.8, middle.y, middle.z);
-        }).thenIdle(20).thenExecute(() -> {
+            at[0] = rival.tickCount;
+        }).thenWaitUntil(() -> simulated.accept(20)).thenExecute(() -> {
             helper.assertTrue(rival.getX() < session.arena().bounds().maxX - 0.29, "saiu da arena: " + rival.position());
             duelist.close();
         }).thenSucceed();
