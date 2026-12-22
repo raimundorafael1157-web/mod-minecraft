@@ -6,7 +6,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -31,6 +34,10 @@ public record TrainingArena(int slot) {
     private static final int PILLAR_HEIGHT = 9;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
+    private static final TicketType<Integer> PRELOAD = TicketType.create(ModMinecraft.MOD_ID + ":arena", Integer::compare, 600);
+    /** Em chunks a partir do centro: cobre barreiras e pilares. */
+    private static final int PRELOAD_RADIUS = 2;
+
     private int centerX() {
         return slot * SLOT_SPACING;
     }
@@ -46,6 +53,15 @@ public record TrainingArena(int slot) {
     /** Volume interno, sem as barreiras. */
     public AABB bounds() {
         return new AABB(centerX() - HALF, FLOOR_Y, -HALF, centerX() + HALF, CEILING_Y, HALF);
+    }
+
+    /** Pede os chunks em segundo plano, para o primeiro duelo não parar o servidor enquanto os gera. */
+    static void preload(MinecraftServer server) {
+        ServerLevel level = server.getLevel(DIMENSION);
+        if (level != null) {
+            TrainingArena arena = new TrainingArena(0);
+            level.getChunkSource().addRegionTicket(PRELOAD, new ChunkPos(arena.centerX() >> 4, 0), PRELOAD_RADIUS, arena.slot);
+        }
     }
 
     /** Monta a arena na primeira vez; depois disso apenas confirma que ela existe. */

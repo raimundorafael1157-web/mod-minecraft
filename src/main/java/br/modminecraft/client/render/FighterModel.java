@@ -1,40 +1,69 @@
 package br.modminecraft.client.render;
 
 import br.modminecraft.client.duel.ClientDuel;
-import br.modminecraft.combat.AttackType;
-import br.modminecraft.combat.FighterState;
-import br.modminecraft.network.DuelStatePacket.FighterView;
-import net.minecraft.client.Minecraft;
+import br.modminecraft.client.render.FighterPose.Angles;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** Modelo humanoide com as poses de combate, usado pelo jogador e pelo rival durante o duelo. */
 public final class FighterModel<T extends LivingEntity> extends PlayerModel<T> {
+    /** Medidas do modelo, em pixels: y cresce para baixo e a frente é z negativo. */
+    private static final float HIP_HEIGHT = 12;
+    private static final float SHOULDER_DROP = 2;
+    private static final float HIP_WIDTH = 1.9F;
+    private static final float LEG_LENGTH = 12;
+    private static final float LEG_HALF_DEPTH = 2;
+    private static final float RUNNING_LEAN = 0.9F;
+
+    private final float shoulderWidth;
+
     public FighterModel(ModelPart root, boolean slim) {
         super(root, slim);
+        shoulderWidth = Math.abs(leftArm.getInitialPose().x);
     }
 
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+        // O modelo é reaproveitado a cada quadro e o vanilla não zera tudo o que as poses mudam.
+        bodyParts().forEach(ModelPart::resetPose);
+        head.resetPose();
         super.setupAnim(entity, limbSwing, limbSwingAmount, age, headYaw, headPitch);
-        FighterView view = ClientDuel.viewOf(entity);
-        if (view == null) {
-            return;
+        if (ClientDuel.viewOf(entity) != null) {
+            apply(FighterAnimator.pose(entity, age), Math.min(1, limbSwingAmount), FighterAnimator.forwardSpeed(entity));
         }
-        float ticks = view.stateTicks() + Minecraft.getInstance().getFrameTime();
-        switch (view.state()) {
-            case IDLE -> stance(limbSwingAmount, age);
-            case CHARGING -> charging(ticks, age);
-            case ATTACKING -> attack(view.attack(), ticks);
-            case GUARDING -> guard();
-            case DODGING -> lean(0.45F);
-            case HIT_STUN -> hitStun(ticks);
-            case LAUNCHED -> tumble(age);
-            case GUARD_BROKEN -> dazed(age);
-            case KNOCKED_OUT -> { }
-        }
+    }
+
+    /** Aplica a postura sobre a caminhada vanilla, mantendo pescoço, ombros e quadril ligados ao tronco. */
+    void apply(FighterPose pose, float moving, float forwardSpeed) {
+        float arms = pose.freeArms() * moving;
+        float legs = pose.freeLegs() * moving;
+        Angles torso = pose.torso().towards(new Angles(Mth.clamp(forwardSpeed * RUNNING_LEAN, -0.1F, 0.3F), 0, 0), arms);
+        blend(rightArm, pose.rightArm(), arms);
+        blend(leftArm, pose.leftArm(), arms);
+        blend(rightLeg, pose.rightLeg(), legs);
+        blend(leftLeg, pose.leftLeg(), legs);
+        body.setRotation(torso.x(), torso.y(), torso.z());
+        float keepLook = 1 - pose.fall();
+        head.setRotation(head.xRot * keepLook + pose.head().x(), head.yRot * keepLook + pose.head().y(), pose.head().z());
+
+        // Quem abre as pernas abaixa o quadril até o pé mais baixo tocar o chão.
+        float sink = (LEG_LENGTH - Math.max(reach(rightLeg), reach(leftLeg))) * (1 - pose.fall()) * (1 - legs);
+        // Tronco inclinado levanta uma borda da cintura; o tronco desce um pouco para não abrir uma fresta.
+        float tuck = 2 * Math.abs(Mth.sin(torso.x())) + 3 * Math.abs(Mth.sin(torso.z()));
+        Quaternionf turn = new Quaternionf().rotationZYX(torso.z(), torso.y(), torso.x());
+        Vector3f neck = turn.transform(new Vector3f(0, -HIP_HEIGHT, 0)).add(0, HIP_HEIGHT + sink + tuck, 0);
+        place(body, neck);
+        place(head, neck);
+        place(rightArm, turn.transform(new Vector3f(-shoulderWidth, SHOULDER_DROP, 0)).add(neck));
+        place(leftArm, turn.transform(new Vector3f(shoulderWidth, SHOULDER_DROP, 0)).add(neck));
+        Quaternionf hips = new Quaternionf().rotationY(torso.y());
+        place(rightLeg, hips.transform(new Vector3f(-HIP_WIDTH, 0, 0)).add(0, HIP_HEIGHT + sink, 0));
+        place(leftLeg, hips.transform(new Vector3f(HIP_WIDTH, 0, 0)).add(0, HIP_HEIGHT + sink, 0));
+
         leftSleeve.copyFrom(leftArm);
         rightSleeve.copyFrom(rightArm);
         leftPants.copyFrom(leftLeg);
@@ -43,147 +72,18 @@ public final class FighterModel<T extends LivingEntity> extends PlayerModel<T> {
         hat.copyFrom(head);
     }
 
-    /** Guarda de luta parada; some conforme o lutador corre. */
-    private void stance(float moving, float age) {
-        float amount = 1 - Math.min(1, moving);
-        float breath = Mth.sin(age * 0.12F) * 0.04F;
-        rightArm.xRot = Mth.lerp(amount, rightArm.xRot, -1.1F + breath);
-        rightArm.yRot = Mth.lerp(amount, rightArm.yRot, -0.35F);
-        leftArm.xRot = Mth.lerp(amount, leftArm.xRot, -1.45F - breath);
-        leftArm.yRot = Mth.lerp(amount, leftArm.yRot, 0.35F);
-        rightLeg.xRot += 0.25F * amount;
-        leftLeg.xRot -= 0.25F * amount;
+    /** Altura que a perna alcança abaixo do quadril, contando a quina do pé. */
+    private static float reach(ModelPart leg) {
+        return (LEG_LENGTH * Mth.cos(leg.xRot) + LEG_HALF_DEPTH * Math.abs(Mth.sin(leg.xRot))) * Mth.cos(leg.zRot)
+                + LEG_HALF_DEPTH * Math.abs(Mth.sin(leg.zRot));
     }
 
-    private void charging(float ticks, float age) {
-        float p = Math.min(1, ticks / 4);
-        float shake = Mth.sin(age * 2.6F) * 0.05F;
-        twist(0.55F * p);
-        rightArm.xRot = 0.9F * p + shake;
-        rightArm.zRot = 0.25F * p;
-        leftArm.xRot = -1.3F * p;
-        leftArm.yRot = 0.3F;
-        rightLeg.xRot = 0.35F * p;
-        leftLeg.xRot = -0.35F * p;
+    private static void blend(ModelPart part, Angles pose, float walking) {
+        part.setRotation(Mth.lerp(walking, pose.x(), part.xRot), Mth.lerp(walking, pose.y(), part.yRot),
+                Mth.lerp(walking, pose.z(), part.zRot));
     }
 
-    private void attack(AttackType attack, float ticks) {
-        float p = extension(attack, ticks);
-        switch (attack) {
-            case JAB -> {
-                twist(-0.45F * p);
-                rightArm.xRot = Mth.lerp(p, -0.6F, -1.6F);
-                rightArm.yRot = -0.1F;
-                leftArm.xRot = -1.2F;
-                leftArm.yRot = 0.5F;
-            }
-            case CROSS -> {
-                twist(0.45F * p);
-                leftArm.xRot = Mth.lerp(p, -0.6F, -1.6F);
-                leftArm.yRot = 0.1F;
-                rightArm.xRot = -1.2F;
-                rightArm.yRot = -0.5F;
-            }
-            case KICK -> {
-                lean(-0.35F * p);
-                rightLeg.xRot = -1.65F * p;
-                leftLeg.xRot = 0.2F * p;
-                rightArm.xRot = 0.5F * p;
-                leftArm.xRot = -0.9F;
-                rightArm.zRot = 0.6F * p;
-                leftArm.zRot = -0.6F * p;
-            }
-            case FINISHER -> {
-                twist(-0.6F * p);
-                rightArm.xRot = Mth.lerp(p, 0.6F, -2.7F);
-                leftArm.xRot = 0.5F * p;
-                leftArm.zRot = -0.5F * p;
-                rightLeg.xRot = -0.8F * p;
-                leftLeg.xRot = 0.3F * p;
-            }
-            case CHARGED -> {
-                twist(-0.7F * p);
-                lean(0.3F * p);
-                rightArm.xRot = Mth.lerp(p, 0.9F, -1.65F);
-                leftArm.xRot = 0.6F * p;
-                leftArm.zRot = -0.4F * p;
-                rightLeg.xRot = 0.7F * p;
-                leftLeg.xRot = -0.6F * p;
-            }
-        }
-    }
-
-    /** 0 em repouso, 1 com o golpe estendido. */
-    private static float extension(AttackType attack, float ticks) {
-        if (ticks < attack.startup) {
-            float t = ticks / attack.startup;
-            return t * t;
-        }
-        float after = ticks - attack.startup - attack.active;
-        return after <= 0 ? 1 : 1 - Math.min(1, after / attack.recovery);
-    }
-
-    private void guard() {
-        rightArm.xRot = -1.75F;
-        rightArm.yRot = -0.75F;
-        leftArm.xRot = -1.6F;
-        leftArm.yRot = 0.75F;
-        head.xRot = 0.25F;
-        rightLeg.xRot = 0.3F;
-        leftLeg.xRot = -0.3F;
-    }
-
-    private void hitStun(float ticks) {
-        float p = Math.max(0, 1 - ticks / 12);
-        lean(-0.4F * p);
-        head.xRot = -0.6F * p;
-        rightArm.xRot = -0.7F * p;
-        leftArm.xRot = -0.7F * p;
-        rightArm.zRot = 0.9F * p;
-        leftArm.zRot = -0.9F * p;
-    }
-
-    private void tumble(float age) {
-        float wave = Mth.sin(age * 0.6F) * 0.2F;
-        rightArm.xRot = -2.2F + wave;
-        leftArm.xRot = -2.2F - wave;
-        rightLeg.xRot = -0.5F + wave;
-        leftLeg.xRot = -0.3F - wave;
-    }
-
-    private void dazed(float age) {
-        head.zRot = Mth.sin(age * 0.35F) * 0.3F;
-        head.xRot = 0.4F;
-        lean(0.2F);
-        rightArm.xRot = 0.1F;
-        leftArm.xRot = 0.1F;
-    }
-
-    /** Gira o tronco levando os ombros junto. */
-    private void twist(float angle) {
-        body.yRot = angle;
-        rightArm.z = Mth.sin(angle) * 5;
-        rightArm.x = -Mth.cos(angle) * 5;
-        leftArm.z = -Mth.sin(angle) * 5;
-        leftArm.x = Mth.cos(angle) * 5;
-    }
-
-    /** Inclina o tronco a partir do quadril; positivo para a frente. */
-    private void lean(float angle) {
-        float shoulderZ = -Mth.sin(angle) * 12;
-        float drop = (1 - Mth.cos(angle)) * 12;
-        body.xRot = angle;
-        body.z = shoulderZ;
-        body.y = drop;
-        head.z = shoulderZ;
-        head.y = drop;
-        rightArm.z += shoulderZ;
-        leftArm.z += shoulderZ;
-        rightArm.y = 2 + drop;
-        leftArm.y = 2 + drop;
-    }
-
-    static boolean isLyingDown(FighterView view) {
-        return view.state() == FighterState.LAUNCHED || view.state() == FighterState.KNOCKED_OUT;
+    private static void place(ModelPart part, Vector3f at) {
+        part.setPos(at.x, at.y, at.z);
     }
 }
