@@ -15,6 +15,9 @@ import java.util.Locale;
 /** Resultado do duelo com revanche ou saída. Fecha quando o servidor confirma a escolha. */
 public final class ResultScreen extends PadScreen {
     private static final int BUTTON_WIDTH = 120;
+    /** Meio segundo sem aceitar escolha: quem ainda martelava botões na luta não pula o resultado. */
+    private static final int INPUT_DELAY_TICKS = 10;
+    private int openTicks;
 
     public ResultScreen() {
         super(Component.translatable("gui.modminecraft.result.title"));
@@ -30,7 +33,15 @@ public final class ResultScreen extends PadScreen {
         setInitialFocus(rematch);
     }
 
-    private static void ask(DuelRequestPacket.Request request) {
+    @Override
+    public void tick() {
+        openTicks++;
+    }
+
+    private void ask(DuelRequestPacket.Request request) {
+        if (openTicks < INPUT_DELAY_TICKS) {
+            return;
+        }
         ModNetwork.sendToServer(new DuelRequestPacket(request));
     }
 
@@ -52,7 +63,7 @@ public final class ResultScreen extends PadScreen {
         }
         int middle = width / 2;
         int top = height / 2 - 62;
-        graphics.fill(middle - BUTTON_WIDTH - 16, top - 12, middle + BUTTON_WIDTH + 16, height / 2 + 74, 0xD0101418);
+        panel(graphics, middle - BUTTON_WIDTH - 16, top - 20, middle + BUTTON_WIDTH + 16, height / 2 + 74, color(state.outcome()));
         graphics.pose().pushPose();
         graphics.pose().translate(middle, top, 0);
         graphics.pose().scale(3, 3, 1);
@@ -63,7 +74,7 @@ public final class ResultScreen extends PadScreen {
         line(graphics, top + 56, "gui.modminecraft.result.combo", String.valueOf(state.maxCombo()));
         line(graphics, top + 72, "gui.modminecraft.result.damage", String.format(Locale.ROOT, "%.0f", state.damage()));
         super.render(graphics, mouseX, mouseY, partialTick);
-        renderPadHints(graphics);
+        renderPadHints(graphics, false);
     }
 
     private static int color(DuelMatch.Outcome outcome) {

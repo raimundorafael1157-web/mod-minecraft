@@ -33,7 +33,8 @@ public final class DuelClientEvents {
     private static final float SPRINT_THRESHOLD = 0.8F;
     private static final Set<ResourceLocation> HIDDEN_OVERLAYS = Stream.of(VanillaGuiOverlay.HOTBAR, VanillaGuiOverlay.PLAYER_HEALTH,
             VanillaGuiOverlay.FOOD_LEVEL, VanillaGuiOverlay.ARMOR_LEVEL, VanillaGuiOverlay.AIR_LEVEL, VanillaGuiOverlay.EXPERIENCE_BAR,
-            VanillaGuiOverlay.JUMP_BAR, VanillaGuiOverlay.MOUNT_HEALTH, VanillaGuiOverlay.ITEM_NAME, VanillaGuiOverlay.CROSSHAIR)
+            VanillaGuiOverlay.JUMP_BAR, VanillaGuiOverlay.MOUNT_HEALTH, VanillaGuiOverlay.ITEM_NAME, VanillaGuiOverlay.CROSSHAIR,
+            VanillaGuiOverlay.POTION_ICONS, VanillaGuiOverlay.BOSS_EVENT_PROGRESS)
             .map(VanillaGuiOverlay::id).collect(Collectors.toUnmodifiableSet());
 
     private static float strafe;
