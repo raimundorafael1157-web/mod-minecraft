@@ -1,0 +1,13 @@
+{
+ "type": "modminecraft:kaio",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "modminecraft:time_room",
+   "lakes": false,
+   "features": false,
+   "structure_overrides": [],
+   "layers": []
+  }
+ }
+}

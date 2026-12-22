@@ -10,6 +10,8 @@ import net.minecraft.world.level.Level;
 public final class ModDimensions {
     public static final ResourceKey<Level> TERRA = key("terra");
     public static final ResourceKey<Level> TIME_ROOM = key("sala_do_tempo");
+    /** Protótipo: só bolas de teste para a gravidade. */
+    public static final ResourceKey<Level> KAIO = key("kaio");
 
     private ModDimensions() {}
 

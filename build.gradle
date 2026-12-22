@@ -81,6 +81,10 @@ repositories {
             includeGroup 'org.apiguardian'
         }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://www.cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
     // Needed for JEI
     // maven { url = 'https://maven.blamejared.com/' }
 }
@@ -94,6 +98,8 @@ dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
     // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
     // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
+    // Gravity Control (MIT): direção da gravidade. Opcional para o mod abrir.
+    compileOnly renamer.dependency('curse.maven:gravity-control-1255017:6478254')
     // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 
@@ -129,7 +135,7 @@ tasks.named('jar', Jar) {
                 'Implementation-Version'  : project.jar.archiveVersion,
                 'Implementation-Vendor'   : mod_authors
         ])
-        //attributes['MixinConfigs'] = "${mod_id}.mixins.json"
+        attributes['MixinConfigs'] = "${mod_id}.mixins.json"
     }
     // This artifact will not be renamed. While this will not launch in production
     // the artifact may be helpful for other developers if your mod is used as a library.
