@@ -3,6 +3,8 @@
   "minVersion": "0.8",
   "package": "br.modminecraft.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "modminecraft.refmap.json",
+  "mixins": ["EntityViewMixin", "ItemAimMixin"],
   "client": ["RotationAnimationMixin"],
   "injectors": { "defaultRequire": 1 }
 }

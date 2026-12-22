@@ -70,8 +70,8 @@ public final class PlanetGravity {
         if (planet != null) {
             Direction pull = planet.pull(middle, current);
             event.getGravity().applyGravityDirectionEffect(pull, isFalling(entity, planet) ? KEEP_SPEED : INSTANT, PRIORITY);
-            if (entity.level().isClientSide && entity instanceof Player player) {
-                PlanetView.beforeChange(player);
+            if (entity.level().isClientSide && entity instanceof LivingEntity living) {
+                PlanetView.beforeChange(living);
             }
         }
     }
@@ -84,6 +84,10 @@ public final class PlanetGravity {
         Planet planet = player.level().dimension() == ModDimensions.KAIO ? Planet.around(player.position()) : null;
         modify(player, ForgeMod.STEP_HEIGHT_ADDITION.get(), STEP, step(player, planet), AttributeModifier.Operation.ADDITION);
         modify(player, Attributes.MOVEMENT_SPEED, SPEED, planet == null ? 0 : speed - 1, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        if (planet != null) {
+            // Longe do chão por causa da gravidade própria: a proteção contra voo do servidor não vale aqui
+            player.connection.aboveGroundTickCount = 0;
+        }
         if (trace && planet != null) {
             Vec3 offset = player.position().subtract(planet.center());
             LOGGER.info("[KAIO] {} {} {} {} {} {}", player.tickCount, GravityChangerAPI.getGravityDirection(player), player.onGround(),

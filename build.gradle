@@ -100,7 +100,7 @@ dependencies {
     // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
     // Gravity Control (MIT): direção da gravidade. Opcional para o mod abrir.
     compileOnly renamer.dependency('curse.maven:gravity-control-1255017:6478254')
-    // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -151,10 +151,11 @@ tasks.named('jar', Jar) {
 renamer.mappings.from minecraft.dependency.toSrgFile
 
 // If you are choosing to use mixins, you must give Renamer the additional information for it to handle the refmaps.
-//renamer.enableMixinRefmaps {
-//    config "${mod_id}.mixins.json"
-//    refMap "${mod_id}.refmap.json"
-//}
+renamer.enableMixinRefmaps {
+    config "${mod_id}.mixins.json"
+    source(sourceSets.main, mod_id)
+    jar tasks.named('jar', Jar)
+}
 
 // Creates a task named 'renameJar'
 renamer.classes(tasks.named('jar', Jar)) {
@@ -171,7 +172,7 @@ renamer.classes(tasks.named('jar', Jar)) {
     // The mixin AP does not include all annotated entries, instead containing some in the augmented mappings.
     // So, if you are using mixins or have dependencies which use them, uncomment the below line to tell renamer
     // that the generated mappings are available. See the MDKExample for more details.
-    // mappings renamer.mixin.generatedMappings
+    mappings renamer.mixin.generatedMappings
 }
 
 // Example configuration to allow publishing using the maven-publish plugin

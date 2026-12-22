@@ -24,7 +24,11 @@ public abstract class RotationAnimationMixin {
 
     @Inject(method = "getEyeOffset", at = @At("RETURN"), cancellable = true, remap = false)
     private void modminecraft$slide(Quaternionf rotation, Vec3 eye, Direction direction, CallbackInfoReturnable<Vec3> callback) {
-        callback.setReturnValue(callback.getReturnValue().add(PlanetView.slide(this)));
+        // O original gira em volta do ponto da última animação, que aqui não existe: a câmera sairia dos olhos
+        if (PlanetView.isTilted(this)) {
+            Vec3 upright = new Vec3(eye.toVector3f().rotate(new Quaternionf(rotation).conjugate()));
+            callback.setReturnValue(upright.add(PlanetView.slide(this)));
+        }
     }
 
     /** Sem isto, com a gravidade para baixo ele usaria a câmera comum, sem inclinar. */
